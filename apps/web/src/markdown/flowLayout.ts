@@ -34,6 +34,10 @@ export interface FlowLayout {
   readonly edges: readonly LaidEdge[];
 }
 
+/**
+ * Ranks, columns and edge kinds for a flow (KF6 to KF9). Takes only nodes and edges so the reader
+ * can call it on a flow it has checked but not yet finished building.
+ */
 export function layoutFlow(diagram: Pick<FlowDiagram, 'nodes' | 'edges'>): FlowLayout {
   const ids = diagram.nodes.map((node) => node.id);
   const back = backEdges(ids, diagram.edges);

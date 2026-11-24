@@ -123,14 +123,17 @@
   grid-template-columns: repeat(var(--kf-columns), minmax(11rem, 15rem));
   justify-content: center;
   gap: 3rem;
-  padding: 1.5rem calc(1.5rem + var(--kf-gutter)) 1.5rem 1.5rem;
+  padding: 1.5rem calc(1.5rem + var(--kf-gutter-end)) 1.5rem calc(1.5rem + var(--kf-gutter-start));
 }
 
 .kata-diagram[data-layout='wide'][data-direction='right'] .kf-nodes {
-  padding: 1.5rem 1.5rem calc(1.5rem + var(--kf-gutter));
+  padding: calc(1.5rem + var(--kf-gutter-start)) 1.5rem calc(1.5rem + var(--kf-gutter-end));
 }
 
+/* Each card its own height, centred in its row, rather than stretched to its tallest neighbour
+   with its text pinned to the top. */
 .kata-diagram[data-layout='wide'] .kf-node {
+  align-self: center;
   text-align: center;
 }
 
@@ -169,16 +172,22 @@
 .kf-edge-label {
   position: absolute;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
   max-width: 10rem;
-  padding: 0 0.3rem;
-  background: var(--background);
-  color: var(--muted-foreground);
-  font-size: 0.75rem;
-  line-height: 1.3;
-  text-align: center;
   transform: translate(-50%, -50%);
 }
 
+/* One chip per label, so two labels on one connector read as two, each on its own paper. */
 .kf-edge-line {
-  display: block;
+  padding: 0 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-align: center;
 }

@@ -66,7 +66,7 @@ async function readFlow(page) {
         '.kf-goes',
         '.kf-question',
         '.kf-key',
-        '.kf-edge-label',
+        '.kf-edge-line',
         'figcaption',
       ].flatMap((selector) => {
         const element = diagram.querySelector(selector);

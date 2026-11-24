@@ -11,20 +11,20 @@ import {
   type Json,
 } from './kataReadKit.js';
 
-/**
- * Reads a fence whose `kind` is `"flow"`: criteria KF2 to KF5 in docs/specs/kata-flowcharts.md.
- *
- * Besides each field, it checks the flow as a whole: every node reachable from the first, and a
- * layout the drawing can hold. A flow refused here is drawn by its Mermaid fallback instead, which
- * is better than a drawing with a stranded box or one too wide to read.
- */
-
 const FEWEST_NODES = 2;
 const MOST_NODES = 12;
 /** More side by side than this and an 11rem box no longer fits a 1440px lesson column. */
 const MOST_IN_A_RANK = 4;
 const MOST_RANKS = 10;
 
+/**
+ * Reads a fence whose `kind` is `"flow"`: criteria KF2 to KF5 in docs/specs/kata-flowcharts.md.
+ * Throws a `Refusal` naming the JSON path, which `readKataDiagram` turns into a reading.
+ *
+ * Besides each field, it checks the flow as a whole: every node reachable from the first, and a
+ * layout the drawing can hold. A flow refused here is drawn by its Mermaid fallback instead, which
+ * is better than a drawing with a stranded box or one too wide to read.
+ */
 export function readFlow(parsed: Json): FlowDiagram {
   onlyKeys(parsed, '(top level)', ['kind', 'direction', 'nodes', 'edges', 'caption']);
   const nodes = nodesOf(parsed.nodes);

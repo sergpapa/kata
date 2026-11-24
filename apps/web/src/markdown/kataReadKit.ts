@@ -9,10 +9,12 @@ export class Refusal extends Error {}
 
 export type Json = Record<string, unknown>;
 
+/** Refuses the fence, naming the JSON path `where` and what is wrong there. */
 export function refuse(where: string, what: string): never {
   throw new Refusal(`${where}: ${what}`);
 }
 
+/** A plain JSON object: not null and not a list, which `typeof` alone calls objects too. */
 export function isObject(value: unknown): value is Json {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -29,11 +31,13 @@ export function onlyKeys(value: Json, where: string, allowed: readonly string[])
   }
 }
 
+/** Required text. Whitespace alone is refused: a blank label would draw an empty box. */
 export function text(value: unknown, where: string): string {
   if (typeof value !== 'string' || value.trim() === '') refuse(where, 'must be non-empty text');
   return value;
 }
 
+/** Text that may be absent, but is refused if present and blank. */
 export function optionalText(value: unknown, where: string): string | undefined {
   return value === undefined ? undefined : text(value, where);
 }
@@ -51,6 +55,7 @@ export interface Caption {
   readonly text: string;
 }
 
+/** The optional caption (KD8): a bold lead and its text, both required when it is written. */
 export function captionOf(value: unknown): Caption | undefined {
   if (value === undefined) return undefined;
   if (!isObject(value)) refuse('caption', 'must be an object');

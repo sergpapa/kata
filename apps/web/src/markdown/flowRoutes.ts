@@ -60,6 +60,11 @@ function pairsOf(layout: FlowLayout) {
   return [...pairs.values()];
 }
 
+/**
+ * Routes every edge of a laid-out flow between the boxes the browser placed (KF12). `boxes` must
+ * hold a box for every node in `layout.cells`, relative to the canvas the connectors are drawn on;
+ * `gap` is the grid's gap in px. Edges between the same two nodes share one connector.
+ */
 export function routeFlow(
   layout: FlowLayout,
   direction: FlowDiagram['direction'],
@@ -109,6 +114,18 @@ export function routeFlow(
     return (end + extent((id) => of(id).vStart, inColumn(column + 1), 'min')) / 2;
   };
   const gutter = channelRightOf(layout.width - 1);
+  // The outer gutters, a whole gap clear of the grid: loops go round the start side, skips round
+  // the end side, when nothing sits beside their two nodes on that side.
+  const startGutter = Math.min(...[...span.values()].map((s) => s.vStart)) - gap;
+  const endGutter = Math.max(...[...span.values()].map((s) => s.vEnd)) + gap;
+  /** Whether nothing sits beside `id` in its rank on that side, so a route can leave sideways. */
+  const clear = (id: string, side: 'start' | 'end') =>
+    inRank(cell(id).rank).every((other) =>
+      side === 'start'
+        ? cell(other).column >= cell(id).column
+        : cell(other).column <= cell(id).column,
+    );
+  const middle = (s: Span) => (s.uStart + s.uEnd) / 2;
 
   /** Whether some node sits in `column` strictly between the two ranks. */
   const blocked = (column: number, fromRank: number, toRank: number) =>
@@ -151,12 +168,28 @@ export function routeFlow(
         [target.uStart, centre(target)],
       ];
       label = [(into + target.uStart) / 2, centre(target)];
+    } else if (clear(pair.from, sideOf(pair.kind)) && clear(pair.to, sideOf(pair.kind))) {
+      // Out of the source's side, along the outer gutter, into the target's side: away from every
+      // gap, so it never runs beside a forward branch or lands beside another arrowhead. Its label
+      // sits on the gutter just past the source, so it is read where the route starts.
+      const start = sideOf(pair.kind) === 'start';
+      const edge = (s: Span) => (start ? s.vStart : s.vEnd);
+      const lane = start ? startGutter : endGutter;
+      route = [
+        [middle(source), edge(source)],
+        [middle(source), lane],
+        [middle(target), lane],
+        [middle(target), edge(target)],
+      ];
+      const towards = Math.sign(middle(target) - middle(source));
+      label = [middle(source) + towards * gap * 0.6, lane];
     } else {
-      // Round the side: a skip through the gap right of its source's column, a loop back through the
-      // gutter. It leaves and enters three quarters across, and crosses each gap a quarter-gap
-      // before its middle, so it never shares a line with a forward branch, which turns on those
-      // middles, nor runs under a forward label, which sits after them. A target in the first rank
-      // has no forward edge in, so its route may arrive after the middle, inside the padding.
+      // Something sits beside it, so it goes round through the gaps: a skip through the gap right of
+      // its source's column, a loop through the gutter. It leaves and enters three quarters across
+      // and crosses each gap a quarter-gap before its middle, so it never shares a line with a
+      // forward branch, which turns on those middles, nor runs under a forward label, which sits
+      // after them. A target in the first rank has no forward edge in, so its route may arrive
+      // after the middle, inside the padding. Its label sits on the stretch leaving the source.
       const lane = pair.kind === 'back' ? gutter : channelRightOf(from.column);
       const leave = out - gap / 4;
       const arrive = to.rank === 0 ? into + gap / 4 : into - gap / 4;
@@ -168,7 +201,7 @@ export function routeFlow(
         [arrive, quarter(target)],
         [target.uStart, quarter(target)],
       ];
-      label = [(leave + arrive) / 2, lane];
+      label = [leave, (quarter(source) + lane) / 2];
     }
 
     connectors.push({
@@ -185,9 +218,25 @@ export function routeFlow(
   return { connectors, labels };
 }
 
+/** Loops go round the start side of the grid (left going down), skips round the end side. */
+function sideOf(kind: FlowEdgeKind): 'start' | 'end' {
+  return kind === 'back' ? 'start' : 'end';
+}
+
+/**
+ * The gutters, in rem, a flow needs beside its grid: one on the start side for loops, one on the
+ * end side for skips and for loops that cannot go round the start. Going down they widen the grid;
+ * going right they lengthen it.
+ */
+export function guttersOf(layout: FlowLayout): { start: number; end: number } {
+  const back = layout.edges.some((edge) => edge.kind === 'back');
+  const skip = layout.edges.some((edge) => edge.kind === 'skip');
+  return { start: back ? FLOW_GAP_REM : 0, end: back || skip ? FLOW_GAP_REM : 0 };
+}
+
 /**
  * The width, in px, a flow's grid needs in its wide form (KF12): its columns at their least, the
- * gaps between them, the padding around the grid, and a gutter when any route needs one.
+ * gaps between them, the padding around the grid, and the gutters when it runs down.
  */
 export function neededWidth(
   layout: FlowLayout,
@@ -195,8 +244,9 @@ export function neededWidth(
   rem: number,
 ): number {
   const columns = direction === 'down' ? layout.width : layout.ranks;
-  const gutter = layout.edges.some((edge) => edge.kind !== 'next') ? FLOW_GAP_REM : 0;
-  return rem * (columns * FLOW_COLUMN_REM + (columns - 1) * FLOW_GAP_REM + FLOW_GAP_REM + gutter);
+  const gutters = guttersOf(layout);
+  const beside = direction === 'down' ? gutters.start + gutters.end : 0;
+  return rem * (columns * FLOW_COLUMN_REM + (columns - 1) * FLOW_GAP_REM + FLOW_GAP_REM + beside);
 }
 
 /** The least width of a column, and the gap between ranks and columns, in rem (kata-diagram-flow.css). */

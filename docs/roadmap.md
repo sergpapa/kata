@@ -96,10 +96,14 @@ refusing a bad fence at `release:build` (needs a module shared by server and web
 transcript by 17:10. The four order files among them were never in git until `.gitignore` line 8
 became `/data/` (it was `data/`, which matched the kit's `data/` folder too).
 
-After slice 3 (2026-11-24): the full `npm test` passes 1996 of 1996, `npm run screenshots`
-passes (7 Kata diagrams fitted and measured, 8 Mermaid diagrams read, axe clean), and server and
-web typecheck, lint and format checks pass on this slice's files. `lessonRegionNames.test.tsx`
-passed in that run; it still fails about 1 run in 10 alone (missing region) and is not fixed.
+After the flowchart slice (2026-11-24): the full `npm test` passes 2270 of 2271, and
+`npm run screenshots` passes (15 Kata diagrams fitted and measured, 0 Mermaid frames, axe clean,
+every flow checked for crossing, joined or covered routes). The one failure is
+`lessonRegionNames.test.tsx` (`Unable to find role="region" and name "Feedback from Claude on
+Practice B"`), which fails about 1 run in 10 alone and in most full runs now; it renders none of
+this slice's code and is not fixed. Server and web typecheck, lint and format pass on this
+slice's files; the root `npm run typecheck` and `format:check` also see another session's
+uncommitted `apps/video` work.
 
 After slice 2 (2026-11-24): `npm run screenshots` passes (3 Kata diagrams fitted and measured, 12
 Mermaid diagrams read, axe clean); server and web typecheck and lint pass. The full `npm test`

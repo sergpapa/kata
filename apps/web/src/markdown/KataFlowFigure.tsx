@@ -3,6 +3,7 @@ import type { FlowDiagram, FlowNode } from './kataDiagram.js';
 import { gridCell, layoutFlow, type FlowLayout } from './flowLayout.js';
 import {
   FLOW_GAP_REM,
+  guttersOf,
   neededWidth,
   routeFlow,
   type Box,
@@ -37,15 +38,17 @@ export function KataFlowRegion({
   const [wide, setWide] = useState(false);
   const [drawing, setDrawing] = useState<Drawing | null>(null);
 
-  // Wide or narrow, from the width the figure is given. The figure's width never depends on which
-  // form it shows, so this cannot loop.
+  // Wide or narrow, from the width the figure is given. Switching form changes the page's height,
+  // which can bring in or take away the window's scrollbar and so move the figure's width by that
+  // much; going wide only with room to spare keeps the two forms from taking turns.
   useLayoutEffect(() => {
     const element = figure.current;
     if (!element || typeof ResizeObserver === 'undefined') return;
     const decide = () => {
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       const width = element.clientWidth;
-      setWide(width > 0 && width >= neededWidth(layout, diagram.direction, rem));
+      const needed = neededWidth(layout, diagram.direction, rem);
+      setWide((was) => width > 0 && width >= needed + (was ? 0 : SPARE_PX));
     };
     decide();
     const observer = new ResizeObserver(decide);
@@ -110,6 +113,9 @@ export function KataFlowRegion({
   );
 }
 
+/** More than any scrollbar is wide: the margin a flow needs before it goes wide. */
+const SPARE_PX = 24;
+
 interface Drawing {
   readonly width: number;
   readonly height: number;
@@ -149,10 +155,11 @@ function sameDrawing(a: Drawing | null, b: Drawing): boolean {
 /** The grid the nodes sit on in the wide form: one track per column (or per rank, going right). */
 function gridStyle(layout: FlowLayout, direction: FlowDiagram['direction']): CSSProperties {
   const across = direction === 'down' ? layout.width : layout.ranks;
-  const gutter = layout.edges.some((edge) => edge.kind !== 'next');
+  const gutters = guttersOf(layout);
   return {
     '--kf-columns': across,
-    '--kf-gutter': gutter ? `${FLOW_GAP_REM}rem` : '0rem',
+    '--kf-gutter-start': `${gutters.start}rem`,
+    '--kf-gutter-end': `${gutters.end}rem`,
   } as CSSProperties;
 }
 
@@ -258,7 +265,7 @@ function Connectors({ drawing }: { readonly drawing: Drawing }) {
         </defs>
         {drawing.connectors.map((connector) => (
           <path
-            key={`${connector.from}>${connector.to}`}
+            key={JSON.stringify([connector.from, connector.to])}
             className="kf-connector"
             data-from={connector.from}
             data-to={connector.to}
@@ -272,7 +279,7 @@ function Connectors({ drawing }: { readonly drawing: Drawing }) {
       </svg>
       {drawing.labels.map((label) => (
         <span
-          key={`${label.from}>${label.to}`}
+          key={JSON.stringify([label.from, label.to])}
           className="kf-edge-label"
           aria-hidden="true"
           data-from={label.from}

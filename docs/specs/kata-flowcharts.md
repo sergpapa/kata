@@ -1,6 +1,6 @@
 # Spec — Kata diagrams, slice 4: the flowchart kind
 
-Status: in progress 2026-11-24. The format, reader and rendering of sequence diagrams are in
+Status: done 2026-11-24. The format, reader and rendering of sequence diagrams are in
 `docs/specs/kata-diagrams.md` (KD1 to KD28); everything there still holds. This slice adds a
 second kind and migrates the last 8 Mermaid diagrams, all flowcharts.
 
@@ -178,3 +178,52 @@ with `data-from`, `data-to` and `data-kind`, and each edge label is a `.kf-edge-
 - A browser check of the real Mermaid fallback. After this slice the gate draws no Mermaid at all,
   because every lesson diagram is a Kata diagram; KD15 stays covered by the component tests.
 - Subgraphs, node shapes beyond step and question, and edge styles beyond plain and back.
+
+## Slice record, 2026-11-24
+
+Built: `kataReadKit.ts` (checks shared by both kinds), `kataFlowReader.ts`, `flowLayout.ts` (the
+pure layout), `flowRoutes.ts` (connector geometry from measured boxes), `KataFlowFigure.tsx`,
+`kata-diagram-flow.css`, and `tools/kata-flow-checks.mjs` in the gate. The 8 lessons, reissued as
+`qaae-q02-v1_0_3` and `http-first-fifteen-v1_0_3`. Commits: `4cef727` failing tests, spec and ADR
+0027; `88bb5fb` implementation and reissues; then the review fixes.
+
+**Tests.** 43 for the reader, 19 for the layout, 13 for rendering, 64 for the 8 lessons; the gate's
+flow checks run at every width and scheme. Existing tests changed with the owner's approval: the
+unknown-kind example, CopyBlock's counts, the rebuild tests' next reissues, served-package paths,
+the real-Mermaid test moved to a fixture (KF20), and the stylesheet list in
+`kataDiagramStyles.test.ts`.
+
+**test-guardian PRE: FAIL, all findings taken.** KF3 contradicted KF17: M002 Lesson 6 has two
+edges D → E with different labels, so KF3 now refuses only a repeat with the same label. Added: a
+strict lowest-free-column case, the loop's columns, determinism, a reversed pair, absent and
+non-text kinds, blank edge labels, hostile notes and edge labels, the classes, the "ends with where
+it goes" rule, and a real KF5 refusal falling back to Mermaid. KF10 now states "Step n:".
+
+**Found by looking, then made a gate check.** The first routes ran a skip and a loop along the gaps
+the forward branches turn in: HTTP Lesson 6's 404 route met the "No → 405" branch at a corner and
+read as one route, and QA Lesson 5's loop shared step 2's branch line. The gate now fails two routes
+that share neither end yet run along one line or meet at a corner, and a label sitting on another
+route. `connectorClashes` flagged both old routes when given their geometry, and the label check
+failed the build that had the "No" label on the loop.
+
+**Design review: fix first; 5 taken, 2 declined.** Taken: loops and skips leave and enter through
+their boxes' sides along an outer gutter when nothing sits beside them (left for loops, right for
+skips), with the label just past the source; two labels on one connector are two chips; labels are
+0.8rem in the foreground colour; cards are centred in their row, not stretched. Declined:
+
+- _Dash skip routes too._ Dashes mean a loop back, as a reply in a sequence; a skip is a forward
+  route, now drawn clear of every gap.
+- _Lift the dark scheme's dashed stroke._ The connectors use the same token as the sequence's
+  arrows; changing one kind alone would split the house style. Revisit for both kinds together.
+
+**Code review (medium): 5 findings in this slice, all taken in part or whole.** Mode flapping near
+the threshold (hysteresis: wide only with 24px to spare); the gutter counted in a right-going flow's
+width; React keys built from ids that may hold `>`; missing doc comments. Labels covering boxes:
+taken for the lessons (labels moved off the gaps, the gate checks every label against every box),
+but not solved in general: a long label in a right-going flow, or on a lane between two columns,
+can still cover a box. The gate fails it for any lesson that has one. Its 2 other findings were in
+another session's uncommitted `apps/video` work and were passed on, not fixed.
+
+**Not done.** Refusing a bad fence at `release:build`; a browser check of the real Mermaid
+fallback; Firefox, WebKit and a screen reader; no separate review session read the added notes and
+captions.
