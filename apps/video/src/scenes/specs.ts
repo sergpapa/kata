@@ -135,6 +135,8 @@ export interface HookScene {
   clickCue: string;
   listCue: string;
   splitCue: string;
+  /** The browser's message travelling to the server program. */
+  sendCue: string;
   /** The answer travelling back from the server program to the browser. */
   answerCue: string;
   title: { eyebrow: string; text: string; cue: string };

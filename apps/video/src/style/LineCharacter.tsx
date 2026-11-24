@@ -204,14 +204,25 @@ export function LineCharacter({
           {...drawn(draw)}
         />
         {barista && (
-          <path
-            d="M-40 -120 h80 v120 h-80z M-28 -150 v30 M28 -150 v30"
-            fill={theme.accent}
-            stroke={theme.ink}
-            strokeWidth={STROKE}
-            strokeLinejoin="round"
-            opacity={draw}
-          />
+          // A bib apron: straps up round the neck, a bib on the chest, a tie at the waist and a
+          // skirt that carries on over the trousers to mid-thigh, with a pocket.
+          <g opacity={draw} strokeLinejoin="round">
+            <path
+              d="M-26 -150 L-16 -192 M26 -150 L16 -192"
+              fill="none"
+              stroke={theme.ink}
+              strokeWidth={STROKE}
+              strokeLinecap="round"
+            />
+            <path
+              d="M-30 -150 h60 v52 l18 4 v170 a10 10 0 0 1 -10 10 h-86 a10 10 0 0 1 -10 -10 v-170 l18 -4z"
+              fill={theme.accent}
+              stroke={theme.ink}
+              strokeWidth={STROKE}
+            />
+            <path d="M-74 -96 h148" stroke={theme.ink} strokeWidth={STROKE} strokeLinecap="round" />
+            <path d="M-24 4 h48 v30 h-48z" fill="none" stroke={theme.ink} strokeWidth={4} />
+          </g>
         )}
         <g transform={`translate(0 -228) rotate(${pose.head})`}>
           <circle

@@ -18,6 +18,7 @@ export const script: BeatSpec<SceneSpec>[] = [
       clickCue: 'click',
       listCue: 'list',
       splitCue: 'split',
+      sendCue: 'send',
       answerCue: 'answer',
       title: {
         eyebrow: 'Full-Stack Software Engineering · Lesson 1',
@@ -29,7 +30,8 @@ export const script: BeatSpec<SceneSpec>[] = [
       { text: 'You click Menu.', cue: 'click' },
       { text: 'A second later, the drinks are there.', cue: 'list' },
       { text: 'In that second, two programs had a whole conversation.', cue: 'split' },
-      { text: 'One asked. The other answered.', cue: 'answer' },
+      { text: 'One asked.', cue: 'send' },
+      { text: 'The other answered.', cue: 'answer' },
       { text: 'Let’s slow that second right down.', cue: 'title' },
     ],
   },
@@ -96,7 +98,7 @@ export const script: BeatSpec<SceneSpec>[] = [
       { text: 'Compare that with an empty counter.', cue: 'silence' },
       { text: 'You ask…', cue: 'ask' },
       {
-        text: '…and nothing comes back. That’s a different kind of problem. Keep it in mind.',
+        text: '…and nothing comes back. That’s a different problem from a polite no, and this lesson comes back to it.',
         cue: 'note',
       },
     ],

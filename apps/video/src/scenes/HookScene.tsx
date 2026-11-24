@@ -46,6 +46,7 @@ export function HookScene({ spec }: { spec: Spec }) {
   const list = useCue(spec.listCue);
   const split = useCue(spec.splitCue, 24);
   const splitAt = useCueFrame(spec.splitCue);
+  const sendAt = useCueFrame(spec.sendCue);
   const answerAt = useCueFrame(spec.answerCue);
   const titleAt = useCueFrame(spec.title.cue);
   const title = useCue(spec.title.cue, 18);
@@ -62,8 +63,8 @@ export function HookScene({ spec }: { spec: Spec }) {
   const shiftX = interpolate(split, [0, 1], [0, -440]);
   const shiftY = interpolate(split, [0, 1], [0, -40]);
 
-  const out = travel(frame, splitAt + 14, 26, { x: 880, y: 400 }, { x: 1380, y: 400 });
-  const back = travel(frame, answerAt + 6, 26, { x: 1380, y: 470 }, { x: 880, y: 470 });
+  const out = travel(frame, sendAt + 2, 26, { x: 880, y: 400 }, { x: 1380, y: 400 });
+  const back = travel(frame, answerAt + 2, 26, { x: 1380, y: 470 }, { x: 880, y: 470 });
 
   return (
     <>
@@ -203,9 +204,10 @@ export function HookScene({ spec }: { spec: Spec }) {
 
       <Sfx at={click} sound="click" volume={0.5} />
       <Sfx at={listAt} sound="pop" />
-      <Sfx at={splitAt + 14} sound="whoosh" />
-      <Sfx at={answerAt + 6} sound="whoosh" />
-      <Sfx at={answerAt + 32} sound="pop" />
+      <Sfx at={sendAt + 2} sound="whoosh" />
+      <Sfx at={sendAt + 28} sound="pop" volume={0.25} />
+      <Sfx at={answerAt + 2} sound="whoosh" />
+      <Sfx at={answerAt + 28} sound="pop" />
       <Sfx at={titleAt} sound="chime" volume={0.25} />
     </>
   );

@@ -69,14 +69,17 @@ export function LineBubble({
   style,
   focused,
   tail = 'left',
+  width = 540,
 }: {
+  /** Box width in px; long enough lines stay on one row. */
+  width?: number;
   text: string;
   style?: CSSProperties;
   focused: boolean;
   tail?: 'left' | 'right';
 }) {
   return (
-    <div style={{ position: 'absolute', width: 540, ...style }}>
+    <div style={{ position: 'absolute', width, ...style }}>
       <div
         style={{
           padding: '22px 30px',

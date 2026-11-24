@@ -14,10 +14,11 @@ export const SET = {
   baristaX: 1440,
   counter: { left: 1210, top: 610 },
   askStart: { x: 470, y: 120 },
-  askRest: { x: 690, y: 190 },
-  reply: { x: 1040, y: 70 },
+  askRest: { x: 660, y: 214 },
+  reply: { x: 1080, y: 100 },
+  replyWidth: 640,
   cardFrom: { x: 1080, y: 440 },
-  cardTo: { x: 640, y: 430 },
+  cardTo: { x: 640, y: 440 },
 } as const;
 
 const FLIGHT = 24;
@@ -148,10 +149,11 @@ export function CounterScene({ spec }: { spec: Spec }) {
       : travel(frame, cardAt + 6, FLIGHT, SET.cardFrom, SET.cardTo, 70);
   const tripOut = travel(frame, tripAt, 20, { x: 600, y: 710 }, { x: 1230, y: 710 }, 40);
   const tripBack = travel(frame, tripAt + 26, 20, { x: 1230, y: 780 }, { x: 600, y: 780 }, 40);
+  // Each tag sits above its bubble: the question's at its left corner, the reply's at its right.
   const tagAt = (on: 'ask' | 'reply') =>
     on === 'ask'
       ? { left: ask.x, top: ask.y - 64 }
-      : { left: SET.reply.x + 560, top: SET.reply.y + 28 };
+      : { right: 1920 - (SET.reply.x + SET.replyWidth), top: SET.reply.y - 64 };
 
   return (
     <>
@@ -186,6 +188,7 @@ export function CounterScene({ spec }: { spec: Spec }) {
       {spec.reply && (
         <LineBubble
           text={spec.reply.text}
+          width={SET.replyWidth}
           focused={focus === 1}
           tail="right"
           style={{ left: SET.reply.x, top: SET.reply.y, ...fadeUp(replyIn, 20) }}
