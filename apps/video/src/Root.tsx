@@ -3,6 +3,8 @@ import { LessonVideo, type LessonVideoProps } from './LessonVideo';
 import { lessons } from './lessons';
 import { buildTimeline, secondsFromManifest } from './pipeline/timeline';
 import type { VoiceManifest } from './pipeline/types';
+import { NIGHT, PAPER } from './style/LineCharacter';
+import { StyleTest } from './style/StyleTest';
 import { VIDEO } from './theme';
 
 async function loadManifest(): Promise<VoiceManifest> {
@@ -40,6 +42,25 @@ export function Root() {
           }}
         />
       ))}
+      {/* Style tests for the line-art direction: six seconds each, on paper and on Kata navy. */}
+      <Composition
+        id="style-test-paper"
+        component={StyleTest}
+        width={VIDEO.width}
+        height={VIDEO.height}
+        fps={VIDEO.fps}
+        durationInFrames={180}
+        defaultProps={{ theme: PAPER }}
+      />
+      <Composition
+        id="style-test-night"
+        component={StyleTest}
+        width={VIDEO.width}
+        height={VIDEO.height}
+        fps={VIDEO.fps}
+        durationInFrames={180}
+        defaultProps={{ theme: NIGHT }}
+      />
     </>
   );
 }
