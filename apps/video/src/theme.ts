@@ -25,6 +25,26 @@ export const font = {
   sans: "'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
 } as const;
 
+/** Every text size the scenes use, in px at 1080p. Nothing smaller than 28 (V9). */
+export const size = {
+  chip: 28,
+  note: 32,
+  body: 40,
+  code: 52,
+  heading: 64,
+  title: 88,
+} as const;
+
+/** Every text colour on every background it is drawn over (V9, tested for 4.5:1). */
+export const textPairs: { text: string; on: string }[] = [
+  ...[color.ink, color.muted, color.lime, color.blueText, color.code, color.warn].flatMap((text) => [
+    { text, on: color.bg },
+    { text, on: color.panel },
+  ]),
+  { text: color.limeInk, on: color.lime },
+  { text: color.bg, on: color.blueText },
+];
+
 /** JetBrains Mono advances every glyph by 0.6em; message layout positions text by column. */
 export const MONO_ADVANCE = 0.6;
 

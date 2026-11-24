@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildCaptions, splitCaption, toWebVtt } from './captions';
 import type { Timeline } from './types';
 
-/** 117 characters; greedy rows of at most 42 are 34 + 42 + 39 characters, so 2 cues. */
+/** 117 characters; it needs 3 rows of at most 42, so at least 2 cues. */
 const LONG =
   'The program receiving requests and supplying responses is acting as a server, and your browser is acting as a client.';
 
@@ -27,11 +27,19 @@ describe('splitCaption (V4)', () => {
     }
   });
 
-  it('fills each row as far as it can, so LONG takes 3 rows in 2 cues', () => {
+  it('uses the fewest cues, and balances the words across them: LONG is 2 cues of 57 and 59', () => {
     expect(splitCaption(LONG)).toEqual([
-      'The program receiving requests and\nsupplying responses is acting as a server,',
-      'and your browser is acting as a client.',
+      'The program receiving requests and\nsupplying responses is',
+      'acting as a server, and your browser is\nacting as a client.',
     ]);
+  });
+
+  it('leaves no one-word orphan cue at the end of a line just over two rows', () => {
+    // 92 characters: filling rows greedily left "of it." alone in a 0.38 s cue (2026-11-24 render).
+    const line = 'Something small just happened. Let’s slow it down until you can explain every step of it.';
+    const cues = splitCaption(line);
+    expect(cues).toHaveLength(2);
+    for (const cue of cues) expect(length(cue)).toBeGreaterThanOrEqual(40);
   });
 
   it('loses, reorders and splits no word', () => {

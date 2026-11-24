@@ -195,6 +195,23 @@ if the archive on disk has changed since the app started, you get a named refusa
 rather than a file the release does not describe. The 14–15 kit ships deliberately broken starter
 code — that is the lesson, and the app never repairs, runs or rewrites it.
 
+## Lesson videos
+
+A lesson can have a narrated video, built from code in `apps/video` (ADR 0026). The script is a
+typed list of beats in `apps/video/src/lessons/<lesson>/script.ts`: each beat is one animated scene
+plus the lines spoken over it. Kokoro speaks each line on this machine, and the length of each
+line's audio sets the timing.
+
+| Command                                | What it does                                                                                                                                                         |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run video:voice -- fsse-01`       | Speaks every line that has no audio yet into `apps/video/public/voice/`. Lines already voiced are reused, so after an edit only the changed lines are spoken again. |
+| `npm run video:render -- fsse-01`      | Voices any missing lines, then renders `apps/video/out/fsse-lesson-01.mp4` (1080p, 30 fps) and writes `fsse-lesson-01.vtt` captions beside it.                    |
+| `npm run studio -w @kata/video`        | Opens Remotion Studio to scrub through the video while you edit a scene. Run `video:voice` first.                                                                   |
+
+The first voicing downloads Kokoro's model (about 90 MB) and the first render downloads
+Remotion's headless Chrome. After that, nothing needs the network or costs anything. A full
+voicing of Lesson 1 takes about 8 minutes. Both output folders are gitignored.
+
 ## Checking it
 
 | Command               | What it proves                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -217,6 +234,7 @@ Everything runs locally and costs nothing. There is no CI pipeline in this repos
 | `apps/web`                                          | React client (Vite)                                                                        |
 | `apps/web/src/markdown/`                            | The lesson renderer and the guards that keep lesson content inert                          |
 | `apps/web/src/activities/`                          | The practice panels: the boxes, the save states, the conflict path and the revisions       |
+| `apps/video`                                        | Lesson videos: scripts, scenes, and the voice and render commands (ADR 0026)               |
 | `tools/`                                            | Local development tooling, including the screenshot capture                                |
 | `docs/brief.md`                                     | What the first checkpoint delivers, and its hard constraints                               |
 | `docs/roadmap.md`                                   | Current state and the remaining slices — read this first in a new session                  |
@@ -241,7 +259,8 @@ Lessons are now authored in this repo (ADR 0013), and a reissue is built, never 
 
 Node 22.13.0 · TypeScript 6.0.3 · Fastify 5.12.4 · better-sqlite3 12.11.1 · React 19.3.0 ·
 Vite 8.3.0 · Vitest 5.0.0 · ESLint 10.10.0 · Playwright 1.63.0 · yaml 2.9.0 ·
-react-markdown 10.1.0 · remark-gfm 4.0.1 · rehype-sanitize 6.0.0.
+react-markdown 10.1.0 · remark-gfm 4.0.1 · rehype-sanitize 6.0.0 · Remotion 4.0.546 ·
+kokoro-js 1.2.1.
 
 `better-sqlite3` is held at 12.x on purpose: 13.0.3's Windows prebuild crashes on this Node version
 (see [docs/adr/0002](docs/adr/0002-sqlite-behind-a-repository-boundary.md)). Exact resolved versions

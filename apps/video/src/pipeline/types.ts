@@ -70,3 +70,11 @@ export interface CaptionCue {
   /** One or two rows joined by "\n". */
   text: string;
 }
+
+/** One lesson's video: its script, its voice, and the output name (also the composition id). */
+export interface LessonVideo {
+  name: string;
+  script: readonly BeatSpec[];
+  settings: VoiceSettings;
+  fps: number;
+}

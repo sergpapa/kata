@@ -27,6 +27,20 @@ function strings(value: unknown): string[] {
 }
 
 /**
+ * Every string a scene puts on screen as text of its own. A highlight's `match` is skipped: it is
+ * a fragment pointing into a message, not a message, and the test below checks it really occurs
+ * in the text it points into.
+ */
+function shownStrings(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  if (Array.isArray(value)) return value.flatMap(shownStrings);
+  if (value && typeof value === 'object') {
+    return Object.entries(value).flatMap(([k, v]) => (k === 'match' ? [] : shownStrings(v)));
+  }
+  return [];
+}
+
+/**
  * Every cue a scene animates on: the value of any property named `cue` or ending in `Cue`
  * (`messageCue`, `questionsCue`), the convention `scenes/specs.ts` documents.
  */
@@ -45,7 +59,18 @@ const isHttpMessage = (s: string) => /^[A-Za-z]+ \S+ HTTP\/|^HTTP\/\d/.test(s);
 
 describe('FSSE Lesson 1 script is faithful to the lesson (V6)', () => {
   const lessonMessages = fences('http');
-  const shown = script.flatMap((b) => strings(b.scene)).filter(isHttpMessage);
+  const shown = script.flatMap((b) => shownStrings(b.scene)).filter(isHttpMessage);
+
+  it('points every highlight at text that occurs in the message or address it annotates', () => {
+    type Annotated = { text?: string; message?: string; highlights?: { match: string }[] };
+    const annotated = script.flatMap((b) => {
+      const scene = b.scene as Annotated & { url?: Annotated };
+      return [scene, ...(scene.url ? [scene.url] : [])];
+    });
+    const highlights = annotated.flatMap((a) => (a.highlights ?? []).map((h) => ({ h, a })));
+    expect(highlights.length).toBeGreaterThan(0);
+    for (const { h, a } of highlights) expect(a.message ?? a.text).toContain(h.match);
+  });
 
   it('shows the request, the 200 response and the 404 response the lesson teaches', () => {
     expect(lessonMessages.length).toBeGreaterThanOrEqual(3);

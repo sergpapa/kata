@@ -18,7 +18,18 @@ export function useCue(name: string | undefined, frames = REVEAL): number {
   const cues = useContext(CueContext);
   const frame = useCurrentFrame();
   if (name === undefined) return 1;
-  const at = cues[name];
+  return progressAt(frame, cues[name], frames);
+}
+
+/** `useCue` for a list of elements, in one hook call so the hook count never varies. */
+export function useCues(names: readonly (string | undefined)[], frames = REVEAL): number[] {
+  const cues = useContext(CueContext);
+  const frame = useCurrentFrame();
+  return names.map((name) => (name === undefined ? 1 : progressAt(frame, cues[name], frames)));
+}
+
+/** The same curve as `useCue`, for code that handles a list of cues in one hook. */
+export function progressAt(frame: number, at: number | undefined, frames = REVEAL): number {
   if (at === undefined) return 0;
   return interpolate(frame, [at, at + frames], [0, 1], {
     extrapolateLeft: 'clamp',

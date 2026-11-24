@@ -20,9 +20,9 @@ export interface TitleScene {
 /** The café counter. `reply` is spoken by the counter; `card` is what is handed over. */
 export interface CafeScene {
   kind: 'cafe';
-  ask: { text: string; cue: string };
-  reply?: { text: string; cue: string };
-  card?: { title: string; items: string[]; cue: string };
+  ask: { text: string; cue?: string };
+  reply?: { text: string; cue?: string };
+  card?: { title: string; items: string[]; cue?: string };
   /** Name tags pinned to the question and the reply, e.g. "Request" and "Response". */
   tags?: { on: 'ask' | 'reply'; text: string; cue: string }[];
   /** The counter empties and the reply never comes. */
@@ -60,7 +60,7 @@ export interface RolesScene {
 /** Free-form asks reaching a server that cannot read them, then one agreed message. */
 export interface ProtocolScene {
   kind: 'protocol';
-  asks: { text: string; cue: string };
+  asks: { texts: string[]; cue: string };
   confused: { cue: string };
   agreed: { message: string; cue: string };
   name?: { text: string; cue: string };

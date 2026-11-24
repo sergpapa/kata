@@ -44,7 +44,13 @@ export default tseslint.config(
     },
   },
   {
-    files: ['tools/**/*.mjs', 'apps/server/src/index.ts', 'apps/server/src/**/testkit/*.mjs'],
+    files: [
+      'tools/**/*.mjs',
+      'apps/server/src/index.ts',
+      'apps/server/src/**/testkit/*.mjs',
+      // The video commands report progress on the terminal (ADR 0026).
+      'apps/video/tools/*.ts',
+    ],
     languageOptions: { globals: globals.node },
     rules: { 'no-console': 'off' },
   },

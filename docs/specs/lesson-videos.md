@@ -81,8 +81,9 @@ graphics, and the HTTP messages as text the viewer reads.
       ids are unique.
 - [ ] **V4. Captions follow the voice.** Each caption cue lies within its line's time span and
       shows the line's caption text, never the `spoken` override. A line too long for one cue is
-      split at word boundaries into cues of at most 2 rows of at most 42 characters each. Each row
-      is filled as far as it goes. Runs of whitespace become one space. The line's time is shared
+      split at word boundaries into the fewest cues of at most 2 rows of at most 42 characters
+      each. The words are spread so the longest cue is as short as possible, which leaves no
+      one-word orphan cue. Within a cue, each row is filled as far as it goes. Runs of whitespace become one space. The line's time is shared
       between those cues in proportion to their length, which is the cue's rows joined by one
       space. No two cues overlap. The file is valid WebVTT: `&`, `<` and `>` are escaped, so `-->`
       can never end a cue's text early.
@@ -147,3 +148,22 @@ test-guardian PRE returned FAIL with 18 findings. All were fixed before implemen
 - **Not done: "no scene string other than a cue may equal a cue name".** Scene text such as a
   label can legitimately be the same word as a cue name ("request"). Checking the
   `cue`/`…Cue` convention, which `scenes/specs.ts` documents, is the enforceable rule.
+
+### 2026-11-24 — one test narrowed, with the owner's approval
+
+`script.test.ts` treated every string that starts with `HTTP/<digit>` as a whole HTTP message. The
+request scene's "version" highlight points at the fragment `HTTP/1.1` inside `GET /menu HTTP/1.1`,
+so the test failed on a correct script. The owner chose to narrow the test. Highlight `match`
+fragments are no longer collected as shown messages. A new test checks instead that each fragment
+occurs in the message or address it annotates. Real messages are still checked byte for byte.
+
+### 2026-11-24 — captions balanced, with the owner's approval
+
+The first full render (5:30, 80 cues) had 9 orphan cues, such as "of it." shown for 0.38 s and
+"it." for 0.20 s. Filling every row greedily left one or two words for a third cue whenever a line
+ran just over two rows. The owner chose to balance the cues rather than shorten the script lines.
+`splitCaption` now uses the fewest cues a line needs and splits the words to make the longest cue
+as short as possible. V4 is reworded. The test that pinned the greedy split of the sample sentence
+now expects the balanced split, 57 and 59 characters. A new test uses the real line that left
+"of it." alone. Re-measured on the same render: 80 cues, the shortest 1.87 s ("…and shows you the
+menu.").
