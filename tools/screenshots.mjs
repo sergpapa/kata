@@ -50,8 +50,9 @@ const schemes = ['light', 'dark'];
  * CF-001 — and every other lesson (14 and 15 carry no fence) must load no Mermaid at all.
  *
  * `kata` is criteria KD20 and KD24 in docs/specs/kata-diagrams.md: the lesson draws a Kata diagram,
- * which must fit its column at every width (tools/kata-diagram-checks.mjs). QA Lessons 1 and 4,
- * Q02 Lesson 2 and HTTP Lessons 1, 2, 5 and 11 draw one (KD28).
+ * which must fit its column at every width (tools/kata-diagram-checks.mjs). Since the flowchart kind
+ * (docs/specs/kata-flowcharts.md, KF16 and KF19) every lesson diagram in both courses is one, and
+ * a flow is checked by tools/kata-flow-checks.mjs as well.
  */
 const routes = [
   // The course list, then each course's dashboard (docs/specs/multi-course.md C10–C11).
@@ -60,17 +61,17 @@ const routes = [
   { name: 'qa-home', path: '/courses/QAAE' },
   { name: 'qa-lesson-01', path: '/courses/QAAE/lessons/LS-Q01-01', diagram: 'kata' },
   // The rest of Q01 (docs/specs/release-additions.md A11): each draws its diagram and offers its kit.
-  { name: 'qa-lesson-02', path: '/courses/QAAE/lessons/LS-M001-01', diagram: 'drawn' },
-  { name: 'qa-lesson-03', path: '/courses/QAAE/lessons/LS-M001-02', diagram: 'drawn' },
+  { name: 'qa-lesson-02', path: '/courses/QAAE/lessons/LS-M001-01', diagram: 'kata' },
+  { name: 'qa-lesson-03', path: '/courses/QAAE/lessons/LS-M001-02', diagram: 'kata' },
   { name: 'qa-lesson-04', path: '/courses/QAAE/lessons/LS-Q01-02', diagram: 'kata' },
-  { name: 'qa-lesson-05', path: '/courses/QAAE/lessons/LS-Q01-03', diagram: 'drawn' },
+  { name: 'qa-lesson-05', path: '/courses/QAAE/lessons/LS-Q01-03', diagram: 'kata' },
   // Q02, the shared module M002 (ADR 0024): Lessons 1, 2, 4, 5 and 6 each draw one diagram.
-  { name: 'qa-lesson-06', path: '/courses/QAAE/lessons/LS-M002-01', diagram: 'drawn' },
+  { name: 'qa-lesson-06', path: '/courses/QAAE/lessons/LS-M002-01', diagram: 'kata' },
   { name: 'qa-lesson-07', path: '/courses/QAAE/lessons/LS-M002-02', diagram: 'kata' },
   { name: 'qa-lesson-08', path: '/courses/QAAE/lessons/LS-M002-03', diagram: 'none' },
-  { name: 'qa-lesson-09', path: '/courses/QAAE/lessons/LS-M002-04', diagram: 'drawn' },
-  { name: 'qa-lesson-10', path: '/courses/QAAE/lessons/LS-M002-05', diagram: 'drawn' },
-  { name: 'qa-lesson-11', path: '/courses/QAAE/lessons/LS-M002-06', diagram: 'drawn' },
+  { name: 'qa-lesson-09', path: '/courses/QAAE/lessons/LS-M002-04', diagram: 'kata' },
+  { name: 'qa-lesson-10', path: '/courses/QAAE/lessons/LS-M002-05', diagram: 'kata' },
+  { name: 'qa-lesson-11', path: '/courses/QAAE/lessons/LS-M002-06', diagram: 'kata' },
   { name: 'qa-lesson-12', path: '/courses/QAAE/lessons/LS-M002-07', diagram: 'none' },
   { name: 'practice', path: '/practice' },
   { name: 'reviews', path: '/reviews' },
@@ -80,7 +81,7 @@ const routes = [
   { name: 'lesson-03', path: '/courses/FSSE/lessons/LS-M020-03', diagram: 'none' },
   { name: 'lesson-04', path: '/courses/FSSE/lessons/LS-M020-04', diagram: 'none' },
   { name: 'lesson-05', path: '/courses/FSSE/lessons/LS-M020-05', diagram: 'kata' },
-  { name: 'lesson-06', path: '/courses/FSSE/lessons/LS-M020-06', diagram: 'drawn' },
+  { name: 'lesson-06', path: '/courses/FSSE/lessons/LS-M020-06', diagram: 'kata' },
   { name: 'lesson-07', path: '/courses/FSSE/lessons/LS-M020-07', diagram: 'none' },
   { name: 'lesson-08', path: '/courses/FSSE/lessons/LS-M020-08', diagram: 'none' },
   { name: 'lesson-09', path: '/courses/FSSE/lessons/LS-M021-01', diagram: 'none' },

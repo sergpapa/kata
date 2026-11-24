@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "activity_set_id": "FSSE-HTTP-FIRST-FIFTEEN-ACTIVITIES",
-  "version": "1.0.2-draft",
+  "version": "1.0.3-draft",
   "purpose": "Owner learning rehearsal; first-thirteen records retained and six new practice recording entries added",
   "presentation": "Use source_heading to place recording fields beside the canonical lesson section. Do not render prompt_markdown a second time when the section is already visible.",
   "prediction_policy": "Keep the original acknowledged prediction separate from later explanation; do not hide the authored walkthrough or impose an answer embargo.",
@@ -310,7 +310,7 @@
     {
       "activity_id": "ACT-M020-06-01",
       "lesson_id": "LS-M020-06",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "Practice A: the query variation",
       "source_heading": "Practice A: the query variation",
@@ -330,7 +330,7 @@
     {
       "activity_id": "ACT-M020-06-02",
       "lesson_id": "LS-M020-06",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "explanation",
       "title": "Practice B: metadata without menu text",
       "source_heading": "Practice B: metadata without menu text",
@@ -350,7 +350,7 @@
     {
       "activity_id": "ACT-M020-06-03",
       "lesson_id": "LS-M020-06",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "Practice C: a different spelling",
       "source_heading": "Practice C: a different spelling",

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "activity_set_id": "QAAE-Q01-ACTIVITIES",
-  "version": "1.2.2-draft",
+  "version": "1.2.3-draft",
   "purpose": "Owner learning rehearsal of modules Q01 and Q02 of the QA course",
   "presentation": "Use source_heading to place recording fields beside the canonical lesson section. Do not render prompt_markdown a second time when the section is already visible.",
   "prediction_policy": "Keep the original acknowledged prediction separate from later explanation; do not hide the authored walkthrough or impose an answer embargo.",
@@ -65,7 +65,7 @@
     {
       "activity_id": "ACT-M001-01-01",
       "lesson_id": "LS-M001-01",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "Predict, then run the check",
       "source_heading": "Predict, then run the check",
@@ -85,7 +85,7 @@
     {
       "activity_id": "ACT-M001-01-02",
       "lesson_id": "LS-M001-01",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "judgment",
       "title": "Practice A: judge three instructions",
       "source_heading": "Practice A: judge three instructions",
@@ -105,7 +105,7 @@
     {
       "activity_id": "ACT-M001-01-03",
       "lesson_id": "LS-M001-01",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "interpretation",
       "title": "Practice B: read two paths",
       "source_heading": "Practice B: read two paths",
@@ -125,7 +125,7 @@
     {
       "activity_id": "ACT-M001-01-04",
       "lesson_id": "LS-M001-01",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "explanation",
       "title": "Practice C: explain a failure before you fix it",
       "source_heading": "Practice C: explain a failure before you fix it",
@@ -145,7 +145,7 @@
     {
       "activity_id": "ACT-M001-01-05",
       "lesson_id": "LS-M001-01",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "interpretation",
       "title": "Practice D: read a report",
       "source_heading": "Practice D: read a report",
@@ -165,7 +165,7 @@
     {
       "activity_id": "ACT-M001-02-01",
       "lesson_id": "LS-M001-02",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "What the three failures had in common",
       "source_heading": "What the three failures had in common",
@@ -185,7 +185,7 @@
     {
       "activity_id": "ACT-M001-02-02",
       "lesson_id": "LS-M001-02",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "interpretation",
       "title": "Practice A: sort a learner's message",
       "source_heading": "Practice A: sort a learner's message",
@@ -205,7 +205,7 @@
     {
       "activity_id": "ACT-M001-02-03",
       "lesson_id": "LS-M001-02",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "interpretation",
       "title": "Practice B: read a message you have not seen before",
       "source_heading": "Practice B: read a message you have not seen before",
@@ -225,7 +225,7 @@
     {
       "activity_id": "ACT-M001-02-04",
       "lesson_id": "LS-M001-02",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "judgment",
       "title": "Practice C: repair a help request",
       "source_heading": "Practice C: repair a help request",
@@ -245,7 +245,7 @@
     {
       "activity_id": "ACT-M001-02-05",
       "lesson_id": "LS-M001-02",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "local_practice",
       "title": "Practice D: write your recovery note",
       "source_heading": "Practice D: write your recovery note",
@@ -385,7 +385,7 @@
     {
       "activity_id": "ACT-Q01-03-01",
       "lesson_id": "LS-Q01-03",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "Predict, then grade",
       "source_heading": "Predict, then grade",
@@ -405,7 +405,7 @@
     {
       "activity_id": "ACT-Q01-03-02",
       "lesson_id": "LS-Q01-03",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "Add the price check, predict, then grade",
       "source_heading": "Add the price check, predict, then grade",
@@ -425,7 +425,7 @@
     {
       "activity_id": "ACT-Q01-03-03",
       "lesson_id": "LS-Q01-03",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "local_practice",
       "title": "Your turn: from three to five",
       "source_heading": "Your turn: from three to five",
@@ -445,7 +445,7 @@
     {
       "activity_id": "ACT-Q01-03-04",
       "lesson_id": "LS-Q01-03",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "judgment",
       "title": "Practice A: read three results",
       "source_heading": "Practice A: read three results",
@@ -465,7 +465,7 @@
     {
       "activity_id": "ACT-Q01-03-05",
       "lesson_id": "LS-Q01-03",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "local_practice",
       "title": "Practice B (optional stretch): catch the booking-rules fault",
       "source_heading": "Practice B (optional stretch): catch the booking-rules fault",
@@ -485,7 +485,7 @@
     {
       "activity_id": "ACT-M002-01-01",
       "lesson_id": "LS-M002-01",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "Predict, then run from another folder",
       "source_heading": "Predict, then run from another folder",
@@ -505,7 +505,7 @@
     {
       "activity_id": "ACT-M002-01-02",
       "lesson_id": "LS-M002-01",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "interpretation",
       "title": "Practice A: full or relative, and where does it lead?",
       "source_heading": "Practice A: full or relative, and where does it lead?",
@@ -525,7 +525,7 @@
     {
       "activity_id": "ACT-M002-01-03",
       "lesson_id": "LS-M002-01",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "Practice B: predict, then check with the kit",
       "source_heading": "Practice B: predict, then check with the kit",
@@ -545,7 +545,7 @@
     {
       "activity_id": "ACT-M002-01-04",
       "lesson_id": "LS-M002-01",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "explanation",
       "title": "Practice C: explain a failure from a message",
       "source_heading": "Practice C: explain a failure from a message",
@@ -565,7 +565,7 @@
     {
       "activity_id": "ACT-M002-01-05",
       "lesson_id": "LS-M002-01",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "local_practice",
       "title": "Practice D: go there and back without the mouse",
       "source_heading": "Practice D: go there and back without the mouse",
@@ -785,7 +785,7 @@
     {
       "activity_id": "ACT-M002-04-01",
       "lesson_id": "LS-M002-04",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "Predict, then send the report into a file",
       "source_heading": "Predict, then send the report into a file",
@@ -805,7 +805,7 @@
     {
       "activity_id": "ACT-M002-04-02",
       "lesson_id": "LS-M002-04",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "Practice A: which stream, which number?",
       "source_heading": "Practice A: which stream, which number?",
@@ -825,7 +825,7 @@
     {
       "activity_id": "ACT-M002-04-03",
       "lesson_id": "LS-M002-04",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "interpretation",
       "title": "Practice B: read three results",
       "source_heading": "Practice B: read three results",
@@ -845,7 +845,7 @@
     {
       "activity_id": "ACT-M002-04-04",
       "lesson_id": "LS-M002-04",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "local_practice",
       "title": "Practice C: keep the evidence",
       "source_heading": "Practice C: keep the evidence",
@@ -865,7 +865,7 @@
     {
       "activity_id": "ACT-M002-04-05",
       "lesson_id": "LS-M002-04",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "explanation",
       "title": "Practice D: \"It said Success\"",
       "source_heading": "Practice D: \"It said Success\"",
@@ -885,7 +885,7 @@
     {
       "activity_id": "ACT-M002-05-01",
       "lesson_id": "LS-M002-05",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "Predict, then run the unchanged command",
       "source_heading": "Predict, then run the unchanged command",
@@ -905,7 +905,7 @@
     {
       "activity_id": "ACT-M002-05-02",
       "lesson_id": "LS-M002-05",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "Practice A: where did the limit come from?",
       "source_heading": "Practice A: where did the limit come from?",
@@ -925,7 +925,7 @@
     {
       "activity_id": "ACT-M002-05-03",
       "lesson_id": "LS-M002-05",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "local_practice",
       "title": "Practice B: a second variable, and a path",
       "source_heading": "Practice B: a second variable, and a path",
@@ -945,7 +945,7 @@
     {
       "activity_id": "ACT-M002-05-04",
       "lesson_id": "LS-M002-05",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "explanation",
       "title": "Practice C: \"It works in my other terminal\"",
       "source_heading": "Practice C: \"It works in my other terminal\"",
@@ -965,7 +965,7 @@
     {
       "activity_id": "ACT-M002-05-05",
       "lesson_id": "LS-M002-05",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "explanation",
       "title": "Practice D: which Node.js is this?",
       "source_heading": "Practice D: which Node.js is this?",
@@ -985,7 +985,7 @@
     {
       "activity_id": "ACT-M002-06-01",
       "lesson_id": "LS-M002-06",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "Predict, then stop it from outside",
       "source_heading": "Predict, then stop it from outside",
@@ -1005,7 +1005,7 @@
     {
       "activity_id": "ACT-M002-06-02",
       "lesson_id": "LS-M002-06",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "interpretation",
       "title": "Practice A: program or process?",
       "source_heading": "Practice A: program or process?",
@@ -1025,7 +1025,7 @@
     {
       "activity_id": "ACT-M002-06-03",
       "lesson_id": "LS-M002-06",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "local_practice",
       "title": "Practice B: two at once",
       "source_heading": "Practice B: two at once",
@@ -1045,7 +1045,7 @@
     {
       "activity_id": "ACT-M002-06-04",
       "lesson_id": "LS-M002-06",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "judgment",
       "title": "Practice C: judge the advice",
       "source_heading": "Practice C: judge the advice",
@@ -1065,7 +1065,7 @@
     {
       "activity_id": "ACT-M002-06-05",
       "lesson_id": "LS-M002-06",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "interpretation",
       "title": "Practice D: read the evidence",
       "source_heading": "Practice D: read the evidence",

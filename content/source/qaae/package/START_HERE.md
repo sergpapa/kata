@@ -1,7 +1,7 @@
 # QA Automation Engineering — modules Q01 and Q02 release
 
-Package `QAAE-Q02`, version `1.2.2-draft`, 2026-11-24. It supersedes `QAAE-Q02@1.2.1-draft`, whose
-Lesson 4 and M002 Lesson 2 diagrams it redraws, and `QAAE-Q01@1.1.0-draft` before it. It adds module Q02, "Terminal
+Package `QAAE-Q02`, version `1.2.3-draft`, 2026-11-24. It supersedes `QAAE-Q02@1.2.2-draft`, whose
+seven flowcharts it redraws as Kata flows, and `QAAE-Q01@1.1.0-draft` before it. It adds module Q02, "Terminal
 and local program operation", to the QA Automation Engineering course. It was authored in this
 repository (ADR 0013) and built with `npm run release:build` from `content/source/qaae/`.
 

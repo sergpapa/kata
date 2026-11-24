@@ -122,8 +122,10 @@ also decides which node keeps its parent's column (KF7), so an author lists the 
 - **KF16** For each flow at 375, 768 and 1440 in both schemes: KD10 (fits the column, nothing
   scrolls sideways) and KD12 (every kind of text, edge labels included, at 4.5:1 or more on its
   own background). At 1440, a flow whose grid fits is in its wide form: no two node boxes overlap,
-  there is one connector per edge, each connector ends on its target's box, and no connector
-  passes through a box other than its own two. At 375 every flow is in its narrow form.
+  there is one connector per edge, each connector ends on its target's box, no connector passes
+  through a box other than its own two, no edge label covers a box or another label, and no two
+  connectors that share neither their source nor their target run along the same line. Every
+  lesson flow is in its wide form at 1440. At 375 every flow is in its narrow form.
 
 ### The 8 lessons
 

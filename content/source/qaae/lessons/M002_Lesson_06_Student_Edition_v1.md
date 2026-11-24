@@ -1,7 +1,7 @@
 ---
 document_id: M002-STUDENT-06
-version: "1.0.0-draft"
-date: "2026-11-20"
+version: "1.0.1-draft"
+date: "2026-11-24"
 audience: "A learner who can run programs with arguments, read their output and exit code, and set a variable for one terminal; no programming experience needed"
 module: M002
 candidate_lesson_id: LS-M002-06
@@ -293,7 +293,33 @@ No closing line. The word `Killed` was added by the shell, bash here. zsh words 
 | `kill -9` and the number | bash, zsh | Forced | No | Left behind |
 | `Stop-Process -Id` and the number | PowerShell | Forced | No | Left behind |
 
-Read this diagram from top to bottom. The diamond has three ways out.
+Read this diagram from top to bottom. The question has three ways out.
+
+```kata-diagram
+{
+  "kind": "flow",
+  "nodes": [
+    { "id": "A", "label": "You start a program" },
+    { "id": "B", "label": "A new process begins and is given a process number" },
+    { "id": "C", "label": "It runs. The shell that started it waits, and shows no prompt" },
+    { "id": "D", "label": "How does it end?", "question": true },
+    { "id": "E", "label": "Orderly end. It clears up after itself" },
+    { "id": "G", "label": "The process is gone. The shell shows the prompt again" },
+    { "id": "F", "label": "Abrupt end, in the middle of a step. Whatever it was holding is left as it was", "highlight": true, "note": "Only this way out leaves work half done." }
+  ],
+  "edges": [
+    { "from": "A", "to": "B" },
+    { "from": "B", "to": "C" },
+    { "from": "C", "to": "D" },
+    { "from": "D", "to": "E", "label": "It finishes its work" },
+    { "from": "D", "to": "E", "label": "It is asked to stop" },
+    { "from": "D", "to": "F", "label": "It is forced to stop" },
+    { "from": "E", "to": "G" },
+    { "from": "F", "to": "G" }
+  ],
+  "caption": { "lead": "Three ways out, two kinds of end.", "text": "Finishing and being asked to stop both end in order at step 5. Only a forced stop, step 7, ends in the middle of a step." }
+}
+```
 
 ```mermaid
 flowchart TD

@@ -1,7 +1,7 @@
 ---
 document_id: M001-STUDENT-02
-version: "1.0.0-draft"
-date: "2026-11-19"
+version: "1.0.1-draft"
+date: "2026-11-24"
 audience: "A learner starting a practical software course who has a working editor and Node.js; no programming experience needed"
 module: M001
 candidate_lesson_id: LS-M001-02
@@ -278,7 +278,33 @@ Put your three predictions beside what happened. Then look at the pattern:
 | 2 | Node.js | The file was not found | The full path it looked in |
 | 3 | Node.js | The program's text breaks the grammar | A file and a line number |
 
-The three failures are three stops on one road. Read this diagram from top to bottom. Each diamond is a question with two answers.
+The three failures are three stops on one road. Read this diagram from top to bottom. Each question has two answers.
+
+```kata-diagram
+{
+  "kind": "flow",
+  "nodes": [
+    { "id": "A", "label": "You type a command and press Enter" },
+    { "id": "B", "label": "Does the shell find a program with that name?", "question": true, "highlight": true, "note": "The first stop. If the shell speaks here, Node.js never started." },
+    { "id": "D", "label": "Does Node.js find the file you named?", "question": true },
+    { "id": "F", "label": "Does the file follow the grammar of the language?", "question": true },
+    { "id": "H", "label": "The program runs" },
+    { "id": "C", "label": "The shell speaks: the name was not found. Failure 1" },
+    { "id": "E", "label": "Node.js speaks: Cannot find module, and the path. Failure 2" },
+    { "id": "G", "label": "Node.js speaks: SyntaxError, and a line number. Failure 3" }
+  ],
+  "edges": [
+    { "from": "A", "to": "B" },
+    { "from": "B", "to": "C", "label": "No" },
+    { "from": "B", "to": "D", "label": "Yes" },
+    { "from": "D", "to": "E", "label": "No" },
+    { "from": "D", "to": "F", "label": "Yes" },
+    { "from": "F", "to": "G", "label": "No" },
+    { "from": "F", "to": "H", "label": "Yes" }
+  ],
+  "caption": { "lead": "Three stops on one road.", "text": "Who speaks tells you how far you got: the shell at step 6, Node.js at steps 7 and 8." }
+}
+```
 
 ```mermaid
 flowchart TD

@@ -1,0 +1,101 @@
+{
+  "package_id": "QAAE-Q02",
+  "version": "1.2.3-draft",
+  "date": "2026-11-24",
+  "read_first": "START_HERE.md",
+  "release_manifest": "content/learning-release.json",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "b1350fc6ccea66ee61b5ca461372ea09576c2e5f188686802d7a61c01aa9a68a"
+    },
+    {
+      "path": "START_HERE.md",
+      "sha256": "4f53a93ead5c9c165152ade4e6ac1d1539b1a07537b91d025f6b312a76b89f08"
+    },
+    {
+      "path": "Verification_and_Known_Limits.md",
+      "sha256": "1c36f041fd769d2b016b7e1c64baac184b0cf154c3df9d788f240a801d75b636"
+    },
+    {
+      "path": "content/labs/QAAE_First_Run_Kit_v1.zip",
+      "sha256": "50a290df71c6e519c2dc496916b9470bd14417c232d9ab66a3c65cbb8e82e5be"
+    },
+    {
+      "path": "content/labs/QAAE_Sample_Grading_Kit_v1.zip",
+      "sha256": "76bfd05cf98a984beefb253f158c7fdc7643416c71b055b105aea648559a6dee"
+    },
+    {
+      "path": "content/labs/Terminal_Practice_Kit_v1.zip",
+      "sha256": "f698fb6ed81745ed5b55ddce573ad47194216c2656d285b7be4b4af5b579ef41"
+    },
+    {
+      "path": "content/labs/Workspace_Check_Kit_v1.zip",
+      "sha256": "da09e830f18b78f3c20b7824f9d37c4bcd434ff375ccf5a43c4187c54cce2cec"
+    },
+    {
+      "path": "content/learning-release.json",
+      "sha256": "9cc95c5d2d2822b3b1041defac97e1e81d6695f87e951d272400f81d13217823"
+    },
+    {
+      "path": "content/lessons/M001_Lesson_01_Student_Edition_v1.md",
+      "sha256": "073674f543dd365515453df80a59d010c5a0329af1a4a161b125e7228637a25e"
+    },
+    {
+      "path": "content/lessons/M001_Lesson_02_Student_Edition_v1.md",
+      "sha256": "4c979edb2506a28e5a7a14bb93702784f5ddbec94cfdfaf0ec94731a56b56e67"
+    },
+    {
+      "path": "content/lessons/M002_Lesson_01_Student_Edition_v1.md",
+      "sha256": "e3440101f55b30d00c579c8e7dd4f3050740e050d9a1b219fea61f2166144ce6"
+    },
+    {
+      "path": "content/lessons/M002_Lesson_02_Student_Edition_v1.md",
+      "sha256": "3ac92d592a60ad0ba7a4c1ebfd3a1ad8c299fa60c933b7b97551494dbc2585f2"
+    },
+    {
+      "path": "content/lessons/M002_Lesson_03_Student_Edition_v1.md",
+      "sha256": "3543732015244011f2088e6a6ed41ae6884a1812723c4286999f188ff57f9de1"
+    },
+    {
+      "path": "content/lessons/M002_Lesson_04_Student_Edition_v1.md",
+      "sha256": "69c265fff873ac8923540147387fee85abd452cb1f7a0c03b43bcb04091ce764"
+    },
+    {
+      "path": "content/lessons/M002_Lesson_05_Student_Edition_v1.md",
+      "sha256": "fc89ba3362a6f561a99e85d270b4f0abb9ec0f85f9b5b0c915e01ca0985f8200"
+    },
+    {
+      "path": "content/lessons/M002_Lesson_06_Student_Edition_v1.md",
+      "sha256": "5cf1c16bc5275f37097a126d979ff1d29880721f89ad57f90a6728f49a3ce160"
+    },
+    {
+      "path": "content/lessons/M002_Lesson_07_Student_Edition_v1.md",
+      "sha256": "da77455e3f4b554004d42023a0adf0b7221eae5268eb1c79d1eb22e0e57138ef"
+    },
+    {
+      "path": "content/lessons/QAAE_Lesson_01_Student_Edition_v1.md",
+      "sha256": "119cbf81cc06bc04ae2a6891a9152f95fc5a685f8c346e7bb8cfcb8fccad3163"
+    },
+    {
+      "path": "content/lessons/QAAE_Lesson_04_Student_Edition_v1.md",
+      "sha256": "446757baf4e8af0637175ffdb5eeb7507684c6f69fc99fe3e78258137842a58b"
+    },
+    {
+      "path": "content/lessons/QAAE_Lesson_05_Student_Edition_v1.md",
+      "sha256": "26880d87f6eb8acaa4240bc4e3fb106ca2e0040b9bc9bbc9798134334555a126"
+    },
+    {
+      "path": "content/trial-activities.json",
+      "sha256": "d579580964b36c794a25fa0cf123a355856f457fc4453b2ae33a4895faa4fb67"
+    },
+    {
+      "path": "package-verification.json",
+      "sha256": "f6dd437801d70fd093329e1930f54b5a022e891c0957619ec19600091bb5506f"
+    },
+    {
+      "path": "release-changes.json",
+      "sha256": "c24aa9003ef231fee091c23b4503059e537030e48035e9e6404dfb3e0bbe1f47"
+    }
+  ]
+}

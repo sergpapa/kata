@@ -1,4 +1,8 @@
-# HTTP Lessons 1–15: release 1.0.2-draft
+# HTTP Lessons 1–15: release 1.0.3-draft
+
+Release 1.0.3-draft (2026-11-24) redraws Lesson 6's flowchart as a Kata flow, with its Mermaid block kept unchanged as its fallback. No lesson wording changes. See `CHANGELOG.md`.
+
+## 1.0.2-draft
 
 Release 1.0.2-draft (2026-11-24) redraws the sequence diagrams of Lessons 1, 2, 5 and 11 as Kata diagrams, with each Mermaid block kept unchanged as its fallback. No lesson wording changes. See `CHANGELOG.md` for exactly what moved. It was built in the app repository with `npm run release:build` from `content/source/fsse/`. The section below describes 1.0.1-draft, which this release includes.
 

@@ -6,11 +6,13 @@ import {
   type SequenceDiagram,
   type Step,
 } from './kataDiagram.js';
+import { KataFlowRegion } from './KataFlowFigure.js';
 
 /**
- * One authored `kata-diagram` fence, drawn from this page's own elements (ADR 0025).
+ * One authored `kata-diagram` fence, drawn from this page's own elements (ADR 0025): a sequence
+ * here, a flow by KataFlowRegion (ADR 0027).
  *
- * The contract is docs/specs/kata-diagrams.md. Everything here is ordinary React elements holding
+ * The contract is docs/specs/kata-diagrams.md, and docs/specs/kata-flowcharts.md for flows. Everything here is ordinary React elements holding
  * the author's text as text, so ADR 0007's guarantee holds without a frame: markup in a label is
  * shown as the characters typed. The geometry is CSS in kata-diagram.css, which switches between
  * participant columns and one row per step on the diagram's own width; nothing in this component
@@ -30,7 +32,8 @@ export function KataDiagram({
   readonly source: string;
   /** The id of the author's "In words:" paragraph after the diagram (or its fallback), if any. */
   readonly describedBy?: string | undefined;
-  /** "Diagram <n>": the region is named "<number>: Sequence diagram<place>" (KD17). */
+  /** "Diagram <n>": the region is named "<number>: Sequence diagram<place>" (KD17), or
+   * "<number>: Flowchart<place>" (KF15). */
   readonly number: string;
   readonly place: string;
   /** A Mermaid fence straight after this one will draw instead if this one cannot (KD15). */
@@ -70,16 +73,26 @@ export function KataDiagram({
     );
   }
 
+  const diagram = reading.diagram;
   return (
     <div className="diagram">
-      <div
-        className="kata-diagram"
-        role="region"
-        aria-label={`${number}: Sequence diagram${place}`}
-        aria-describedby={describedBy}
-      >
-        <Sequence diagram={reading.diagram} />
-      </div>
+      {diagram.kind === 'flow' ? (
+        <KataFlowRegion
+          diagram={diagram}
+          label={`${number}: Flowchart${place}`}
+          describedBy={describedBy}
+        />
+      ) : (
+        <div
+          className="kata-diagram"
+          data-kind="sequence"
+          role="region"
+          aria-label={`${number}: Sequence diagram${place}`}
+          aria-describedby={describedBy}
+        >
+          <Sequence diagram={diagram} />
+        </div>
+      )}
       <details className="diagram-source">
         <summary>Show diagram source</summary>
         {children}

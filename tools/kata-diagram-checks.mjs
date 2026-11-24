@@ -7,6 +7,7 @@
  * box, and its ink against its paper.
  */
 import { contrast, rgb } from './diagram-checks.mjs';
+import { checkKataFlow } from './kata-flow-checks.mjs';
 
 /** Below this viewport the diagram must be in its one-row-per-step form; at 1440, in columns. */
 const LIST_AT = 375;
@@ -86,6 +87,7 @@ async function readKataDiagrams(page) {
           return [{ selector, ink: getComputedStyle(element).color, paper: paperOf(element) }];
         });
         return {
+          kind: diagram.getAttribute('data-kind'),
           left: box.left,
           right: box.right,
           width: Math.round(box.width),
@@ -152,6 +154,23 @@ export async function checkKataDiagram(page, route, size, scheme, failures) {
       `${where} has ${diagram.spill.length} element(s) past the Kata diagram's edge, the first ` +
         `holding ${JSON.stringify(diagram.spill[0])}`,
     );
+  }
+
+  // A flow (docs/specs/kata-flowcharts.md KF16) has no lanes, arrows or replies: its own checks.
+  if (diagram.kind === 'flow') {
+    // Let the measured layout settle: the wide grid, then its connectors, each set after a layout.
+    await page
+      .waitForFunction(
+        () => {
+          const flow = document.querySelector('.kata-diagram[data-kind="flow"]');
+          return flow?.dataset.layout === 'narrow' || !!flow?.querySelector('path.kf-connector');
+        },
+        null,
+        { timeout: 5_000 },
+      )
+      .catch(() => {});
+    await checkKataFlow(page, where, size, { wideAt: COLUMNS_AT, narrowAt: LIST_AT }, failures);
+    return true;
   }
 
   // KD11: columns where there is room, one row per step where there is not.

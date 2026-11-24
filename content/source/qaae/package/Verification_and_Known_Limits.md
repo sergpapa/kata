@@ -1,6 +1,6 @@
 # Verification and known limits
 
-What was checked for `QAAE-Q02@1.2.2-draft`, and what was not. Author rehearsal, independent
+What was checked for `QAAE-Q02@1.2.3-draft`, and what was not. Author rehearsal, independent
 review and automated checks only. No learner has used these lessons. The owner has not yet read the
 seven M002 lessons, or the four lessons Q01 added in `1.1.0-draft`.
 
@@ -12,9 +12,34 @@ test rebuilds and compares with this package byte for byte
 The build recomputed every hash and ran the app's importer on the result (`package-verification.json`).
 The app imports this release beside the full-stack release, serves every lesson with its activities
 (`apps/server/src/realQaaeRelease.test.ts`), and the screenshot gate opens each lesson at 375, 768 and
-1440 pixels in both schemes (`npm run screenshots`). `1.2.2-draft` changes only Lesson 4 and M002
-Lesson 2, whose diagrams are now Kata diagrams, their activities and the two kits that carry them;
-every other lesson, kit and activity is byte for byte `QAAE-Q02@1.2.1-draft`.
+1440 pixels in both schemes (`npm run screenshots`). `1.2.3-draft` changes only the seven lessons whose
+flowcharts are now Kata flows, their activities and the three kits that carry them; every other
+lesson, kit and activity is byte for byte `QAAE-Q02@1.2.2-draft`.
+
+## The seven Kata flows (new in 1.2.3-draft)
+
+### Checked, 2026-11-24
+
+- **Same diagram, new drawing.** Each flow has its Mermaid block's nodes (the same ids and words,
+  questions where Mermaid draws a diamond) and its arrows (the same ends and labels), and goes the
+  same direction (`apps/web/src/markdown/kataFlowLessons.test.tsx`). With the flow removed, each
+  lesson is `1.0.0-draft` apart from its `version`, `date` and the one sentence named in the
+  changelog (M002 Lesson 5 has none).
+- **Drawn in the page, not Mermaid.** Each page draws one Kata flow and no diagram frame, and
+  Mermaid is never asked for it. In Chromium at 375, 768 and 1440 pixels in both schemes, each flow
+  fits the lesson column with nothing scrolling sideways, and every kind of text in it measures at
+  least 4.5:1 on its background. At 1440 each is in its wide form: no two boxes overlap, every arrow
+  has a connector ending on its target, no connector crosses another box, and no label covers a box
+  or another label (`npm run screenshots`).
+- **The added content.** The key-step notes and captions restate each lesson's own text, as
+  checked by their author. They add no claim the lessons do not make.
+
+### Not checked, 2026-11-24
+
+- No separate review session read the added notes and captions.
+- The kits' own tests were not rerun: the only change inside each kit is the injected lesson copy.
+- Firefox, WebKit and a screen reader.
+
 
 ## Lesson 4's and M002 Lesson 2's Kata diagrams (new in 1.2.2-draft)
 

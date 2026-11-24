@@ -1,5 +1,18 @@
 # Changes in this package
 
+## 1.0.3-draft — 2026-11-24
+
+Built in this repository with `npm run release:build` from `content/source/fsse/` (ADR 0013).
+
+- Lesson 6 (`LS-M020-06`, to `1.0.1-draft`) draws its flowchart as a Kata flow (ADR 0027): the
+  Mermaid block's nodes, words and arrows, one key step with a note (the 404 fallback) and a
+  caption, laid out by the app. The Mermaid block stays directly after it, unchanged, and is drawn
+  only if the flow cannot be. No lesson wording changes, and the "In words:" paragraph is unchanged.
+- Its 3 activities move their `lesson_version` with it, and the Lessons 6–8 kit
+  (`FSSE-HTTP-LAB-06-08`), which carries a copy of the lesson, moves to `1.0.2-draft`.
+- Changes no other lesson, kit or activity. Every lesson diagram in this release is now a Kata
+  diagram.
+
 ## 1.0.2-draft — 2026-11-24
 
 Built in this repository with `npm run release:build` from `content/source/fsse/` (ADR 0013).

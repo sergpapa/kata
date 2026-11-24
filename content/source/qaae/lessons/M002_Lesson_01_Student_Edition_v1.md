@@ -1,7 +1,7 @@
 ---
 document_id: M002-STUDENT-01
-version: "1.0.0-draft"
-date: "2026-11-20"
+version: "1.0.1-draft"
+date: "2026-11-24"
 audience: "A learner with a working editor and Node.js who has run a few supplied commands; no programming experience needed"
 module: M002
 candidate_lesson_id: LS-M002-01
@@ -190,7 +190,34 @@ On Linux the same lines appear with `/home/maria/course-work/terminal-practice-k
 
 Read the three middle facts as one sum. The current folder, plus what you typed, gives the place it leads to. `where.mjs` did nothing clever. It joined the two, as every program does, and then looked at that one place.
 
-Read this diagram from top to bottom. Each diamond is a question with two answers.
+Read this diagram from top to bottom. Each question has two answers.
+
+```kata-diagram
+{
+  "kind": "flow",
+  "nodes": [
+    { "id": "A", "label": "A command names a path" },
+    { "id": "B", "label": "Does the path start from the top? A drive letter on Windows, a leading slash elsewhere", "question": true },
+    { "id": "C", "label": "It is a full path. Use it exactly as written" },
+    { "id": "E", "label": "Look at that one place" },
+    { "id": "F", "label": "Is anything there?", "question": true },
+    { "id": "G", "label": "The command works on what it found" },
+    { "id": "D", "label": "It is a relative path. Join it to the end of the current folder", "highlight": true, "note": "The current folder, plus what you typed, gives the place it leads to." },
+    { "id": "H", "label": "The program reports that it found nothing, usually with the full path it tried" }
+  ],
+  "edges": [
+    { "from": "A", "to": "B" },
+    { "from": "B", "to": "C", "label": "Yes" },
+    { "from": "B", "to": "D", "label": "No" },
+    { "from": "C", "to": "E" },
+    { "from": "D", "to": "E" },
+    { "from": "E", "to": "F" },
+    { "from": "F", "to": "G", "label": "Yes" },
+    { "from": "F", "to": "H", "label": "No" }
+  ],
+  "caption": { "lead": "Either way, one place.", "text": "Steps 3 and 7 both lead to step 4: whatever kind of path you typed, there is exactly one place to look." }
+}
+```
 
 ```mermaid
 flowchart TD

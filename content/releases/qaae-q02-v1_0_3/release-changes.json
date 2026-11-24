@@ -1,0 +1,160 @@
+{
+  "release_id": "QAAE-Q02",
+  "previous_version": "1.2.2-draft",
+  "version": "1.2.3-draft",
+  "accepted_feedback": [],
+  "lessons": [
+    {
+      "lesson_id": "LS-Q01-01",
+      "path": "lessons/QAAE_Lesson_01_Student_Edition_v1.md",
+      "status": "unchanged",
+      "previous_version": "1.0.2-draft",
+      "version": "1.0.2-draft",
+      "previous_sha256": "119cbf81cc06bc04ae2a6891a9152f95fc5a685f8c346e7bb8cfcb8fccad3163",
+      "sha256": "119cbf81cc06bc04ae2a6891a9152f95fc5a685f8c346e7bb8cfcb8fccad3163"
+    },
+    {
+      "lesson_id": "LS-M001-01",
+      "path": "lessons/M001_Lesson_01_Student_Edition_v1.md",
+      "status": "changed",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.1-draft",
+      "previous_sha256": "8ed0a1ca0c1493fad509f409d254c8dd3d9e63991ae59e19444cb2f87323bb9b",
+      "sha256": "073674f543dd365515453df80a59d010c5a0329af1a4a161b125e7228637a25e"
+    },
+    {
+      "lesson_id": "LS-M001-02",
+      "path": "lessons/M001_Lesson_02_Student_Edition_v1.md",
+      "status": "changed",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.1-draft",
+      "previous_sha256": "c031b9d8732d5c9ea44ae71b96507239e38329ad999d2ef939d4761c87937864",
+      "sha256": "4c979edb2506a28e5a7a14bb93702784f5ddbec94cfdfaf0ec94731a56b56e67"
+    },
+    {
+      "lesson_id": "LS-Q01-02",
+      "path": "lessons/QAAE_Lesson_04_Student_Edition_v1.md",
+      "status": "unchanged",
+      "previous_version": "1.0.1-draft",
+      "version": "1.0.1-draft",
+      "previous_sha256": "446757baf4e8af0637175ffdb5eeb7507684c6f69fc99fe3e78258137842a58b",
+      "sha256": "446757baf4e8af0637175ffdb5eeb7507684c6f69fc99fe3e78258137842a58b"
+    },
+    {
+      "lesson_id": "LS-Q01-03",
+      "path": "lessons/QAAE_Lesson_05_Student_Edition_v1.md",
+      "status": "changed",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.1-draft",
+      "previous_sha256": "438fd7d4064757c379a5d1274b57a4dacce22ee937a7ac770edc1540f2982c2a",
+      "sha256": "26880d87f6eb8acaa4240bc4e3fb106ca2e0040b9bc9bbc9798134334555a126"
+    },
+    {
+      "lesson_id": "LS-M002-01",
+      "path": "lessons/M002_Lesson_01_Student_Edition_v1.md",
+      "status": "changed",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.1-draft",
+      "previous_sha256": "eecd956d19ea8e49bd1594007e6331563052edc93a51860f693d948143a4d06a",
+      "sha256": "e3440101f55b30d00c579c8e7dd4f3050740e050d9a1b219fea61f2166144ce6"
+    },
+    {
+      "lesson_id": "LS-M002-02",
+      "path": "lessons/M002_Lesson_02_Student_Edition_v1.md",
+      "status": "unchanged",
+      "previous_version": "1.0.1-draft",
+      "version": "1.0.1-draft",
+      "previous_sha256": "3ac92d592a60ad0ba7a4c1ebfd3a1ad8c299fa60c933b7b97551494dbc2585f2",
+      "sha256": "3ac92d592a60ad0ba7a4c1ebfd3a1ad8c299fa60c933b7b97551494dbc2585f2"
+    },
+    {
+      "lesson_id": "LS-M002-03",
+      "path": "lessons/M002_Lesson_03_Student_Edition_v1.md",
+      "status": "unchanged",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.0-draft",
+      "previous_sha256": "3543732015244011f2088e6a6ed41ae6884a1812723c4286999f188ff57f9de1",
+      "sha256": "3543732015244011f2088e6a6ed41ae6884a1812723c4286999f188ff57f9de1"
+    },
+    {
+      "lesson_id": "LS-M002-04",
+      "path": "lessons/M002_Lesson_04_Student_Edition_v1.md",
+      "status": "changed",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.1-draft",
+      "previous_sha256": "da14a14c907613fdb0208ce256e89faf3bdb2782ec5af42926266886522b93f2",
+      "sha256": "69c265fff873ac8923540147387fee85abd452cb1f7a0c03b43bcb04091ce764"
+    },
+    {
+      "lesson_id": "LS-M002-05",
+      "path": "lessons/M002_Lesson_05_Student_Edition_v1.md",
+      "status": "changed",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.1-draft",
+      "previous_sha256": "70e4c4f809355467ad9b2d82399da11ca231f87059e3e0da4f0906091cdc5747",
+      "sha256": "fc89ba3362a6f561a99e85d270b4f0abb9ec0f85f9b5b0c915e01ca0985f8200"
+    },
+    {
+      "lesson_id": "LS-M002-06",
+      "path": "lessons/M002_Lesson_06_Student_Edition_v1.md",
+      "status": "changed",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.1-draft",
+      "previous_sha256": "215a1364789787e6eb9f81de5d36065d6607f21c7e1d8374942a89cab8110523",
+      "sha256": "5cf1c16bc5275f37097a126d979ff1d29880721f89ad57f90a6728f49a3ce160"
+    },
+    {
+      "lesson_id": "LS-M002-07",
+      "path": "lessons/M002_Lesson_07_Student_Edition_v1.md",
+      "status": "unchanged",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.0-draft",
+      "previous_sha256": "da77455e3f4b554004d42023a0adf0b7221eae5268eb1c79d1eb22e0e57138ef",
+      "sha256": "da77455e3f4b554004d42023a0adf0b7221eae5268eb1c79d1eb22e0e57138ef"
+    }
+  ],
+  "labs": [
+    {
+      "lab_id": "M001-LAB-01",
+      "path": "labs/Workspace_Check_Kit_v1.zip",
+      "status": "changed",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.1-draft",
+      "previous_sha256": "eae128624434ff7f4e950df1d6494069fe3a48ffb6c4848ec65951f8b34c9619",
+      "sha256": "da09e830f18b78f3c20b7824f9d37c4bcd434ff375ccf5a43c4187c54cce2cec"
+    },
+    {
+      "lab_id": "QAAE-LAB-Q01-02",
+      "path": "labs/QAAE_First_Run_Kit_v1.zip",
+      "status": "unchanged",
+      "previous_version": "1.0.1-draft",
+      "version": "1.0.1-draft",
+      "previous_sha256": "50a290df71c6e519c2dc496916b9470bd14417c232d9ab66a3c65cbb8e82e5be",
+      "sha256": "50a290df71c6e519c2dc496916b9470bd14417c232d9ab66a3c65cbb8e82e5be"
+    },
+    {
+      "lab_id": "QAAE-LAB-Q01-03",
+      "path": "labs/QAAE_Sample_Grading_Kit_v1.zip",
+      "status": "changed",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.1-draft",
+      "previous_sha256": "a26eaa83fdba3c3522ddb8cf4d4d9e9bb6c2096edce178666cff337be40c66e3",
+      "sha256": "76bfd05cf98a984beefb253f158c7fdc7643416c71b055b105aea648559a6dee"
+    },
+    {
+      "lab_id": "M002-LAB-01",
+      "path": "labs/Terminal_Practice_Kit_v1.zip",
+      "status": "changed",
+      "previous_version": "1.0.1-draft",
+      "version": "1.0.2-draft",
+      "previous_sha256": "01e1297771d911eb73e508dfa4454eaf2b481b38bb53ee127284de6978534192",
+      "sha256": "f698fb6ed81745ed5b55ddce573ad47194216c2656d285b7be4b4af5b579ef41"
+    }
+  ],
+  "activities": {
+    "path": "trial-activities.json",
+    "status": "changed",
+    "previous_sha256": "aaa984761b597b8a8d2a95a95ba83754849da23929ae9cb24c5b1ba080496d23",
+    "sha256": "d579580964b36c794a25fa0cf123a355856f457fc4453b2ae33a4895faa4fb67"
+  }
+}

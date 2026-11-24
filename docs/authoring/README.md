@@ -156,7 +156,11 @@ the step the lesson is about with `"highlight": true` and say why in its `note`.
 its own, and `Note over X,Y` an arrow from X to Y, with the note's words (KD21). A `par` block's
 branches become one phase each, and the caption says they may finish in either order (KD26).
 Prose that describes how the Mermaid drawing looks ("the boxes at the side") must be rewritten to
-be true of both drawings. Flowcharts stay Mermaid until the flowchart kind exists.
+be true of both drawings ("Each diamond is a question" becomes "Each question has").
+A flowchart is a `"kind": "flow"` fence (ADR 0027; `docs/specs/kata-flowcharts.md`): the Mermaid
+node ids, labels and edges, with `"question": true` where Mermaid draws a diamond. List `nodes`
+main path first: the order is the reading order and decides which node keeps its parent's column.
+Two edges between the same nodes need different labels.
 
 ## Lessons from the old loop
 

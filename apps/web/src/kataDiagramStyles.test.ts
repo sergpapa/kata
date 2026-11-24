@@ -57,8 +57,12 @@ function withoutPropertyNames(value: string): string {
 }
 
 describe('the Kata diagram stylesheet (KD9)', () => {
-  it('has both of its stylesheets to check', () => {
-    expect(sheets.sort()).toEqual(['kata-diagram-rows.css', 'kata-diagram.css']);
+  it('has all three of its stylesheets to check', () => {
+    expect(sheets.sort()).toEqual([
+      'kata-diagram-flow.css',
+      'kata-diagram-rows.css',
+      'kata-diagram.css',
+    ]);
   });
 
   it('has declarations to check', () => {

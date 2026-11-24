@@ -64,34 +64,32 @@ on the same plan allowance. Neither the merge nor its checks started a Claude ru
 `data/kata.sqlite`; it is additive. Export,
 earlier conversations and the accessibility pass add no migration.
 
-**The QA course serves `qaae-q02-v1_0_1`** (`QAAE-Q02@1.2.1-draft`, 2026-11-20), built with
-`npm run release:build` from `content/source/qaae/`; `config.ts` points the QA course at it. It is
-twelve lessons, four kits and 59 activities. It changes only QA Lesson 1 (`1.0.2-draft`) and its
-three activities against `qaae-q02-v1`, which is now the build's baseline (`previous_release` in
-`content/source/qaae/release.json`; move it to `qaae-q02-v1_0_1` when the next reissue starts).
+**The QA course serves `qaae-q02-v1_0_3`** (`QAAE-Q02@1.2.3-draft`, 2026-11-24), and the
+full-stack course `http-first-fifteen-v1_0_3` (`FSSE-HTTP-FIRST-FIFTEEN@1.0.3-draft`), each built with
+`npm run release:build` from `content/source/qaae/` and `content/source/fsse/`. Their
+`previous_release` points at `qaae-q02-v1_0_2` and `http-first-fifteen-v1_0_2`; move each to the
+current package when its next reissue starts. The QA package is twelve lessons, four kits and 59
+activities. Build a QA reissue into the scratchpad and move it into `content/releases/`: the VS Code
+Playwright extension holds the First Run kit's staged copy open, and the build's final rename then
+fails with `EPERM` (2026-11-24).
 Q02 adds the seven M002 terminal lessons (ADR 0024) and `Terminal_Practice_Kit_v1.zip`. The owner
 has read none of Q02, nor Q01's four newer lessons. Kit commands ran on Windows 11 (PowerShell 5.1)
 and in WSL (bash, zsh), never on macOS or PowerShell 7; the record is the package's
 `Verification_and_Known_Limits.md`, which also lists six checks only a person at a keyboard can
 make. The Q02 command lists and runners are in `content/source/qaae/verification/m002/`.
 
-**Kata diagrams: 7 of 15 lesson diagrams migrated, every sequence diagram** (ADR 0025,
-`docs/specs/kata-diagrams.md`). Slice 3 (2026-11-24) migrated HTTP Lessons 1, 2, 5 and 11. The
-full-stack course now has an editable source, `content/source/fsse/`, and serves
-`http-first-fifteen-v1_0_2` (`FSSE-HTTP-FIRST-FIFTEEN@1.0.2-draft`), built from it;
-`previous_release` points at `http-first-fifteen-v1_0_1`. Lesson 5's `par` branches became phases
-(KD26). Open content finding CF-003: Lesson 11's diagram has no "In words:" paragraph after it.
-Slice 2 (2026-11-24) migrated QA Lesson 4 and M002 Lesson 2, reissued as `qaae-q02-v1_0_2`
-(`QAAE-Q02@1.2.2-draft`), which the QA course now serves; `previous_release` points at
-`qaae-q02-v1_0_1`. Their Mermaid notes became steps (KD21), and one sentence in each lesson that
-described the Mermaid boxes was rewritten (KD23). All QA sequence diagrams are now Kata diagrams.
-Slice 1 (2026-11-20): A `kata-diagram` fence holds JSON describing a sequence (participants, steps, phases,
-a key step, notes, a caption); `KataSequenceFigure.tsx` draws it from the page's own elements with
-theme tokens, as lanes and arrows or, below 34rem of diagram width, one row per step. A `mermaid`
-fence directly after it is its fallback, drawn only if the Kata fence is refused. QA Lesson 1 is
-the first; the owner asked for all 15. Not built yet: the flowchart kind (8 of the remaining 14
-are flowcharts), and refusing a bad fence at `release:build` (needs a module shared by server and
-web). Until then the screenshot gate is where a refused Kata diagram fails.
+**Kata diagrams: all 15 lesson diagrams are Kata diagrams** (ADRs 0025 and 0027). Sequences
+(`docs/specs/kata-diagrams.md`, slices 1–3): QA Lessons 1 and 4, M002 Lesson 2, HTTP Lessons 1, 2,
+5 and 11. Flows (`docs/specs/kata-flowcharts.md`, slice 4, 2026-11-24): M001 Lessons 1 and 2, M002
+Lessons 1, 4, 5 and 6, QA Lesson 5, HTTP Lesson 6. A `kata-diagram` fence holds JSON; the trusted
+component draws it from the page's own elements with theme tokens. A sequence draws lanes, or one
+row per step below 34rem. A flow is laid out by the component as a layered graph, with connectors
+in an inline SVG measured from its boxes where it fits, and one row per node where it does not.
+Each Mermaid fence stays directly after its Kata fence as a fallback, drawn only if the Kata fence
+is refused, so no lesson now loads Mermaid and the screenshot gate no longer exercises a real
+Mermaid frame. Six QA lesson sentences that said "diamond" or "left to right" were rewritten.
+Open: content finding CF-003 (HTTP Lesson 11's diagram has no "In words:" paragraph after it);
+refusing a bad fence at `release:build` (needs a module shared by server and web).
 
 **Incident, 2026-11-19.** Removing the finished Q01 drafts with `rm -rf content/drafts` also deleted
 21 uncommitted files of another session's Q02 drafts. That session restored all 21 from its
@@ -136,15 +134,12 @@ yet; the owner will judge Lessons 6+ first and decide then.
 Next action: the owner restarts their dev server, tries feedback and Start over on a Lesson 5
 activity, and exports Lessons 1–5 to send with `Owner_Review_After_Lesson_05.md` (and 6–8, 9–13,
 14–15 with theirs). They continue reading QA Lesson 1, Lessons 5–8, QA Lessons 2–5 and the seven Q02
-lessons in the app (restart the dev server to pick up `qaae-q02-v1`), make the six Q02 keyboard
-checks, and decide whether to split the two longest new Q01 lessons. Optionally they listen to one
-lesson with NVDA or Narrator. Development next: bring the module syllabus's two-line Q02 entry up
-to date. One finding for the next QA reissue: `M001_Lesson_02` shows bash's "command not found" line
-without saying that Ubuntu words it differently. Development next: the flowchart kind
-(`"kind": "flow"`) for the eight remaining diagrams, all flowcharts (QA: M001 Lessons 1 and 2,
-M002 Lessons 1, 4, 5 and 6, QA Lesson 5; full-stack: Lesson 6). It needs a spec and an ADR 0025
-amendment first. The owner can see the six new diagrams after restarting the dev server, and can
-decide CF-003.
+lessons in the app (the dev server already serves the 1.0.3 and 1.2.3 packages), make the six Q02
+keyboard checks, and decide whether to split the two longest new Q01 lessons. They look over the
+14 redrawn diagrams, including the six rewritten "diamond" sentences, and decide CF-003. Optionally
+they listen to one lesson with NVDA or Narrator. Development next: bring the module syllabus's
+two-line Q02 entry up to date. One finding for the next QA reissue: `M001_Lesson_02` shows bash's
+"command not found" line without saying that Ubuntu words it differently.
 
 ## Milestone 1 — Read the authored lessons faithfully (goal: the owner can read every released lesson — 1–15 since the FIRST-FIFTEEN release — in the app, in the authored wording and order)
 

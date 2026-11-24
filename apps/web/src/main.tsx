@@ -19,6 +19,7 @@ import './lab-kit.css';
 import './diagram.css';
 import './kata-diagram.css';
 import './kata-diagram-rows.css';
+import './kata-diagram-flow.css';
 import './unsaved.css';
 import './targets.css';
 

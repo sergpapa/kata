@@ -1,7 +1,7 @@
 ---
 document_id: QAAE-STUDENT-05
-version: "1.0.0-draft"
-date: "2026-11-19"
+version: "1.0.1-draft"
+date: "2026-11-24"
 audience: "Experienced manual testers starting test automation; no programming experience needed"
 module: Q01
 candidate_lesson_id: LS-Q01-03
@@ -103,7 +103,37 @@ The mechanism can now be stated in full. A grading program does this:
 2. It then takes the fault builds one at a time. It starts one, runs your suite against it, notes whether any test failed, and stops it.
 3. It reports how many faults were caught, and which were missed.
 
-Read this diagram from top to bottom. Each diamond is a question with two answers.
+Read this diagram from top to bottom. Each question has two answers.
+
+```kata-diagram
+{
+  "kind": "flow",
+  "nodes": [
+    { "id": "A", "label": "Start the good build and run the suite, three times" },
+    { "id": "B", "label": "Did every test pass every time?", "question": true, "highlight": true, "note": "A suite that fails when nothing is wrong cannot show that something is wrong." },
+    { "id": "D", "label": "Take the next fault build, start it and run the suite" },
+    { "id": "E", "label": "Did at least one test fail?", "question": true },
+    { "id": "F", "label": "That fault is caught" },
+    { "id": "H", "label": "Any fault builds left?", "question": true },
+    { "id": "I", "label": "Report: caught so many of so many, and the categories missed" },
+    { "id": "C", "label": "Not graded. The suite raises a false alarm or is unreliable" },
+    { "id": "G", "label": "That fault is missed" }
+  ],
+  "edges": [
+    { "from": "A", "to": "B" },
+    { "from": "B", "to": "C", "label": "No" },
+    { "from": "B", "to": "D", "label": "Yes" },
+    { "from": "D", "to": "E" },
+    { "from": "E", "to": "F", "label": "Yes" },
+    { "from": "E", "to": "G", "label": "No" },
+    { "from": "F", "to": "H" },
+    { "from": "G", "to": "H" },
+    { "from": "H", "to": "D", "label": "Yes" },
+    { "from": "H", "to": "I", "label": "No" }
+  ],
+  "caption": { "lead": "The good build comes first.", "text": "Only a suite that passes all three runs at step 2 is graded. From step 3 the loop runs once for each fault build, until step 6 finds none left." }
+}
+```
 
 ```mermaid
 flowchart TD

@@ -1,13 +1,28 @@
 /**
  * Reads a `kata-diagram` fence: authored JSON in, a checked diagram or a refusal out.
  *
- * The contract is criteria KD1 to KD4 in docs/specs/kata-diagrams.md; the reasoning is ADR 0025.
+ * The contract is criteria KD1 to KD4 in docs/specs/kata-diagrams.md for a sequence and KF1 to KF5
+ * in docs/specs/kata-flowcharts.md for a flow; the reasoning is ADRs 0025 and 0027.
  * Lesson content is untrusted input (ADR 0005), and this is the only thing between it and a
  * drawing, so it is strict on purpose: a key it does not know, a participant nobody declared, or a
  * value of the wrong type is refused rather than skipped. A skipped typo is a diagram that quietly
  * says less than its author wrote. Every refusal starts with the JSON path of what it refuses, so
  * the reviewer reading "Why it could not be drawn" can go straight to the line.
  */
+
+import { readFlow } from './kataFlowReader.js';
+import {
+  captionOf,
+  flag,
+  isObject,
+  onlyKeys,
+  optionalText,
+  refuse,
+  Refusal,
+  text,
+  type Caption,
+  type Json,
+} from './kataReadKit.js';
 
 export interface Participant {
   readonly id: string;
@@ -36,55 +51,41 @@ export interface SequenceDiagram {
   readonly kind: 'sequence';
   readonly participants: readonly Participant[];
   readonly steps: readonly Step[];
-  readonly caption?: { readonly lead: string; readonly text: string };
+  readonly caption?: Caption;
 }
 
+/** One box of a flow. `question` and `highlight` are always present, `false` when not written. */
+export interface FlowNode {
+  readonly id: string;
+  readonly label: string;
+  readonly question: boolean;
+  readonly highlight: boolean;
+  readonly note?: string;
+}
+
+/** One arrow of a flow; `label` is present only when the author wrote one. */
+export interface FlowEdge {
+  readonly from: string;
+  readonly to: string;
+  readonly label?: string;
+}
+
+export interface FlowDiagram {
+  readonly kind: 'flow';
+  readonly direction: 'down' | 'right';
+  readonly nodes: readonly FlowNode[];
+  readonly edges: readonly FlowEdge[];
+  readonly caption?: Caption;
+}
+
+export type KataDiagramData = SequenceDiagram | FlowDiagram;
+
 export type KataReading =
-  | { readonly ok: true; readonly diagram: SequenceDiagram }
+  | { readonly ok: true; readonly diagram: KataDiagramData }
   | { readonly ok: false; readonly reason: string };
 
 /** The most participants a column layout can hold with labels still readable at 768px. */
 const MOST_PARTICIPANTS = 5;
-
-/** Thrown inside the reader and turned into a refusal at its edge; never escapes this module. */
-class Refusal extends Error {}
-
-type Json = Record<string, unknown>;
-
-function refuse(where: string, what: string): never {
-  throw new Refusal(`${where}: ${what}`);
-}
-
-function isObject(value: unknown): value is Json {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function onlyKeys(value: Json, where: string, allowed: readonly string[]): void {
-  const unknown = Object.keys(value).filter((key) => !allowed.includes(key));
-  if (unknown.length > 0) {
-    refuse(
-      where,
-      `unknown ${unknown.length === 1 ? 'key' : 'keys'} ${unknown.map((key) => JSON.stringify(key)).join(', ')}` +
-        ` (expected ${allowed.join(', ')})`,
-    );
-  }
-}
-
-function text(value: unknown, where: string): string {
-  if (typeof value !== 'string' || value.trim() === '') refuse(where, 'must be non-empty text');
-  return value;
-}
-
-function optionalText(value: unknown, where: string): string | undefined {
-  return value === undefined ? undefined : text(value, where);
-}
-
-function flag(value: unknown, where: string): boolean {
-  if (value === undefined) return false;
-  if (typeof value !== 'boolean')
-    refuse(where, `must be true or false, not ${JSON.stringify(value)}`);
-  return value;
-}
 
 function participantsOf(value: unknown): Participant[] {
   if (!Array.isArray(value)) refuse('participants', 'must be a list');
@@ -141,11 +142,14 @@ function stepsOf(value: unknown, participants: readonly Participant[]): Step[] {
   return steps;
 }
 
-function captionOf(value: unknown): SequenceDiagram['caption'] {
-  if (value === undefined) return undefined;
-  if (!isObject(value)) refuse('caption', 'must be an object');
-  onlyKeys(value, 'caption', ['lead', 'text']);
-  return { lead: text(value.lead, 'caption.lead'), text: text(value.text, 'caption.text') };
+function readSequence(parsed: Json): SequenceDiagram {
+  onlyKeys(parsed, '(top level)', ['kind', 'participants', 'steps', 'caption']);
+  const participants = participantsOf(parsed.participants);
+  const steps = stepsOf(parsed.steps, participants);
+  const caption = captionOf(parsed.caption);
+  return caption
+    ? { kind: 'sequence', participants, steps, caption }
+    : { kind: 'sequence', participants, steps };
 }
 
 /** Reads one fence's text. Never throws: every problem comes back as a refusal with its path. */
@@ -159,17 +163,14 @@ export function readKataDiagram(source: string): KataReading {
 
   try {
     if (!isObject(parsed)) refuse('(top level)', 'the fence must hold one JSON object');
-    onlyKeys(parsed, '(top level)', ['kind', 'participants', 'steps', 'caption']);
+    if (parsed.kind === 'flow') return { ok: true, diagram: readFlow(parsed) };
     if (parsed.kind !== 'sequence') {
-      refuse('kind', `only "sequence" is known, found ${JSON.stringify(parsed.kind ?? null)}`);
+      refuse(
+        'kind',
+        `the kinds known are "sequence" and "flow", found ${JSON.stringify(parsed.kind ?? null)}`,
+      );
     }
-    const participants = participantsOf(parsed.participants);
-    const steps = stepsOf(parsed.steps, participants);
-    const caption = captionOf(parsed.caption);
-    const diagram: SequenceDiagram = caption
-      ? { kind: 'sequence', participants, steps, caption }
-      : { kind: 'sequence', participants, steps };
-    return { ok: true, diagram };
+    return { ok: true, diagram: readSequence(parsed) };
   } catch (failure) {
     if (failure instanceof Refusal) return { ok: false, reason: failure.message };
     throw failure;

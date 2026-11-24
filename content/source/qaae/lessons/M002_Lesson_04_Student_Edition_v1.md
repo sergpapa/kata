@@ -1,7 +1,7 @@
 ---
 document_id: M002-STUDENT-04
-version: "1.0.0-draft"
-date: "2026-11-20"
+version: "1.0.1-draft"
+date: "2026-11-24"
 audience: "A learner who can run a program with arguments from the right folder and change files safely in a terminal; no programming experience needed"
 module: M002
 candidate_lesson_id: LS-M002-04
@@ -241,7 +241,32 @@ This is the redirected parcel. The first program's result was handed to a second
 
 Each shell comes with a tool that does what `keep-lines.mjs` does. In bash and zsh it is `grep PROBLEM`. In PowerShell it is `Select-String PROBLEM -CaseSensitive`. Without `-CaseSensitive`, PowerShell's tool ignores capitals, and in the author's run it also kept the `Result:` line, because that line ends in the word "problem".
 
-Here is the whole picture. Read it from left to right.
+Here is the whole picture. Read it from the program outwards.
+
+```kata-diagram
+{
+  "kind": "flow",
+  "direction": "right",
+  "nodes": [
+    { "id": "P", "label": "check-orders.mjs runs and ends" },
+    { "id": "O", "label": "Standard output: the report" },
+    { "id": "E", "label": "Standard error: warnings and failures" },
+    { "id": "X", "label": "Exit code: one number, left at the end", "highlight": true, "note": "The one of the three you never see unless you ask for it." },
+    { "id": "O2", "label": "Goes to the screen, or to a file, or through a pipe to another program" },
+    { "id": "E2", "label": "Goes to the screen, or to a file of its own" },
+    { "id": "X2", "label": "Is kept by the shell. Never shown unless you ask" }
+  ],
+  "edges": [
+    { "from": "P", "to": "O" },
+    { "from": "P", "to": "E" },
+    { "from": "P", "to": "X" },
+    { "from": "O", "to": "O2" },
+    { "from": "E", "to": "E2" },
+    { "from": "X", "to": "X2" }
+  ],
+  "caption": { "lead": "Three things, three destinations.", "text": "Output and error can each be sent somewhere else. The exit code stays with the shell." }
+}
+```
 
 ```mermaid
 flowchart LR

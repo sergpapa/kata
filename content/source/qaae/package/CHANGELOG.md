@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.2.3-draft — 2026-11-24
+
+- Seven lessons draw their flowcharts as Kata flows (ADR 0027), each moving to `1.0.1-draft`: "Set
+  up a safe workspace" (`LS-M001-01`), "When something goes wrong" (`LS-M001-02`), "Lesson 5: How
+  good are your tests?" (`LS-Q01-03`), "Where the terminal is standing" (`LS-M002-01`), "Output,
+  messages and the exit code" (`LS-M002-04`), "The settings a program is handed" (`LS-M002-05`)
+  and "Programs that keep running" (`LS-M002-06`). Each flow has the Mermaid block's nodes, words
+  and arrows, adds one key step with a note and a caption, and is laid out by the app: boxes and
+  connectors where the column is wide enough, one numbered row per box otherwise. The Mermaid block
+  stays directly after it, unchanged, and is drawn only if the flow cannot be.
+- Six sentences change, because each described the Mermaid drawing's diamonds or its left-to-right
+  reading: "The diamond is a question…" and "Each diamond is a question…" now say "The question
+  has…" or "Each question has…", "The diamond has three ways out" says "The question has three ways
+  out", and "Read it from left to right" says "Read it from the program outwards". The "In words:"
+  paragraphs are unchanged.
+- Their 35 activities move to `lesson_version` `1.0.1-draft`. The kits carrying them move one patch
+  version: `M001-LAB-01` and `QAAE-LAB-Q01-03` to `1.0.1-draft`, `M002-LAB-01` to `1.0.2-draft`.
+- Changes no other lesson, kit or activity.
+
 ## 1.2.2-draft — 2026-11-24
 
 - Lesson 4 (`LS-Q01-02`) moves to `1.0.1-draft`. Section 5's diagram, "The whole run, in order", is

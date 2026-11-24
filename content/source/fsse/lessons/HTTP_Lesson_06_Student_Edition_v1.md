@@ -1,7 +1,7 @@
 ---
 document_id: FSSE-HTTP-STUDENT-06
-version: "1.0.0-draft"
-date: "2026-09-18"
+version: "1.0.1-draft"
+date: "2026-11-24"
 audience: "A learner who has studied HTTP Lessons 1–5; a narrow JavaScript reading bridge is included"
 module: M020
 candidate_lesson_id: LS-M020-06
@@ -267,6 +267,32 @@ sendJson(request, response, 404, { error: 'Not found' });
 You should receive 404 with a JSON explanation. The program did not crash or fail to hear you. It followed its fallback branch. We will add opening hours in Lesson 7.
 
 This flowchart follows the same code. Begin at the top; each decision chooses which instructions follow. The method-refusal branch is included so you can locate it, even though today's main traces use GET and HEAD.
+
+```kata-diagram
+{
+  "kind": "flow",
+  "nodes": [
+    { "id": "A", "label": "Read pathname" },
+    { "id": "B", "label": "Menu path?", "question": true },
+    { "id": "D", "label": "GET or HEAD?", "question": true },
+    { "id": "F", "label": "Send menu metadata; body for GET" },
+    { "id": "G", "label": "Leave handler" },
+    { "id": "E", "label": "Send 405 and Allow" },
+    { "id": "C", "label": "Send 404 JSON", "highlight": true, "note": "The fallback branch. The program did not crash or fail to hear you." }
+  ],
+  "edges": [
+    { "from": "A", "to": "B" },
+    { "from": "B", "to": "C", "label": "No" },
+    { "from": "B", "to": "D", "label": "Yes" },
+    { "from": "D", "to": "E", "label": "No" },
+    { "from": "D", "to": "F", "label": "Yes" },
+    { "from": "E", "to": "G" },
+    { "from": "F", "to": "G" },
+    { "from": "C", "to": "G" }
+  ],
+  "caption": { "lead": "Every route finishes one response.", "text": "Steps 4, 6 and 7 each send one, and all three end at step 5." }
+}
+```
 
 ```mermaid
 flowchart TD

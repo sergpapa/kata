@@ -41,14 +41,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
         title: 'Full-Stack Software Engineering',
         releaseDir:
           env.KATA_RELEASE_DIR_FSSE ??
-          path.join(repoRoot, 'content', 'releases', 'http-first-fifteen-v1_0_2', 'content'),
+          path.join(repoRoot, 'content', 'releases', 'http-first-fifteen-v1_0_3', 'content'),
       },
       {
         courseId: 'QAAE',
         title: 'QA Automation Engineering',
         releaseDir:
           env.KATA_RELEASE_DIR_QAAE ??
-          path.join(repoRoot, 'content', 'releases', 'qaae-q02-v1_0_2', 'content'),
+          path.join(repoRoot, 'content', 'releases', 'qaae-q02-v1_0_3', 'content'),
       },
     ],
     webDistDir: path.join(repoRoot, 'apps', 'web', 'dist'),

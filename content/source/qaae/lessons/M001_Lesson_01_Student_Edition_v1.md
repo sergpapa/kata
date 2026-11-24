@@ -1,7 +1,7 @@
 ---
 document_id: M001-STUDENT-01
-version: "1.0.0-draft"
-date: "2026-11-19"
+version: "1.0.1-draft"
+date: "2026-11-24"
 audience: "A learner starting a practical software course; everyday computer use assumed, no programming experience needed"
 module: M001
 candidate_lesson_id: LS-M001-01
@@ -272,7 +272,29 @@ It does not search the whole disk. The program that reads your typed commands is
 
 So an installer has two jobs. It copies the program's files onto your disk, and it makes sure they are in a folder that is on the PATH list. On Windows the Node.js installer does the second job by **adding its own folder to the list**. On macOS it places the program in a folder that is already on the list.
 
-Read this diagram from top to bottom. The diamond is a question with two possible answers.
+Read this diagram from top to bottom. The question has two possible answers.
+
+```kata-diagram
+{
+  "kind": "flow",
+  "nodes": [
+    { "id": "A", "label": "You type node --version and press Enter" },
+    { "id": "B", "label": "The shell reads its list of folders, called PATH" },
+    { "id": "C", "label": "Is a program named node in one of those folders?", "question": true, "highlight": true, "note": "The shell looks in the folders on the PATH list, and nowhere else." },
+    { "id": "D", "label": "The shell starts that program and passes it --version" },
+    { "id": "E", "label": "Node.js prints its version number and stops" },
+    { "id": "F", "label": "The shell reports that node is not recognised" }
+  ],
+  "edges": [
+    { "from": "A", "to": "B" },
+    { "from": "B", "to": "C" },
+    { "from": "C", "to": "D", "label": "Yes" },
+    { "from": "D", "to": "E" },
+    { "from": "C", "to": "F", "label": "No" }
+  ],
+  "caption": { "lead": "One question decides it.", "text": "Step 3 is the only question the shell asks. A program that is on your disk but in no listed folder ends at step 6." }
+}
+```
 
 ```mermaid
 flowchart TD

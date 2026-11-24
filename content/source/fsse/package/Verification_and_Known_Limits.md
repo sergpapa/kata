@@ -1,5 +1,15 @@
 # Verification and known limits
 
+## 1.0.3-draft: a Kata flow in Lesson 6 (2026-11-24)
+
+Checked in the app repository, by automated checks and the author; no learner has used it.
+
+- **Same diagram, new drawing.** The flow has the Mermaid block's nodes, words, questions and arrows with their labels (`apps/web/src/markdown/kataFlowLessons.test.tsx`). With the flow removed, the lesson is its 1.0.2-draft package bytes apart from `version` and `date`.
+- **Drawn in the page, not Mermaid.** In Chromium at 375, 768 and 1440 pixels in both colour schemes, the flow fits the lesson column with nothing scrolling sideways, and every kind of text in it measures at least 4.5:1. At 1440 it draws boxes and connectors, none crossing a box (`npm run screenshots`).
+- **The build.** A test rebuilds this package from its source and compares it byte for byte (`apps/server/src/authoring/realFsseSource.test.ts`).
+
+Not checked: no separate review session read the added note and caption; the kit's own tests were not rerun, since only the lesson copy inside it changed; Firefox, WebKit and a screen reader.
+
 ## 1.0.2-draft: Kata diagrams in Lessons 1, 2, 5 and 11 (2026-11-24)
 
 Checked in the app repository, by automated checks and the author; no learner has used them.

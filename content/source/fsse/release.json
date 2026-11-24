@@ -1,19 +1,19 @@
 {
   "package_id": "FSSE-HTTP-INVESTIGATION-14-15",
   "read_first": "START_HERE.md",
-  "previous_release": "../../releases/http-first-fifteen-v1_0_1",
+  "previous_release": "../../releases/http-first-fifteen-v1_0_2",
   "accepted_feedback": [],
   "release": {
     "schema_version": "1.0.0",
     "release_id": "FSSE-HTTP-FIRST-FIFTEEN",
-    "version": "1.0.2-draft",
+    "version": "1.0.3-draft",
     "date": "2026-11-24",
-    "status": "owner-review candidate; Lessons 1, 2, 5 and 11 draw their sequence diagrams as Kata diagrams, Mermaid kept as each fallback; built in this repository (ADR 0013)",
+    "status": "owner-review candidate; Lessons 1, 2, 5 and 11 draw Kata sequence diagrams and Lesson 6 a Kata flowchart, Mermaid kept as each fallback; built in this repository (ADR 0013)",
     "audience": "Learners who studied the prior caching mechanisms; investigation, repair, regression, and supported transfer",
     "source_of_truth": "The supplied UTF-8 Markdown lesson files",
     "lesson_key_field": "candidate_lesson_id",
-    "supersedes_release": "FSSE-HTTP-FIRST-FIFTEEN@1.0.1-draft",
-    "compatibility": "Stable IDs and ordering retained. Lessons 1, 2, 5 and 11, their activities and the Lesson 2, Lessons 3–5 and Lessons 9–13 kits advance one patch version; other lesson sources and lab bytes unchanged. Preserve historical learner attempt versions."
+    "supersedes_release": "FSSE-HTTP-FIRST-FIFTEEN@1.0.2-draft",
+    "compatibility": "Stable IDs and ordering retained. Lesson 6, its activities and the Lessons 6–8 kit advance one patch version; other lesson sources and lab bytes unchanged. Preserve historical learner attempt versions."
   },
   "lessons": [
     "HTTP_Lesson_01_Student_Edition_v2.md",

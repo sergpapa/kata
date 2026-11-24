@@ -1,0 +1,196 @@
+{
+  "release_id": "FSSE-HTTP-FIRST-FIFTEEN",
+  "previous_version": "1.0.2-draft",
+  "version": "1.0.3-draft",
+  "accepted_feedback": [],
+  "lessons": [
+    {
+      "lesson_id": "LS-M020-01",
+      "path": "lessons/HTTP_Lesson_01_Student_Edition_v2.md",
+      "status": "unchanged",
+      "previous_version": "2.0.1-draft",
+      "version": "2.0.1-draft",
+      "previous_sha256": "c179cc186a144f64e8629bb06471bd8c28e03c696264d74c675720e70c8b27d8",
+      "sha256": "c179cc186a144f64e8629bb06471bd8c28e03c696264d74c675720e70c8b27d8"
+    },
+    {
+      "lesson_id": "LS-M020-02",
+      "path": "lessons/HTTP_Lesson_02_Student_Edition_v1.md",
+      "status": "unchanged",
+      "previous_version": "1.0.2-draft",
+      "version": "1.0.2-draft",
+      "previous_sha256": "3f6dadd862d4c62cd65ed1e9d1d51ce22c6f58ad706a5e7ac3cdb08f0ea588cb",
+      "sha256": "3f6dadd862d4c62cd65ed1e9d1d51ce22c6f58ad706a5e7ac3cdb08f0ea588cb"
+    },
+    {
+      "lesson_id": "LS-M020-03",
+      "path": "lessons/HTTP_Lesson_03_Student_Edition_v1.md",
+      "status": "unchanged",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.0-draft",
+      "previous_sha256": "3a4363e7621142feb1a28cf0bdcbc24cc9e63b607e443097d6860067ed99cb00",
+      "sha256": "3a4363e7621142feb1a28cf0bdcbc24cc9e63b607e443097d6860067ed99cb00"
+    },
+    {
+      "lesson_id": "LS-M020-04",
+      "path": "lessons/HTTP_Lesson_04_Student_Edition_v1.md",
+      "status": "unchanged",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.0-draft",
+      "previous_sha256": "a672ebd956c8e4f1a34048eccbb332cf4272201d21e7f67d922e2738cf984c39",
+      "sha256": "a672ebd956c8e4f1a34048eccbb332cf4272201d21e7f67d922e2738cf984c39"
+    },
+    {
+      "lesson_id": "LS-M020-05",
+      "path": "lessons/HTTP_Lesson_05_Student_Edition_v1.md",
+      "status": "unchanged",
+      "previous_version": "1.0.1-draft",
+      "version": "1.0.1-draft",
+      "previous_sha256": "8c0c2d06f59e5a3eea4aa865e364acad39093b41b988def0c89f797a98f5e567",
+      "sha256": "8c0c2d06f59e5a3eea4aa865e364acad39093b41b988def0c89f797a98f5e567"
+    },
+    {
+      "lesson_id": "LS-M020-06",
+      "path": "lessons/HTTP_Lesson_06_Student_Edition_v1.md",
+      "status": "changed",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.1-draft",
+      "previous_sha256": "9b490d7434b11de54448ac22279b863cf75edbff2c19a5bbcbb8633bbc5cb88d",
+      "sha256": "4f54c1d5b3f2eaeb72dd0c9d5b350cebe538d4b6005cc3721d22a6d3825b9459"
+    },
+    {
+      "lesson_id": "LS-M020-07",
+      "path": "lessons/HTTP_Lesson_07_Student_Edition_v1.md",
+      "status": "unchanged",
+      "previous_version": "1.0.1-draft",
+      "version": "1.0.1-draft",
+      "previous_sha256": "b3aaf768d08617ba6467c7fe3c97d264bc020038fe618e4c2382ec576bd03f44",
+      "sha256": "b3aaf768d08617ba6467c7fe3c97d264bc020038fe618e4c2382ec576bd03f44"
+    },
+    {
+      "lesson_id": "LS-M020-08",
+      "path": "lessons/HTTP_Lesson_08_Student_Edition_v1.md",
+      "status": "unchanged",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.0-draft",
+      "previous_sha256": "536cf779243a7059d3ed16460349f947c9746f49583ca01e13fc45459afebf4b",
+      "sha256": "536cf779243a7059d3ed16460349f947c9746f49583ca01e13fc45459afebf4b"
+    },
+    {
+      "lesson_id": "LS-M021-01",
+      "path": "lessons/HTTP_Lesson_09_Student_Edition_v1.md",
+      "status": "unchanged",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.0-draft",
+      "previous_sha256": "211e14ac98cebdab10ba3aad7a0e0d7423f20728737db680c3c4c3f837089c31",
+      "sha256": "211e14ac98cebdab10ba3aad7a0e0d7423f20728737db680c3c4c3f837089c31"
+    },
+    {
+      "lesson_id": "LS-M021-02",
+      "path": "lessons/HTTP_Lesson_10_Student_Edition_v1.md",
+      "status": "unchanged",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.0-draft",
+      "previous_sha256": "ed2c5ac2023aad1cf7763d2ae04c362fad7dc7767620cf45fdeadd56d1deb6df",
+      "sha256": "ed2c5ac2023aad1cf7763d2ae04c362fad7dc7767620cf45fdeadd56d1deb6df"
+    },
+    {
+      "lesson_id": "LS-M021-03",
+      "path": "lessons/HTTP_Lesson_11_Student_Edition_v1.md",
+      "status": "unchanged",
+      "previous_version": "1.0.1-draft",
+      "version": "1.0.1-draft",
+      "previous_sha256": "6a31385b43b58566f626f8a8ff64293320216c041295b061bbb533f68f0960e6",
+      "sha256": "6a31385b43b58566f626f8a8ff64293320216c041295b061bbb533f68f0960e6"
+    },
+    {
+      "lesson_id": "LS-M021-04",
+      "path": "lessons/HTTP_Lesson_12_Student_Edition_v1.md",
+      "status": "unchanged",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.0-draft",
+      "previous_sha256": "65247003cb9c1ba96034a769695842210f0cfab61581143325c9604bbf90dbea",
+      "sha256": "65247003cb9c1ba96034a769695842210f0cfab61581143325c9604bbf90dbea"
+    },
+    {
+      "lesson_id": "LS-M021-05",
+      "path": "lessons/HTTP_Lesson_13_Student_Edition_v1.md",
+      "status": "unchanged",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.0-draft",
+      "previous_sha256": "4466eda9945b51ec71e16e7b05f1908ebde8b3a1983088abf8833a3ffb378830",
+      "sha256": "4466eda9945b51ec71e16e7b05f1908ebde8b3a1983088abf8833a3ffb378830"
+    },
+    {
+      "lesson_id": "LS-M021-06",
+      "path": "lessons/HTTP_Lesson_14_Student_Edition_v1.md",
+      "status": "unchanged",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.0-draft",
+      "previous_sha256": "7b48678a6957a2aada5d9fabef359bab5b9f4f7424edb80cbf60815c0d002e04",
+      "sha256": "7b48678a6957a2aada5d9fabef359bab5b9f4f7424edb80cbf60815c0d002e04"
+    },
+    {
+      "lesson_id": "LS-M021-07",
+      "path": "lessons/HTTP_Lesson_15_Student_Edition_v1.md",
+      "status": "unchanged",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.0-draft",
+      "previous_sha256": "4bb2eddc05376600cee7ff26ffafa8d433b59d26db25c18d69d36edb9f8b4259",
+      "sha256": "4bb2eddc05376600cee7ff26ffafa8d433b59d26db25c18d69d36edb9f8b4259"
+    }
+  ],
+  "labs": [
+    {
+      "lab_id": "FSSE-HTTP-LAB-02",
+      "path": "labs/HTTP_Lesson_02_Local_Server_Kit_v1.zip",
+      "status": "unchanged",
+      "previous_version": "1.0.2-draft",
+      "version": "1.0.2-draft",
+      "previous_sha256": "bbcbb513b828f1bf6c856a5bdf0c9bc4d80243751ed1a771734c3ca3454da9b6",
+      "sha256": "bbcbb513b828f1bf6c856a5bdf0c9bc4d80243751ed1a771734c3ca3454da9b6"
+    },
+    {
+      "lab_id": "FSSE-HTTP-LAB-03-05",
+      "path": "labs/HTTP_Lessons_03_05_Local_Kit_v1.zip",
+      "status": "unchanged",
+      "previous_version": "1.0.1-draft",
+      "version": "1.0.1-draft",
+      "previous_sha256": "13db3137a144ae7276515120a09f59721b863db7ff4f7ffc635b6c55590a311c",
+      "sha256": "13db3137a144ae7276515120a09f59721b863db7ff4f7ffc635b6c55590a311c"
+    },
+    {
+      "lab_id": "FSSE-HTTP-LAB-06-08",
+      "path": "labs/HTTP_Lessons_06_08_Local_Kit_v1.zip",
+      "status": "changed",
+      "previous_version": "1.0.1-draft",
+      "version": "1.0.2-draft",
+      "previous_sha256": "913e53d3e00ab376cd50ec977e3861b1ab4b136a28dec7baf168e4d858f5e1c5",
+      "sha256": "4fb1195cb613a60878e91a4ad5b9fd5f30dfb62dc60f6d5bf29a5501f2c283e7"
+    },
+    {
+      "lab_id": "FSSE-HTTP-LAB-09-13",
+      "path": "labs/HTTP_Lessons_09_13_Local_Kit_v1.zip",
+      "status": "unchanged",
+      "previous_version": "1.0.1-draft",
+      "version": "1.0.1-draft",
+      "previous_sha256": "6b5e7caf33725590036f29452788c2c4d17fd98e6f56cb4b5c441ce193c3440b",
+      "sha256": "6b5e7caf33725590036f29452788c2c4d17fd98e6f56cb4b5c441ce193c3440b"
+    },
+    {
+      "lab_id": "FSSE-HTTP-LAB-14-15",
+      "path": "labs/HTTP_Lessons_14_15_Investigation_Kit_v1.zip",
+      "status": "unchanged",
+      "previous_version": "1.0.0-draft",
+      "version": "1.0.0-draft",
+      "previous_sha256": "dfed67766c759add87b00dc69d1fdcbe74f528e2474779bf1f27a54dfa0e2fa0",
+      "sha256": "dfed67766c759add87b00dc69d1fdcbe74f528e2474779bf1f27a54dfa0e2fa0"
+    }
+  ],
+  "activities": {
+    "path": "trial-activities.json",
+    "status": "changed",
+    "previous_sha256": "1c78d776dc2cf1c1ef531ddc5eec7acb293f26038a6d84296abd2141ec938247",
+    "sha256": "42b250e8a67950cf6e8ab09dbbca58335b4265ae2a5c46db72c0924e40cf92b7"
+  }
+}

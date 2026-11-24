@@ -1,7 +1,7 @@
 ---
 document_id: M002-STUDENT-05
-version: "1.0.0-draft"
-date: "2026-11-20"
+version: "1.0.1-draft"
+date: "2026-11-24"
 audience: "A learner who can run a program with options and read its output and exit code; no programming experience needed"
 module: M002
 candidate_lesson_id: LS-M002-05
@@ -256,6 +256,30 @@ Go back to the three details of the handover sheet. Each one is a rule about env
 **Never up.** A program can change its own copy. It cannot change the sheet of the program that started it.
 
 Read this diagram from top to bottom. Each arrow is a hand-over of a copy.
+
+```kata-diagram
+{
+  "kind": "flow",
+  "nodes": [
+    { "id": "A", "label": "Your operating system holds the master list" },
+    { "id": "B", "label": "VS Code starts, and is handed a copy" },
+    { "id": "C", "label": "Terminal 1: a shell, handed a copy of VS Code's" },
+    { "id": "D", "label": "Terminal 2: another shell, handed its own copy" },
+    { "id": "E", "label": "You set ORDERS_LIMIT in terminal 1. Only this shell's copy changes", "highlight": true, "note": "A program can change its own copy, never the sheet of the program that started it." },
+    { "id": "F", "label": "A program you start in terminal 1 is handed a copy that includes ORDERS_LIMIT" },
+    { "id": "G", "label": "A program you start in terminal 2 is handed a copy without it" }
+  ],
+  "edges": [
+    { "from": "A", "to": "B" },
+    { "from": "B", "to": "C" },
+    { "from": "B", "to": "D" },
+    { "from": "C", "to": "E" },
+    { "from": "E", "to": "F" },
+    { "from": "D", "to": "G" }
+  ],
+  "caption": { "lead": "Copies travel down, never up.", "text": "Step 5 changes terminal 1's copy only, so the program in step 7 never sees ORDERS_LIMIT." }
+}
+```
 
 ```mermaid
 flowchart TD
