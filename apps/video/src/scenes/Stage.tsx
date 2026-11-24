@@ -3,7 +3,15 @@ import { AbsoluteFill } from 'remotion';
 import { color, font, size } from '../theme';
 
 /** The backdrop every scene sits on, with the lesson and section named top left. */
-export function Stage({ label, section, children }: { label?: string; section?: string; children: ReactNode }) {
+export function Stage({
+  label,
+  section,
+  children,
+}: {
+  label?: string;
+  section?: string;
+  children: ReactNode;
+}) {
   return (
     <AbsoluteFill
       style={{
@@ -13,8 +21,24 @@ export function Stage({ label, section, children }: { label?: string; section?: 
       }}
     >
       {label && (
-        <div style={{ position: 'absolute', left: 80, top: 56, display: 'flex', gap: 20, alignItems: 'baseline' }}>
-          <span style={{ fontFamily: font.mono, fontSize: size.chip, color: color.lime, letterSpacing: 2 }}>
+        <div
+          style={{
+            position: 'absolute',
+            left: 80,
+            top: 56,
+            display: 'flex',
+            gap: 20,
+            alignItems: 'baseline',
+          }}
+        >
+          <span
+            style={{
+              fontFamily: font.mono,
+              fontSize: size.chip,
+              color: color.lime,
+              letterSpacing: 2,
+            }}
+          >
             {label.toUpperCase()}
           </span>
           {section && <span style={{ fontSize: size.note, color: color.muted }}>{section}</span>}
@@ -26,7 +50,15 @@ export function Stage({ label, section, children }: { label?: string; section?: 
 }
 
 /** A small rounded label: lime when it is the thing being talked about, outlined otherwise. */
-export function Chip({ text, active, style }: { text: string; active: boolean; style?: CSSProperties }) {
+export function Chip({
+  text,
+  active,
+  style,
+}: {
+  text: string;
+  active: boolean;
+  style?: CSSProperties;
+}) {
   return (
     <span
       style={{
@@ -62,7 +94,11 @@ export function Arrow(props: {
   const dir = Math.sign(to - from) || 1;
   if (progress <= 0) return null;
   return (
-    <svg style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }} width={1} height={1}>
+    <svg
+      style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}
+      width={1}
+      height={1}
+    >
       <line
         x1={from}
         y1={y}

@@ -1,16 +1,23 @@
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { loadConfig } from '../../../../server/src/config';
 import { buildTimeline, scriptLines } from '../../pipeline/timeline';
 import { spokenText } from '../../pipeline/voiceKey';
 import { script } from './script';
 
-const LESSON = fileURLToPath(
-  new URL(
-    '../../../../../content/releases/http-first-fifteen-v1_0_1/content/lessons/HTTP_Lesson_01_Student_Edition_v2.md',
-    import.meta.url,
-  ),
-);
+/**
+ * Lesson 1 as the app currently serves it: the FSSE course's configured release. Following the
+ * configuration, not a pinned folder, means a reissue that changes Lesson 1's messages or diagram
+ * fails this test until the video is brought back in line.
+ */
+function currentLesson(): string {
+  const fsse = loadConfig({}).courses.find((course) => course.courseId === 'FSSE');
+  if (!fsse) throw new Error('The default configuration has no FSSE course.');
+  return join(fsse.releaseDir, 'lessons', 'HTTP_Lesson_01_Student_Edition_v2.md');
+}
+
+const LESSON = currentLesson();
 const lesson = readFileSync(LESSON, 'utf8').replace(/\r\n/g, '\n');
 
 function fences(language: string): string[] {
@@ -72,6 +79,20 @@ describe('FSSE Lesson 1 script is faithful to the lesson (V6)', () => {
     for (const { h, a } of highlights) expect(a.message ?? a.text).toContain(h.match);
   });
 
+  it('keeps every highlight where the check above can see it', () => {
+    const matchKeys = (value: unknown): number =>
+      Array.isArray(value)
+        ? value.reduce((n: number, v) => n + matchKeys(v), 0)
+        : value && typeof value === 'object'
+          ? Object.entries(value).reduce((n, [k, v]) => n + (k === 'match' ? 1 : matchKeys(v)), 0)
+          : 0;
+    const checked = script.reduce((n, b) => {
+      const scene = b.scene as { highlights?: unknown[]; url?: { highlights?: unknown[] } };
+      return n + (scene.highlights?.length ?? 0) + (scene.url?.highlights?.length ?? 0);
+    }, 0);
+    expect(script.reduce((n, b) => n + matchKeys(b.scene), 0)).toBe(checked);
+  });
+
   it('shows the request, the 200 response and the 404 response the lesson teaches', () => {
     expect(lessonMessages.length).toBeGreaterThanOrEqual(3);
     const taught = lessonMessages.filter(
@@ -87,10 +108,12 @@ describe('FSSE Lesson 1 script is faithful to the lesson (V6)', () => {
 
   it('draws the exchange with the lesson diagram’s participants and six steps, in order', () => {
     const mermaid = fences('mermaid')[0]!;
-    const participants = [...mermaid.matchAll(/^\s*(?:actor|participant) (\w+) as (.+)$/gm)].map((m) => ({
-      id: m[1],
-      label: m[2]!.trim(),
-    }));
+    const participants = [...mermaid.matchAll(/^\s*(?:actor|participant) (\w+) as (.+)$/gm)].map(
+      (m) => ({
+        id: m[1],
+        label: m[2]!.trim(),
+      }),
+    );
     const steps = [...mermaid.matchAll(/^\s*(\w+)(-->>|->>)(\w+): (.+)$/gm)].map((m) => ({
       from: m[1],
       to: m[3],
@@ -107,9 +130,9 @@ describe('FSSE Lesson 1 script is faithful to the lesson (V6)', () => {
       steps: { from: string; to: string; say: string; reply?: boolean }[];
     };
     expect(scene.participants.map(({ id, label }) => ({ id, label }))).toEqual(participants);
-    expect(scene.steps.map((s) => ({ from: s.from, to: s.to, say: s.say, reply: s.reply === true }))).toEqual(
-      steps,
-    );
+    expect(
+      scene.steps.map((s) => ({ from: s.from, to: s.to, say: s.say, reply: s.reply === true })),
+    ).toEqual(steps);
   });
 });
 
@@ -123,7 +146,8 @@ describe('FSSE Lesson 1 script covers the lesson in order (V7)', () => {
     const middle = script.slice(1, -1).map((b) => b.section);
     expect(middle.every((s) => typeof s === 'number')).toBe(true);
     const numbers = middle as number[];
-    for (let i = 1; i < numbers.length; i++) expect(numbers[i]).toBeGreaterThanOrEqual(numbers[i - 1]!);
+    for (let i = 1; i < numbers.length; i++)
+      expect(numbers[i]).toBeGreaterThanOrEqual(numbers[i - 1]!);
     expect([...new Set(numbers)]).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 
@@ -151,7 +175,8 @@ describe('FSSE Lesson 1 script covers the lesson in order (V7)', () => {
     expect(script.flatMap((b) => cueReferences(b.scene)).length).toBeGreaterThan(0);
     for (const beat of script) {
       const named = new Set(beat.lines.flatMap((l) => (l.cue ? [l.cue] : [])));
-      for (const cue of cueReferences(beat.scene)) expect(named, `${beat.id} uses cue "${cue}"`).toContain(cue);
+      for (const cue of cueReferences(beat.scene))
+        expect(named, `${beat.id} uses cue "${cue}"`).toContain(cue);
     }
   });
 });
@@ -162,7 +187,11 @@ describe('FSSE Lesson 1 script length (V8, estimated before voicing)', () => {
 
   it('comes to between 4:00 and 6:30 at the measured speaking rate', () => {
     const words = (s: string) => s.trim().split(/\s+/).length;
-    const timeline = buildTimeline(script, (line) => words(spokenText(line)) / WORDS_PER_SECOND, 30);
+    const timeline = buildTimeline(
+      script,
+      (line) => words(spokenText(line)) / WORDS_PER_SECOND,
+      30,
+    );
     const seconds = timeline.durationInFrames / 30;
     expect(seconds).toBeGreaterThanOrEqual(240);
     expect(seconds).toBeLessThanOrEqual(390);

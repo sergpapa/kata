@@ -36,7 +36,8 @@ describe('splitCaption (V4)', () => {
 
   it('leaves no one-word orphan cue at the end of a line just over two rows', () => {
     // 92 characters: filling rows greedily left "of it." alone in a 0.38 s cue (2026-11-24 render).
-    const line = 'Something small just happened. Let’s slow it down until you can explain every step of it.';
+    const line =
+      'Something small just happened. Let’s slow it down until you can explain every step of it.';
     const cues = splitCaption(line);
     expect(cues).toHaveLength(2);
     for (const cue of cues) expect(length(cue)).toBeGreaterThanOrEqual(40);
@@ -116,7 +117,10 @@ describe('buildCaptions (V4)', () => {
     }
     const total = parts.reduce((n, p) => n + length(p.text), 0);
     for (const p of parts) {
-      expect(p.endSeconds - p.startSeconds).toBeCloseTo((length(p.text) / total) * (end - start), 6);
+      expect(p.endSeconds - p.startSeconds).toBeCloseTo(
+        (length(p.text) / total) * (end - start),
+        6,
+      );
     }
   });
 

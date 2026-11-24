@@ -32,6 +32,7 @@ export const lessons: Record<string, Lesson> = {
   },
 };
 
+/** The lesson a command or composition names; an unknown id lists the known ones. */
 export function lessonById(id: string): Lesson {
   const lesson = lessons[id];
   if (!lesson) {

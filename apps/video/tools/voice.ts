@@ -12,7 +12,9 @@ export async function voiceLesson(): Promise<void> {
     process.stdout.write(`  speaking ${n}: ${spoken.slice(0, 70)}\n`);
     return kokoroSynthesize(spoken, settings);
   };
-  console.log(`Voicing ${id}: ${lines.length} lines with ${lesson.settings.voice} at speed ${lesson.settings.speed}.`);
+  console.log(
+    `Voicing ${id}: ${lines.length} lines with ${lesson.settings.voice} at speed ${lesson.settings.speed}.`,
+  );
   const counts = await voiceLines({ lines, settings: lesson.settings, dir: VOICE_DIR, synthesize });
   console.log(describeVoicing(counts));
 }

@@ -1,12 +1,23 @@
 import { useState } from 'react';
-import { AbsoluteFill, Audio, continueRender, delayRender, interpolate, Sequence, staticFile, useCurrentFrame } from 'remotion';
+import {
+  AbsoluteFill,
+  Audio,
+  cancelRender,
+  continueRender,
+  delayRender,
+  interpolate,
+  Sequence,
+  staticFile,
+  useCurrentFrame,
+} from 'remotion';
 import { lessonById } from './lessons';
 import { scriptLines } from './pipeline/timeline';
 import type { Timeline } from './pipeline/types';
 import { voiceKey } from './pipeline/voiceKey';
 import { CafeScene } from './scenes/CafeScene';
 import { End, Points, Question, Title } from './scenes/CardScenes';
-import { Contrast, Protocol, Roles } from './scenes/ExchangeScenes';
+import { Contrast } from './scenes/ContrastScene';
+import { Protocol, Roles } from './scenes/ExchangeScenes';
 import { MessageScene } from './scenes/MessageScene';
 import { CueContext } from './scenes/motion';
 import { SequenceScene } from './scenes/SequenceScene';
@@ -54,19 +65,43 @@ function BeatFade({ fade, children }: { fade: boolean; children: React.ReactNode
   return <AbsoluteFill style={{ opacity }}>{children}</AbsoluteFill>;
 }
 
-/** Waits for both web fonts before any frame is captured, so no frame shows a fallback face. */
+/**
+ * Waits for both web fonts before any frame is captured. A face that does not load stops the
+ * render: message layout positions text by JetBrains Mono's advance, so a fallback face would
+ * put every label in the wrong place without an error.
+ */
 function useFonts() {
   useState(() => {
     const handle = delayRender('Loading Kata fonts');
-    Promise.all([
-      document.fonts.load(`700 64px ${font.display}`),
-      document.fonts.load(`400 52px ${font.mono}`),
-    ]).then(
-      () => continueRender(handle),
-      () => continueRender(handle),
+    const faces = [`700 64px ${font.display}`, `400 52px ${font.mono}`];
+    Promise.all(faces.map((face) => document.fonts.load(face))).then(
+      (loaded) => {
+        const missing = faces.filter((_, i) => loaded[i]!.length === 0);
+        if (missing.length > 0)
+          cancelRender(new Error(`Fonts did not load: ${missing.join('; ')}`));
+        else continueRender(handle);
+      },
+      (error: unknown) => cancelRender(error),
     );
     return handle;
   });
+}
+
+/** A timeline from an older script (say, a stale Studio prop) would draw the wrong beats. */
+function checkTimeline(
+  script: readonly { id: string; lines: readonly unknown[] }[],
+  timeline: Timeline,
+) {
+  const same =
+    timeline.beats.length === script.length &&
+    script.every(
+      (beat, b) =>
+        timeline.beats[b]!.id === beat.id && timeline.beats[b]!.lines.length === beat.lines.length,
+    );
+  if (!same)
+    throw new Error(
+      'The timeline does not match the script. Re-open the composition to rebuild it.',
+    );
 }
 
 /** One lesson video: each beat's scene in its own Sequence, with each line's audio inside it. */
@@ -74,25 +109,41 @@ export function LessonVideo({ lessonId, timeline }: LessonVideoProps) {
   useFonts();
   const lesson = lessonById(lessonId);
   if (!timeline) throw new Error('LessonVideo needs a timeline; calculateMetadata builds it.');
+  checkTimeline(lesson.script, timeline);
   return (
     <AbsoluteFill>
       {lesson.script.map((beat, b) => {
         const timed = timeline.beats[b]!;
         const numbered = typeof beat.section === 'number';
+        const section = numbered ? lesson.sections[beat.section as number] : undefined;
+        const header =
+          section !== undefined
+            ? { label: lesson.label, section }
+            : numbered || beat.section === 'end'
+              ? { label: lesson.label }
+              : {};
         const fade = b === 0 || lesson.script[b - 1]!.scene.kind !== beat.scene.kind;
         return (
-          <Sequence key={beat.id} from={timed.from} durationInFrames={timed.durationInFrames} name={beat.id}>
+          <Sequence
+            key={beat.id}
+            from={timed.from}
+            durationInFrames={timed.durationInFrames}
+            name={beat.id}
+          >
             <CueContext.Provider value={timed.cues}>
               <BeatFade fade={fade}>
-                <Stage
-                  {...(numbered ? { label: lesson.label, section: lesson.sections[beat.section as number] } : {})}
-                >
+                <Stage {...header}>
                   <Scene spec={beat.scene} />
                 </Stage>
               </BeatFade>
             </CueContext.Provider>
             {scriptLines(beat).map((line, l) => (
-              <Sequence key={line.id} from={timed.lines[l]!.from} durationInFrames={timed.lines[l]!.durationInFrames} name={line.id}>
+              <Sequence
+                key={line.id}
+                from={timed.lines[l]!.from}
+                durationInFrames={timed.lines[l]!.durationInFrames}
+                name={line.id}
+              >
                 <Audio src={staticFile(`voice/${voiceKey(line, lesson.settings)}.wav`)} />
               </Sequence>
             ))}

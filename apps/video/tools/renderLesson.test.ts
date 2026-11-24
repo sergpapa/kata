@@ -76,7 +76,9 @@ describe('renderLesson (V1, V5)', () => {
       voice: async () => writeManifest({ 'Again.': 1 }),
       render: r.render,
     });
-    await expect(run).rejects.toThrow(/ask\.1[\s\S]*npm run video:voice|npm run video:voice[\s\S]*ask\.1/);
+    await expect(run).rejects.toThrow(
+      /ask\.1[\s\S]*npm run video:voice|npm run video:voice[\s\S]*ask\.1/,
+    );
     expect(r.calls).toHaveLength(0);
     expect(existsSync(join(outDir, 'fsse-lesson-01.vtt'))).toBe(false);
   });

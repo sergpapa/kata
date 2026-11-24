@@ -25,24 +25,38 @@ export const font = {
   sans: "'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
 } as const;
 
-/** Every text size the scenes use, in px at 1080p. Nothing smaller than 28 (V9). */
+/**
+ * Every text size the scenes use, in px at 1080p. Nothing smaller than 28 (V9); the chip size is
+ * 36 so a label still reads when the video plays in a phone-width player (design review).
+ */
 export const size = {
-  chip: 28,
-  note: 32,
-  body: 40,
-  code: 52,
+  chip: 36,
+  note: 40,
+  body: 48,
+  code: 60,
   heading: 64,
   title: 88,
 } as const;
 
-/** Every text colour on every background it is drawn over (V9, tested for 4.5:1). */
-export const textPairs: { text: string; on: string }[] = [
-  ...[color.ink, color.muted, color.lime, color.blueText, color.code, color.warn].flatMap((text) => [
-    { text, on: color.bg },
-    { text, on: color.panel },
-  ]),
+/**
+ * Every text colour on every background the scenes draw it over (V9, tested for 4.5:1). A
+ * translucent background names the opaque colour under it in `over`.
+ */
+export const textPairs: { text: string; on: string; over?: string }[] = [
+  ...[color.ink, color.muted, color.lime, color.blueText, color.code, color.warn].flatMap(
+    (text) => [
+      { text, on: color.bg },
+      { text, on: color.panel },
+    ],
+  ),
   { text: color.limeInk, on: color.lime },
-  { text: color.bg, on: color.blueText },
+  // The menu card: dark ink on a paper-white card.
+  { text: color.bg, on: color.ink },
+  // Marked parts of a message: the focus in lime on its tint, earlier parts in ink on theirs.
+  ...[color.bg, color.panel].flatMap((over) => [
+    { text: color.lime, on: color.limeTint, over },
+    { text: color.ink, on: color.blueTint, over },
+  ]),
 ];
 
 /** JetBrains Mono advances every glyph by 0.6em; message layout positions text by column. */

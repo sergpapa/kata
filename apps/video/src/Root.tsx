@@ -31,7 +31,11 @@ export function Root() {
           calculateMetadata={async ({ props }) => {
             const timeline =
               props.timeline ??
-              buildTimeline(lesson.script, secondsFromManifest(await loadManifest(), lesson.settings), lesson.fps);
+              buildTimeline(
+                lesson.script,
+                secondsFromManifest(await loadManifest(), lesson.settings),
+                lesson.fps,
+              );
             return { durationInFrames: timeline.durationInFrames, props: { ...props, timeline } };
           }}
         />

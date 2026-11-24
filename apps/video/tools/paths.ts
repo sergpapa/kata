@@ -15,6 +15,7 @@ export function lessonFromArgs(): { id: string; lesson: Lesson } {
   return { id, lesson: lessonById(id) };
 }
 
+/** Every line of a lesson, in order, with its id: what the voice command speaks. */
 export function allLines(lesson: Lesson) {
   return lesson.script.flatMap(scriptLines);
 }

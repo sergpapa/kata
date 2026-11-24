@@ -26,11 +26,14 @@ export function splitCaption(text: string, maxChars = 42, maxRows = 2): string[]
   const words = text.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
   const count = Math.ceil(fillRows(words, maxChars).length / maxRows);
-  const fits = (from: number, to: number) => fillRows(words.slice(from, to), maxChars).length <= maxRows;
+  const fits = (from: number, to: number) =>
+    fillRows(words.slice(from, to), maxChars).length <= maxRows;
   const size = (from: number, to: number) => words.slice(from, to).join(' ').length;
 
   // worst[k][j]: the smallest possible longest cue when words[0..j) fill k cues; from[k][j]: where cue k starts.
-  const worst = Array.from({ length: count + 1 }, () => Array<number>(words.length + 1).fill(Infinity));
+  const worst = Array.from({ length: count + 1 }, () =>
+    Array<number>(words.length + 1).fill(Infinity),
+  );
   const from = Array.from({ length: count + 1 }, () => Array<number>(words.length + 1).fill(0));
   worst[0]![0] = 0;
   for (let k = 1; k <= count; k++) {
@@ -92,10 +95,12 @@ function escape(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+/** A complete WebVTT file: the header, then one block per cue, text escaped. */
 export function toWebVtt(cues: readonly CaptionCue[]): string {
   if (cues.length === 0) return 'WEBVTT\n';
   const blocks = cues.map(
-    (cue) => `${timestamp(cue.startSeconds)} --> ${timestamp(cue.endSeconds)}\n${escape(cue.text)}\n`,
+    (cue) =>
+      `${timestamp(cue.startSeconds)} --> ${timestamp(cue.endSeconds)}\n${escape(cue.text)}\n`,
   );
   return `WEBVTT\n\n${blocks.join('\n')}`;
 }

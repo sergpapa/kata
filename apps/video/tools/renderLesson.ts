@@ -21,7 +21,11 @@ export async function renderLesson(options: {
   const { lesson, voiceDir, outDir, voice, render } = options;
   await voice();
   const manifest = readManifest(voiceDir);
-  const timeline = buildTimeline(lesson.script, secondsFromManifest(manifest, lesson.settings), lesson.fps);
+  const timeline = buildTimeline(
+    lesson.script,
+    secondsFromManifest(manifest, lesson.settings),
+    lesson.fps,
+  );
   mkdirSync(outDir, { recursive: true });
   await render(timeline, join(outDir, `${lesson.name}.mp4`));
   writeFileSync(join(outDir, `${lesson.name}.vtt`), toWebVtt(buildCaptions(timeline)));

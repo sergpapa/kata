@@ -21,10 +21,10 @@ graphics, and the HTTP messages as text the viewer reads.
   the voice source can change line by line later without touching the scenes.
 - **Recordings: captured output plus a browser clip.** A local café server answers real `curl`
   requests, and the exact output is animated as a terminal. Playwright records a browser opening
-  the café page. *(Slice 2.)*
+  the café page. _(Slice 2.)_
 - **Real traffic: a short, labelled preview.** The video teaches with the lesson's own fictional
   messages. A 30–45 second segment then shows the real thing, labelled as a preview of later
-  lessons. *(Slice 2.)*
+  lessons. _(Slice 2.)_
 - **Length: about 5 minutes, covering lesson sections 1–8.** It ends by pointing to the lesson's
   practice questions.
 - **The script is not the lesson read aloud.** It is a fresh spoken explanation that follows the
@@ -167,3 +167,67 @@ as short as possible. V4 is reworded. The test that pinned the greedy split of t
 now expects the balanced split, 57 and 59 characters. A new test uses the real line that left
 "of it." alone. Re-measured on the same render: 80 cues, the shortest 1.87 s ("…and shows you the
 menu.").
+
+### 2026-11-24 — review findings
+
+**Code review (medium).**
+
+- **Fixed, important:** two runs voicing into one directory could erase each other's manifest
+  entries. `voiceLines` read the manifest once, awaited Kokoro, then rewrote the whole file. Each
+  entry is now merged into a fresh read of the file, with no await between the read and the write.
+  A test runs two lessons' voicing at once.
+- **Fixed, important:** an entry of 0 s, or a non-finite length, counted as cached, so the
+  command the timeline's error names could never repair it. Such entries are now spoken again, and
+  zero-length audio is refused instead of being recorded. Both cases are tested.
+- **Fixed, nits:** a font that fails to load now stops the render. A sequence step naming an
+  unknown participant now stops the render. Protocol asks are keyed by position and capped at
+  three. A stale timeline is refused by name. Missing doc comments are added. `script.ts`
+  (454 lines) is split by lesson section into `beats/opening.ts`, `beats/exchange.ts` and
+  `beats/closing.ts`.
+
+**test-guardian POST:** PASS. No test was weakened beyond the two approved changes, and nothing
+games the suite.
+
+- **Fixed:** V9 now lists the menu card (`bg` on `ink`) and both highlight tints, composited
+  over `bg` and `panel`. The unused `bg` on `blueText` pair is gone. A guard test fails if a
+  highlight is nested where the fragment check cannot see it.
+- **Not done: a source-scan test pairing `color.X` with `background: color.Y` in the scene
+  files.** Most pairs are set in different elements (the text colour on a span, the background on
+  a parent), so a regex would miss the real pairs and invent false ones. The list in `theme.ts`
+  stays hand-kept, beside the scenes that use it.
+
+**Design review:** NEEDS WORK, now addressed.
+
+- **Fixed:** the type scale rises to chip 36, note 40, body 48 and code 60 (48 for a message
+  of more than three rows) so the labels survive a phone-width player. One colour rule now holds
+  in every scene: lime is only what the narrator is on (`useFocus`), blue is earlier or secondary,
+  and pink is a problem.
+  - The 404 card is blue, not lime.
+  - The URL's site and path are two lines with two cues.
+  - Adjacent highlights no longer leave a seam.
+  - The path swap keeps the old request above with `/menu` struck through.
+  - The protocol arrows meet the server.
+  - The café bubbles and menu card keep a 40 px gap.
+  - The silence dots are 24 px, and the staff stays at 25% opacity.
+  - Every scene starts at x = 160. Message scenes are top-aligned and clear the caption band.
+  - Question and end-card text is balanced.
+  - The end card carries the lesson header. The duplicated section 8 eyebrow is gone.
+- **Not done:**
+  - **Client/server labels on the café figures.** Section 1 teaches only request and response.
+    Client and server arrive in section 2, as in the lesson.
+  - **A darker menu card.** The card is the content the reply carries, so it should be what the
+    eye lands on in that beat.
+  - **"Cafe" in the sequence header.** V6 pins it to the lesson diagram byte for byte. The lesson
+    itself writes "Cafe" there and "café" elsewhere. That is a content note for the owner, not a
+    video change.
+  - **Step 5's label crossing the server lifeline.** A sentence-long label must cross some
+    lifeline. Its backing keeps it legible.
+
+### 2026-11-24 — fidelity test follows the current release
+
+The other session made FSSE 1.0.2-draft current (`f534ce0`). Lesson 1 there gains a Kata
+diagram. Its Mermaid fallback, participants, steps and messages are unchanged. `script.test.ts`
+read Lesson 1 from the pinned `http-first-fifteen-v1_0_1` folder. It now reads Lesson 1 from the
+FSSE course's configured release (`loadConfig`), the same way the server's tests find the
+current release. So a reissue that changes Lesson 1's messages or diagram fails here until the
+video follows. It passes against 1.0.2-draft. This makes the test stricter, not weaker.

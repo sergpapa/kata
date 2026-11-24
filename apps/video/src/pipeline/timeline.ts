@@ -23,6 +23,10 @@ function frames(seconds: number, fps: number): number {
   return Math.ceil(seconds * fps - 1e-9);
 }
 
+/**
+ * A beat's lines with their ids, `<beat id>.<n>` from 1. The ids name lines in errors and in
+ * captions; the voice cache keys audio by what is said, never by id.
+ */
 export function scriptLines(beat: BeatSpec): ScriptLine[] {
   return beat.lines.map((line, i) => ({ ...line, id: `${beat.id}.${i + 1}` }));
 }
@@ -38,7 +42,9 @@ export function secondsFromManifest(
 ): (line: ScriptLine) => number | undefined {
   return (line) => {
     const seconds = manifest[voiceKey(line, settings)]?.seconds;
-    return typeof seconds === 'number' && Number.isFinite(seconds) && seconds > 0 ? seconds : undefined;
+    return typeof seconds === 'number' && Number.isFinite(seconds) && seconds > 0
+      ? seconds
+      : undefined;
   };
 }
 
@@ -91,7 +97,8 @@ function checkIds(beats: readonly BeatSpec[]) {
     const cues = new Set<string>();
     for (const line of beat.lines) {
       if (line.cue === undefined) continue;
-      if (cues.has(line.cue)) throw new Error(`Beat "${beat.id}" names the cue "${line.cue}" on two lines.`);
+      if (cues.has(line.cue))
+        throw new Error(`Beat "${beat.id}" names the cue "${line.cue}" on two lines.`);
       cues.add(line.cue);
     }
   }

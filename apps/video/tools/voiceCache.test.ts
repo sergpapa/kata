@@ -28,7 +28,10 @@ beforeEach(() => {
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 function manifest() {
-  return JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')) as Record<string, { seconds: number }>;
+  return JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')) as Record<
+    string,
+    { seconds: number }
+  >;
 }
 
 /** Every line has a positive length in the manifest and an audio file on disk. */
@@ -105,7 +108,11 @@ describe('voiceLines (V2)', () => {
   it('speaks nothing when only caption text changed under the same spoken override', async () => {
     await voiceLines({ lines, settings, dir, synthesize: fakeVoice().synthesize });
     const again = fakeVoice();
-    const recaptioned = [lines[0]!, lines[1]!, { text: 'HTTP version 1.1', spoken: 'H T T P one point one' }];
+    const recaptioned = [
+      lines[0]!,
+      lines[1]!,
+      { text: 'HTTP version 1.1', spoken: 'H T T P one point one' },
+    ];
     await voiceLines({ lines: recaptioned, settings, dir, synthesize: again.synthesize });
     expect(again.said).toEqual([]);
     expectAllVoiced(recaptioned);
@@ -154,15 +161,56 @@ describe('voiceLines (V2)', () => {
 
   it('keeps the lines already spoken when a later line fails, and records nothing for the failed one', async () => {
     const voice = fakeVoice('Two two.');
-    await expect(voiceLines({ lines, settings, dir, synthesize: voice.synthesize })).rejects.toThrow(
-      'synthesis failed',
-    );
+    await expect(
+      voiceLines({ lines, settings, dir, synthesize: voice.synthesize }),
+    ).rejects.toThrow('synthesis failed');
     const first = voiceKey(lines[0]!, settings);
     const failed = voiceKey(lines[1]!, settings);
     expect(existsSync(join(dir, `${first}.wav`))).toBe(true);
     expect(manifest()[first]).toEqual({ seconds: 0.4 });
     expect(manifest()[failed]).toBeUndefined();
     expect(existsSync(join(dir, `${failed}.wav`))).toBe(false);
+  });
+});
+
+describe('voiceLines with bad or concurrent state (code review, 2026-11-24)', () => {
+  it('speaks a line again when its manifest entry has a zero or non-finite length', async () => {
+    const lines: LineSpec[] = [{ text: 'One.' }, { text: 'Two two.' }];
+    await voiceLines({ lines, settings, dir, synthesize: fakeVoice().synthesize });
+    const m = manifest();
+    m[voiceKey(lines[0]!, settings)] = { seconds: 0 };
+    m[voiceKey(lines[1]!, settings)] = { seconds: Number.NaN };
+    writeFileSync(join(dir, 'manifest.json'), JSON.stringify(m));
+    const again = fakeVoice();
+    await voiceLines({ lines, settings, dir, synthesize: again.synthesize });
+    expect(again.said).toEqual(['One.', 'Two two.']);
+    expectAllVoiced(lines);
+  });
+
+  it('refuses audio of zero length instead of caching it', async () => {
+    const empty: Synthesize = async () => ({ wav: new Uint8Array(), seconds: 0 });
+    await expect(
+      voiceLines({ lines: [{ text: 'Silent.' }], settings, dir, synthesize: empty }),
+    ).rejects.toThrow(/Silent\./);
+    expect(existsSync(join(dir, 'manifest.json')) ? manifest() : {}).toEqual({});
+  });
+
+  it('keeps both runs’ entries when two runs voice into the same directory at once', async () => {
+    const a: LineSpec[] = [
+      { text: 'Alpha one.' },
+      { text: 'Alpha two.' },
+      { text: 'Alpha three.' },
+    ];
+    const b: LineSpec[] = [{ text: 'Beta one.' }, { text: 'Beta two.' }, { text: 'Beta three.' }];
+    const slow: Synthesize = async (spoken) => {
+      await new Promise((resolve) => setTimeout(resolve, spoken.startsWith('Alpha') ? 3 : 5));
+      return { wav: new TextEncoder().encode(spoken), seconds: 1 };
+    };
+    await Promise.all([
+      voiceLines({ lines: a, settings, dir, synthesize: slow }),
+      voiceLines({ lines: b, settings, dir, synthesize: slow }),
+    ]);
+    expectAllVoiced([...a, ...b]);
   });
 });
 

@@ -28,6 +28,25 @@ export function useCues(names: readonly (string | undefined)[], frames = REVEAL)
   return names.map((name) => (name === undefined ? 1 : progressAt(frame, cues[name], frames)));
 }
 
+/**
+ * Which of `names` the narrator is on: the index of the one whose cue fired most recently, or -1
+ * before any has. Lime marks only this element; the rest are drawn as earlier or secondary.
+ */
+export function useFocus(names: readonly (string | undefined)[]): number {
+  const cues = useContext(CueContext);
+  const frame = useCurrentFrame();
+  let focus = -1;
+  let latest = -1;
+  names.forEach((name, i) => {
+    const at = name === undefined ? undefined : cues[name];
+    if (at !== undefined && at <= frame && at >= latest) {
+      latest = at;
+      focus = i;
+    }
+  });
+  return focus;
+}
+
 /** The same curve as `useCue`, for code that handles a list of cues in one hook. */
 export function progressAt(frame: number, at: number | undefined, frames = REVEAL): number {
   if (at === undefined) return 0;

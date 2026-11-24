@@ -20,7 +20,10 @@ async function main() {
     voice: voiceLesson,
     render: async (timeline: Timeline, outFile: string) => {
       console.log(`Bundling ${id}…`);
-      const serveUrl = await bundle({ entryPoint: join(APP_DIR, 'src', 'index.ts'), publicDir: join(APP_DIR, 'public') });
+      const serveUrl = await bundle({
+        entryPoint: join(APP_DIR, 'src', 'index.ts'),
+        publicDir: join(APP_DIR, 'public'),
+      });
       const inputProps = { lessonId: id, timeline };
       const composition = await selectComposition({ serveUrl, id: lesson.name, inputProps });
       let shown = -1;

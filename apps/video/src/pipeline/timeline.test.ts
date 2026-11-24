@@ -44,13 +44,21 @@ describe('buildTimeline at 30 fps (V3)', () => {
   });
 
   it('places each beat directly after the one before and sums the video length', () => {
-    expect(timeline.beats[1]).toMatchObject({ id: 'answer', from: 156, durationInFrames: 9 + 30 + 18 });
+    expect(timeline.beats[1]).toMatchObject({
+      id: 'answer',
+      from: 156,
+      durationInFrames: 9 + 30 + 18,
+    });
     expect(timeline.durationInFrames).toBe(156 + 57);
     expect(timeline.fps).toBe(FPS);
   });
 
   it('counts line frames from the start of their own beat, not the video', () => {
-    expect(timeline.beats[1]!.lines[0]).toMatchObject({ id: 'answer.1', from: 9, durationInFrames: 30 });
+    expect(timeline.beats[1]!.lines[0]).toMatchObject({
+      id: 'answer.1',
+      from: 9,
+      durationInFrames: 30,
+    });
   });
 
   it('puts a cue on the first frame of the line that names it, relative to its beat', () => {
@@ -60,7 +68,14 @@ describe('buildTimeline at 30 fps (V3)', () => {
 
   it('carries the caption text, not the spoken override', () => {
     const t = buildTimeline(
-      [{ id: 'b', section: 4, scene: {}, lines: [{ text: 'HTTP/1.1', spoken: 'H T T P one point one' }] }],
+      [
+        {
+          id: 'b',
+          section: 4,
+          scene: {},
+          lines: [{ text: 'HTTP/1.1', spoken: 'H T T P one point one' }],
+        },
+      ],
       () => 1,
       FPS,
     );
@@ -68,7 +83,11 @@ describe('buildTimeline at 30 fps (V3)', () => {
   });
 
   it('gives a beat with no lines its lead-in, tail and hold', () => {
-    const t = buildTimeline([{ id: 'pause', section: 1, scene: {}, lines: [], holdSeconds: 2 }], () => 1, FPS);
+    const t = buildTimeline(
+      [{ id: 'pause', section: 1, scene: {}, lines: [], holdSeconds: 2 }],
+      () => 1,
+      FPS,
+    );
     expect(t.beats[0]!.durationInFrames).toBe(9 + 18 + 60);
   });
 });
@@ -83,12 +102,20 @@ describe('buildTimeline rounding (V3)', () => {
     [8.3, 249], // 8.3 * 30 = 249.00000000000003: a float error must not add a frame
     [6.81, 205],
   ])('makes a %s s line %i frames at 30 fps', (seconds, frames) => {
-    const t = buildTimeline([{ id: 'b', section: 2, scene: {}, lines: [{ text: 'x' }] }], () => seconds, FPS);
+    const t = buildTimeline(
+      [{ id: 'b', section: 2, scene: {}, lines: [{ text: 'x' }] }],
+      () => seconds,
+      FPS,
+    );
     expect(t.beats[0]!.lines[0]!.durationInFrames).toBe(frames);
   });
 
   it('rounds a hold the same way', () => {
-    const t = buildTimeline([{ id: 'b', section: 2, scene: {}, lines: [], holdSeconds: 8.3 }], () => 1, FPS);
+    const t = buildTimeline(
+      [{ id: 'b', section: 2, scene: {}, lines: [], holdSeconds: 8.3 }],
+      () => 1,
+      FPS,
+    );
     expect(t.beats[0]!.durationInFrames).toBe(9 + 18 + 249);
   });
 
@@ -118,7 +145,15 @@ describe('buildTimeline refuses an inconsistent script', () => {
 
   it('rejects two lines in one beat naming the same cue, naming the beat and the cue', () => {
     const dup: BeatSpec[] = [
-      { id: 'dup-beat', section: 3, scene: {}, lines: [{ text: 'a', cue: 'twice' }, { text: 'b', cue: 'twice' }] },
+      {
+        id: 'dup-beat',
+        section: 3,
+        scene: {},
+        lines: [
+          { text: 'a', cue: 'twice' },
+          { text: 'b', cue: 'twice' },
+        ],
+      },
     ];
     const run = () => buildTimeline(dup, () => 1, FPS);
     expect(run).toThrow(/dup-beat/);
@@ -152,7 +187,9 @@ describe('secondsFromManifest: the manifest lookup the render uses (V5)', () => 
   });
 
   it('makes buildTimeline name the line whose key the manifest lacks', () => {
-    const script: BeatSpec[] = [{ id: 'ask', section: 1, scene: {}, lines: [{ text: 'Hello.' }, { text: 'Again.' }] }];
+    const script: BeatSpec[] = [
+      { id: 'ask', section: 1, scene: {}, lines: [{ text: 'Hello.' }, { text: 'Again.' }] },
+    ];
     const manifest = { [voiceKey({ text: 'Again.' }, settings)]: { seconds: 1 } };
     const run = () => buildTimeline(script, secondsFromManifest(manifest, settings), FPS);
     expect(run).toThrow(/ask\.1/);
