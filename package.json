@@ -27,7 +27,8 @@
     "release:seed": "tsx apps/server/src/authoring/main.ts seed",
     "release:build": "tsx apps/server/src/authoring/main.ts build",
     "video:voice": "npm run voice -w @kata/video --",
-    "video:render": "npm run render -w @kata/video --"
+    "video:render": "npm run render -w @kata/video --",
+    "video:record": "npm run record -w @kata/video --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

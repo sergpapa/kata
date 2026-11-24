@@ -51,9 +51,11 @@ focus outline on each saved box, and captions.
 - [ ] **R3. The voice sets the schedule.** An action runs at its line's start time: (beat start +
       line start) ÷ fps, in milliseconds, using the slice 1 timeline rules. Actions run in line
       order, and none is scheduled before the previous one.
-- [ ] **R4. Recordings line up.** Each recording is offset in the composite so the frame that
-      shows an action appears at the moment that action's line is spoken. The offset is the
-      difference between the page's creation time and the plan's start. It is never negative.
+- [ ] **R4. Recordings keep real time.** Each recording is built from Chrome's screencast
+      frames. Each frame is shown from the wall-clock moment Chrome drew it until the next frame
+      replaced it, clipped to the plan's span. So each video starts at the plan's start and lasts
+      exactly as long, and the frame showing an action appears as its line is spoken. Playwright's
+      own video recorder was tried first and dropped: its videos ran 14–34% longer than real time.
 - [ ] **R5. Outlines sit on what they point at.** A box saved in recording pixels is mapped into
       composite pixels by the area its recording occupies. Each axis is scaled by its own factor,
       then offset, then grown by a margin in composite pixels. It is clamped to that area, and a
@@ -107,3 +109,34 @@ focus outline on each saved box, and captions.
 - **Honesty note:** `schedule.ts` was first written while test-guardian ran. The tightened tests
   then failed on the old code in two places (lines going backwards, reworded lines), and those
   checks were added after the tests.
+
+### 2026-11-24 — the recorder, and three capture methods that failed first
+
+The record command ran all 21 steps on time against the real kit and Chrome's real DevTools,
+with no overruns. Getting there took several fixes:
+
+- **Edge voice.** The free endpoint refused bursts of requests (`NoAudioReceived`). It is now
+  retried up to 5 times, with pauses growing by 1.5 s each time.
+- **DevTools was attached to itself.** Both pages were at `about:blank` when the target was looked
+  up. The café page now gets a unique address before DevTools opens.
+- **DevTools' locators:**
+  - Name cells carry a hidden subtitle, so rows are matched by their leading name.
+  - A selected request opens on Headers.
+  - `text=/…` is a regular expression in Playwright, so the image reference is matched with
+    `:has-text`.
+- **Capture method.** Three attempts failed before the fourth worked:
+  1. Playwright's video recorder ran 14–34% longer than real time.
+  2. Device scaling: the headless screencast returns frames at layout size, so it only blurred.
+  3. ffmpeg's concat of captured frames gives every still at least 0.04 s, which stretched the
+     video.
+
+  What works: CSS zoom (page ×1.2, DevTools ×1.35, the latter applied after DevTools loads),
+  Chrome's screencast frames with their wall-clock stamps, and exactly one image per output frame
+  streamed to ffmpeg. Both recordings come out at 77.97 s for a 77.97 s timeline.
+
+- **Test change, a design change rather than a weakening.** R4 was rewritten. The offset
+  function `recordingOffsetFrames` and its 3 tests were removed with the approach they served.
+  The tested `frameDurations` and its 6 tests replace them.
+
+The result is `apps/video/out/fsse-lesson-05-network.mp4`: 1920×1080, 30 fps, H.264 and AAC,
+77.97 s, with its `.vtt` beside it. The video suite passes, 156 of 156.

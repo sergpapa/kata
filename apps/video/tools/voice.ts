@@ -11,7 +11,9 @@ export async function voiceLesson(): Promise<void> {
   const synthesize: Synthesize = async (spoken, settings) => {
     n++;
     process.stdout.write(`  speaking ${n}: ${spoken.slice(0, 70)}\n`);
-    return isEdgeVoice(settings.voice) ? edgeSynthesize(spoken, settings) : kokoroSynthesize(spoken, settings);
+    return isEdgeVoice(settings.voice)
+      ? edgeSynthesize(spoken, settings)
+      : kokoroSynthesize(spoken, settings);
   };
   console.log(
     `Voicing ${id}: ${lines.length} lines with ${lesson.settings.voice} at speed ${lesson.settings.speed}.`,

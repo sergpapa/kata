@@ -38,19 +38,37 @@ export function scheduleActions(
 }
 
 /**
- * How many frames of a recording to skip (argument order: when the page was created, when the
- * plan started, the frame rate) so its frames line up with the plan (R4). A recording
- * starts when its page is created; the plan starts a little later, once both pages are ready.
+ * How long to show each captured frame so a recording keeps real time (R4). Chrome's screencast
+ * sends a frame only when the page changes, stamped with when it was drawn; each frame is shown
+ * from that moment until the next frame replaced it, clipped to the plan's span [start, end].
+ * The frame on screen when the plan began is shown from its start, so the video starts exactly
+ * at the plan's start and lasts exactly as long. (Playwright's own video recorder ran 14–34%
+ * longer than real time here, so it could not be lined up.)
  */
-export function recordingOffsetFrames(
-  createdAtMs: number,
-  planStartMs: number,
-  fps: number,
-): number {
-  if (planStartMs < createdAtMs) {
-    throw new Error('The plan cannot start before its recording existed.');
+export function frameDurations(
+  frameTimesMs: readonly number[],
+  startMs: number,
+  endMs: number,
+): { frame: number; seconds: number }[] {
+  if (frameTimesMs.length === 0) throw new Error('A recording with no frames cannot be placed.');
+  for (let i = 1; i < frameTimesMs.length; i++) {
+    if (frameTimesMs[i]! < frameTimesMs[i - 1]!) {
+      throw new Error(`Frames are out of order at frame ${i}.`);
+    }
   }
-  return Math.round(((planStartMs - createdAtMs) / 1000) * fps);
+  let first = 0;
+  frameTimesMs.forEach((t, i) => {
+    if (t <= startMs) first = i;
+  });
+  const shown: { frame: number; seconds: number }[] = [];
+  for (let i = first; i < frameTimesMs.length; i++) {
+    if (i !== first && frameTimesMs[i]! >= endMs) break;
+    const from = i === first ? startMs : frameTimesMs[i]!;
+    const to = Math.min(endMs, frameTimesMs[i + 1] ?? Number.POSITIVE_INFINITY);
+    const seconds = (to - from) / 1000;
+    if (seconds > 0) shown.push({ frame: i, seconds });
+  }
+  return shown;
 }
 
 /**

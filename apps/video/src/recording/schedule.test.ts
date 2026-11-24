@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Timeline } from '../pipeline/types';
-import { findOverruns, mapBox, recordingOffsetFrames, scheduleActions } from './schedule';
+import { findOverruns, frameDurations, mapBox, scheduleActions } from './schedule';
 import type { Area, RecordingBeat } from './types';
 
 const beats: RecordingBeat[] = [
@@ -91,20 +91,48 @@ describe('scheduleActions (R3: the voice sets the schedule)', () => {
   });
 });
 
-describe('recordingOffsetFrames (R4: recordings line up)', () => {
-  it('skips the frames a recording captured before the plan started', () => {
-    // Created 1.5 s before the plan began: the first 45 frames at 30 fps come before the plan.
-    expect(recordingOffsetFrames(10_000, 11_500, 30)).toBe(45);
-    expect(recordingOffsetFrames(10_000, 10_000, 30)).toBe(0);
+describe('frameDurations (R4: each captured frame shown for exactly as long as it was on screen)', () => {
+  const total = (list: { seconds: number }[]) => list.reduce((n, f) => n + f.seconds, 0);
+
+  it('shows each frame from its capture time until the next, within the plan’s span', () => {
+    // Frames captured at 0, 1000 and 2500 ms; the plan runs from 500 to 3000 ms.
+    expect(frameDurations([0, 1000, 2500], 500, 3000)).toEqual([
+      { frame: 0, seconds: 0.5 },
+      { frame: 1, seconds: 1.5 },
+      { frame: 2, seconds: 0.5 },
+    ]);
   });
 
-  it('rounds to the nearest frame', () => {
-    expect(recordingOffsetFrames(0, 1_010, 30)).toBe(30);
-    expect(recordingOffsetFrames(0, 1_020, 30)).toBe(31);
+  it('covers the whole span exactly, so the video starts at the plan’s start and lasts as long', () => {
+    const list = frameDurations([3, 400, 401, 1330, 2999.5, 5000], 100, 4100);
+    expect(total(list)).toBeCloseTo(4, 9);
   });
 
-  it('refuses a plan that started before its recording existed', () => {
-    expect(() => recordingOffsetFrames(12_000, 11_000, 30)).toThrow(/before/);
+  it('shows the first frame from the start when nothing was captured before it', () => {
+    expect(frameDurations([800, 1600], 500, 2000)).toEqual([
+      { frame: 0, seconds: 1.1 },
+      { frame: 1, seconds: 0.4 },
+    ]);
+  });
+
+  it('uses only the last frame captured before the start, and drops frames after the end', () => {
+    expect(frameDurations([0, 100, 200, 900, 5000], 300, 1000)).toEqual([
+      { frame: 2, seconds: 0.6 },
+      { frame: 3, seconds: 0.1 },
+    ]);
+  });
+
+  it('drops a frame replaced at the same moment it arrived', () => {
+    expect(frameDurations([0, 500, 500, 900], 0, 1000)).toEqual([
+      { frame: 0, seconds: 0.5 },
+      { frame: 2, seconds: 0.4 },
+      { frame: 3, seconds: 0.1 },
+    ]);
+  });
+
+  it('refuses a recording with no frames, or frames out of order', () => {
+    expect(() => frameDurations([], 0, 1000)).toThrow(/no frames/i);
+    expect(() => frameDurations([0, 500, 400], 0, 1000)).toThrow(/order/i);
   });
 });
 

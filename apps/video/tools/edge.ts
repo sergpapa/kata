@@ -25,11 +25,12 @@ export function edgeRate(speed: number): string {
 }
 
 /**
- * The free Edge endpoint sometimes answers a valid request with no audio (`NoAudioReceived`); a
- * second request for the same line then succeeds (seen 1 in 21 lines on 2026-11-24). Three
- * attempts for that error only; any other failure, or a third empty answer, stops the run.
+ * The free Edge endpoint sometimes answers a valid request with no audio (`NoAudioReceived`),
+ * most often during a burst of lines; the same line succeeds when asked again after a pause.
+ * Five attempts, 1.5 s more apart each time, for that error only; any other failure, or a fifth
+ * empty answer, stops the run.
  */
-function speakWithRetry(args: string[], attempts = 3) {
+function speakWithRetry(args: string[], attempts = 5) {
   for (let attempt = 1; ; attempt++) {
     try {
       execFileSync('python', args, { stdio: 'pipe' });
@@ -37,6 +38,8 @@ function speakWithRetry(args: string[], attempts = 3) {
     } catch (error) {
       const stderr = String((error as { stderr?: Buffer }).stderr ?? '');
       if (attempt >= attempts || !stderr.includes('NoAudioReceived')) throw error;
+      // Back off before asking again: back-to-back retries were refused too (2026-11-24).
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500 * attempt);
     }
   }
 }

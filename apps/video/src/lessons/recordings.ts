@@ -10,6 +10,12 @@ export interface Recording extends LessonVideo {
   kit: { dir: string; port: number; page: string };
   /** Where each recording sits in the 1920×1080 composite; each is recorded at exactly this size. */
   layout: { page: Area; devtools: Area };
+  /**
+   * CSS zoom on each recorded page's root, like browser zoom: it lays out narrower and draws this
+   * many times larger, so DevTools' small text is readable while the screencast keeps its full,
+   * sharp size.
+   */
+  zoom: { page: number; devtools: number };
 }
 
 /** Page on the left and DevTools docked on the right, as a learner sees them (spec assumption). */
@@ -25,6 +31,7 @@ export const recordings: Record<string, Recording> = {
     script: fsse05Network,
     kit: fsse05Kit,
     layout: DOCKED,
+    zoom: { page: 1.2, devtools: 1.35 },
     settings: { voice: 'en-US-AndrewMultilingualNeural', speed: 1.05 },
     fps: VIDEO.fps,
   },

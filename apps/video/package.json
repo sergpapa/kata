@@ -8,7 +8,8 @@
     "voice": "tsx tools/voice.ts",
     "render": "tsx tools/render.ts",
     "typecheck": "tsc --noEmit",
-    "sfx": "tsx tools/sfx.ts"
+    "sfx": "tsx tools/sfx.ts",
+    "record": "tsx tools/record.ts"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",

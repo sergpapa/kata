@@ -78,7 +78,7 @@ export const script: RecordingBeat[] = [
       {
         text: '…including two more files it names: a cup image, and a script.',
         action: { kind: 'focus' },
-        focus: { on: 'devtools', locate: 'text=/assets/cup.svg' },
+        focus: { on: 'devtools', locate: '.cm-line:has-text("/assets/cup.svg")' },
       },
     ],
   },

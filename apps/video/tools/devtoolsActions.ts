@@ -9,8 +9,13 @@ import type { Action, Focus } from '../src/recording/types';
 
 const FIND_MS = 4000;
 
-const exact = (text: string) =>
-  new RegExp(`^\\s*${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`);
+/**
+ * A Name cell's text starts with the request's name and may go on with a hidden subtitle (its
+ * folder path), so match the name at the start, ending where the name ends: `menu` must not
+ * match `menu-page.js`.
+ */
+const escapeRegExp = (text: string) => text.replace(/[.*+?^$|()[\]{}\\]/g, '\\$&');
+const startsWithName = (name: string) => new RegExp('^\\s*' + escapeRegExp(name) + '(?![\\w.-])');
 
 async function one(locator: Locator, lineId: string, what: string): Promise<Locator> {
   const first = locator.first();
@@ -44,8 +49,12 @@ export async function perform(
     case 'selectRow': {
       const cell = devtools
         .locator('.network-log-grid td.name-column')
-        .filter({ hasText: exact(action.name) });
+        .filter({ hasText: startsWithName(action.name) });
       await (await one(cell, lineId, `the Network row "${action.name}"`)).click();
+      // DevTools reopens whichever view was used last; a newly selected request starts on its
+      // Headers, as the narration reads them next.
+      const headers = devtools.getByRole('tab', { name: 'Headers', exact: true });
+      await (await one(headers, lineId, 'the Headers tab')).click();
       return;
     }
     case 'openTab':

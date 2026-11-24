@@ -1,6 +1,8 @@
 import { Composition, staticFile } from 'remotion';
 import { LessonVideo, type LessonVideoProps } from './LessonVideo';
 import { lessons } from './lessons';
+import { recordings } from './lessons/recordings';
+import { RecordingVideo, type RecordingVideoProps } from './recording/RecordingVideo';
 import { buildTimeline, secondsFromManifest } from './pipeline/timeline';
 import type { VoiceManifest } from './pipeline/types';
 import { NIGHT, PAPER } from './style/LineCharacter';
@@ -39,6 +41,34 @@ export function Root() {
                 lesson.fps,
               );
             return { durationInFrames: timeline.durationInFrames, props: { ...props, timeline } };
+          }}
+        />
+      ))}
+      {/* Recorded lesson moments: real page and DevTools, composited (spec lesson-recordings.md). */}
+      {Object.entries(recordings).map(([id, recording]) => (
+        <Composition
+          key={id}
+          id={recording.name}
+          component={RecordingVideo}
+          width={VIDEO.width}
+          height={VIDEO.height}
+          fps={recording.fps}
+          durationInFrames={1}
+          defaultProps={{ recordingId: id } satisfies RecordingVideoProps}
+          calculateMetadata={async ({ props }) => {
+            const timeline =
+              props.timeline ??
+              buildTimeline(
+                recording.script,
+                secondsFromManifest(await loadManifest(), recording.settings),
+                recording.fps,
+              );
+            const plan =
+              props.plan ?? (await (await fetch(staticFile(`recordings/${id}/plan.json`))).json());
+            return {
+              durationInFrames: timeline.durationInFrames,
+              props: { ...props, timeline, plan },
+            };
           }}
         />
       ))}
