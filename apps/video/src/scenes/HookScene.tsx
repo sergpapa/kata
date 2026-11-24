@@ -45,7 +45,6 @@ export function HookScene({ spec }: { spec: Spec }) {
   const listAt = useCueFrame(spec.listCue);
   const list = useCue(spec.listCue);
   const split = useCue(spec.splitCue, 24);
-  const splitAt = useCueFrame(spec.splitCue);
   const sendAt = useCueFrame(spec.sendCue);
   const answerAt = useCueFrame(spec.answerCue);
   const titleAt = useCueFrame(spec.title.cue);
