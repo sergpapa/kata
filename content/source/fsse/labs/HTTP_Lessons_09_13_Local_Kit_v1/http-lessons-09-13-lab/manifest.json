@@ -1,0 +1,126 @@
+{
+  "lab_id": "FSSE-HTTP-LAB-09-13",
+  "version": "1.0.1-draft",
+  "date": "2026-11-24",
+  "lessons": [
+    "LS-M021-01",
+    "LS-M021-02",
+    "LS-M021-03",
+    "LS-M021-04",
+    "LS-M021-05"
+  ],
+  "runtime": "Node.js 24.x standard library; curl; Chrome/Chromium for browser experiments",
+  "start_command": "node server.mjs",
+  "host": "127.0.0.1",
+  "default_port": 4319,
+  "alternate_port_example": 4320,
+  "execution_location": "learner native desktop",
+  "initial_state": "17:00, initial internal note, no-store; correct live server; incomplete isolated Lesson 12 practice",
+  "browser_verification": "pending actual browser rehearsal",
+  "files": [
+    {
+      "path": "HTTP_Lesson_09_Student_Edition_v1.md",
+      "sha256": "211e14ac98cebdab10ba3aad7a0e0d7423f20728737db680c3c4c3f837089c31"
+    },
+    {
+      "path": "HTTP_Lesson_10_Student_Edition_v1.md",
+      "sha256": "ed2c5ac2023aad1cf7763d2ae04c362fad7dc7767620cf45fdeadd56d1deb6df"
+    },
+    {
+      "path": "HTTP_Lesson_11_Student_Edition_v1.md",
+      "sha256": "25d0ae8bef5349b8e6d5d5b7a1331bc2530b7bafe39460ff72cba6254950f8eb"
+    },
+    {
+      "path": "HTTP_Lesson_12_Student_Edition_v1.md",
+      "sha256": "65247003cb9c1ba96034a769695842210f0cfab61581143325c9604bbf90dbea"
+    },
+    {
+      "path": "HTTP_Lesson_13_Student_Edition_v1.md",
+      "sha256": "4466eda9945b51ec71e16e7b05f1908ebde8b3a1983088abf8833a3ffb378830"
+    },
+    {
+      "path": "Instructor_Notes.md",
+      "sha256": "4dcaa61aa3bdb058eb0a28af0aef9c901ff9dd2042a0f1365dba02fea80b9b0c"
+    },
+    {
+      "path": "Practice_Notes.md",
+      "sha256": "75bc85311a6352eef9bf31d4b6ca279a29204330d2e6e91b566d608f3232178f"
+    },
+    {
+      "path": "README.md",
+      "sha256": "25974e615f4b32293b4573ff01f0f58e37e04e33854ac07ab27f74b019d9a028"
+    },
+    {
+      "path": "author-verification.json",
+      "sha256": "8922c04475f83eed696b0aae8d1d47a5f0b47ea91bcf586f40af52e072165309"
+    },
+    {
+      "path": "checks/decision-cases.mjs",
+      "sha256": "1ba1280369be925ac0cf86b95bda9f3222eac57ad03b3924c6f77ca27656b701"
+    },
+    {
+      "path": "checks/http-client.mjs",
+      "sha256": "f2881e0a0b50191211625f8e9edad7518a7d728af036195978601b796e40fad4"
+    },
+    {
+      "path": "checks/practice.test.mjs",
+      "sha256": "681b241683f4e19533813dd5e1b211f131f48faf2f6375637d608c3d9c471b80"
+    },
+    {
+      "path": "checks/protocol.test.mjs",
+      "sha256": "69572bc4dbe0f66722e22af6218ee0507d05dbc8dce7b81376de358f55962d9b"
+    },
+    {
+      "path": "data/cafe.json",
+      "sha256": "4d72b3eb46418aebe02be740acbeff8890f09882bbbd615556713dd8850aaf95"
+    },
+    {
+      "path": "handler.mjs",
+      "sha256": "b0aeaf077ce3b656d203db4cbef1d025467acc4f877696fcf31528cf35999e7b"
+    },
+    {
+      "path": "observations/README.md",
+      "sha256": "3bbc0abf3c96eb879cf1a7f76976cb344d190d3319488931ab2da62ea3486490"
+    },
+    {
+      "path": "practice/decision.mjs",
+      "sha256": "7b307646346cf32ecc0202b0d7d93c941026fc99f69e98567ed0476feb7643a0"
+    },
+    {
+      "path": "public/lab.html",
+      "sha256": "cd179205c3df74e896e7321bbace1dad8b9863481851fe61adcef23998a79ce4"
+    },
+    {
+      "path": "public/lab.js",
+      "sha256": "4ecb214631c3ec70e3305b903aa1fc6c1d26d513a64918942def8441afa29632"
+    },
+    {
+      "path": "reference/Hints_and_Walkthroughs.md",
+      "sha256": "cb2d00a8cd4daea57ddd39b3d37c32ad2a8310d5f7bff863fcc8393a5b4e4b1c"
+    },
+    {
+      "path": "reference/decision.mjs",
+      "sha256": "508a1e2cd69364a5044a22dd7165999cd00dd98de2a5e6841966dfef8dec1952"
+    },
+    {
+      "path": "server.mjs",
+      "sha256": "3face601d50e2b7e2b86fd7ed51a21873553efe978056f36d0da9639ae664bd7"
+    },
+    {
+      "path": "state.mjs",
+      "sha256": "f7ccdbd3e30de5ee51f43ae79f5b64141e368afd89b0c27910cdf1d3451e8423"
+    },
+    {
+      "path": "support/decision.mjs",
+      "sha256": "6a5ba385384b524a469be0f272c8dd6ab4b177d2ecfdb55c4f55b9ca65c26457"
+    },
+    {
+      "path": "support/if-none-match.mjs",
+      "sha256": "6e96ffc4443e0bc8fb92b9fc405f3ed21b780b93e27b877d0f91a2ddd21e815d"
+    },
+    {
+      "path": "support/representation.mjs",
+      "sha256": "430d383d49387a736b792d3b9521fc30e562aa58d76cc17035cc914de6a92592"
+    }
+  ]
+}

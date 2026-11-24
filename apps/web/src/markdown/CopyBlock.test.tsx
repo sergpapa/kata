@@ -21,7 +21,7 @@ import { LessonMarkdown } from './LessonMarkdown.js';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const lessonsDir = path.join(
   repoRoot,
-  'content/releases/http-first-fifteen-v1_0_1/content/lessons',
+  'content/releases/http-first-fifteen-v1_0_2/content/lessons',
 );
 
 function md(...lines: string[]): string {
@@ -299,11 +299,13 @@ describe('reaching it without a mouse', () => {
 
 describe('over the whole release', () => {
   /**
-   * The five mermaid fences are counted apart from the other 155, not excused. A diagram that draws
-   * *replaces* its source block, so there is no block left to put a button on; the labelled
-   * fallback a diagram falls back to has one, and the case above asserts it. Counting all 160 here
+   * The nine diagram fences are counted apart from the other 155, not excused. A diagram that
+   * draws *replaces* its source block, so there is no block left to put a button on; the labelled
+   * fallback a diagram falls back to has one, and the case above asserts it. Counting all 164 here
    * would pass or fail on whether mermaid happened to finish drawing inside jsdom, which is a fact
-   * about the test runner rather than about the app.
+   * about the test runner rather than about the app. Since 1.0.2-draft, four lessons carry a
+   * `kata-diagram` fence before their Mermaid fence (docs/specs/kata-diagrams.md, KD28), which
+   * makes five mermaid fences and four Kata fences.
    */
   it('leaves no non-diagram fence in any lesson without a copy', () => {
     const manifest = JSON.parse(
@@ -312,6 +314,7 @@ describe('over the whole release', () => {
 
     let fences = 0;
     let mermaid = 0;
+    let kata = 0;
     let buttons = 0;
     for (const entry of manifest.lessons) {
       const source = fs.readFileSync(path.join(lessonsDir, '..', entry.path), 'utf8');
@@ -319,6 +322,7 @@ describe('over the whole release', () => {
       const body = source.slice(source.indexOf('\n', closing + 1) + 1);
       fences += (body.match(/^```[a-z]/gm) ?? []).length;
       mermaid += (body.match(/^```mermaid$/gm) ?? []).length;
+      kata += (body.match(/^```kata-diagram$/gm) ?? []).length;
 
       const { container } = render(<LessonMarkdown markdown={body} />);
       buttons += [...container.querySelectorAll('.code-block button')].filter(
@@ -327,8 +331,9 @@ describe('over the whole release', () => {
       cleanup();
     }
 
-    expect(fences).toBe(160);
+    expect(fences).toBe(164);
     expect(mermaid).toBe(5);
-    expect(buttons).toBe(fences - mermaid);
+    expect(kata).toBe(4);
+    expect(buttons).toBe(fences - mermaid - kata);
   });
 });

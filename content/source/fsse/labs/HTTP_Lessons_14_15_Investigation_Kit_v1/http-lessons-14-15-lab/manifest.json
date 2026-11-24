@@ -1,0 +1,144 @@
+{
+  "lab_id": "FSSE-HTTP-LAB-14-15",
+  "version": "1.0.0-draft",
+  "date": "2026-09-21",
+  "lessons": [
+    "LS-M021-06",
+    "LS-M021-07"
+  ],
+  "runtime": "Node.js 24.x standard library; curl; Chrome/Chromium for browser experiments",
+  "start_command": "node server.mjs incident",
+  "host": "127.0.0.1",
+  "default_port": 4321,
+  "transfer_default_port": 4323,
+  "alternate_port_example": 4322,
+  "execution_location": "learner native desktop",
+  "initial_state": "Incident and transfer deliberately faulty; baseline incident data; learner regression worksheet skipped; reference repairs separate",
+  "browser_verification": "pending actual browser rehearsal",
+  "files": [
+    {
+      "path": "HTTP_Lesson_14_Student_Edition_v1.md",
+      "sha256": "7b48678a6957a2aada5d9fabef359bab5b9f4f7424edb80cbf60815c0d002e04"
+    },
+    {
+      "path": "HTTP_Lesson_15_Student_Edition_v1.md",
+      "sha256": "4bb2eddc05376600cee7ff26ffafa8d433b59d26db25c18d69d36edb9f8b4259"
+    },
+    {
+      "path": "Instructor_Notes.md",
+      "sha256": "4e11d702fb1fe0efb69ee1f38d6a30ab69da6041902c0093a19f8091cb59f678"
+    },
+    {
+      "path": "Investigation_Notes.md",
+      "sha256": "8bb842848dc992a1fbdc45e552043613e603e15f8709a5c736991b37f007c761"
+    },
+    {
+      "path": "README.md",
+      "sha256": "5f5307434679fab260f81655d65cb5da7c524a3b2399ee30e37decb651988800"
+    },
+    {
+      "path": "author-verification.json",
+      "sha256": "89bde39da10afa59a5b4413b497b7cb993bfb29db6cb538018254da75db2664a"
+    },
+    {
+      "path": "cases/incident/data.json",
+      "sha256": "4de39aaa3e72397211630bda5a69fddb97108501505e11353e37a1e9e5c0827c"
+    },
+    {
+      "path": "cases/incident/representation.mjs",
+      "sha256": "43342fed5ec1a6c10488db5c957d0680f89e9a3d16116932f8ede2f78488ae2b"
+    },
+    {
+      "path": "cases/transfer/data.json",
+      "sha256": "115d53aa6fef749b4c6fb38ad449a76a58ae49ee1f15a1989b2e6001c817cd31"
+    },
+    {
+      "path": "cases/transfer/representation.mjs",
+      "sha256": "8e67c327330c805a898f157ce2f2e29cb6f31544dde0a5cf1dca51c5e16d8ed7"
+    },
+    {
+      "path": "checks/fixtures.mjs",
+      "sha256": "a1923884e59f72937b4e790ffac3c57057e3684b2cf76eb5176a296d9524964c"
+    },
+    {
+      "path": "checks/http-client.mjs",
+      "sha256": "f2881e0a0b50191211625f8e9edad7518a7d728af036195978601b796e40fad4"
+    },
+    {
+      "path": "checks/incident.test.mjs",
+      "sha256": "840a073874942ef3e68156c38912ecb494e7613d963d9040654f120a38564ad3"
+    },
+    {
+      "path": "checks/learner-regression.test.mjs",
+      "sha256": "570e1036470f8a6c8c704e9b8133d672069d9369ded600735311369fd0c9e7e2"
+    },
+    {
+      "path": "checks/transfer.test.mjs",
+      "sha256": "5bbf8efcf1b6ed2e57c22a6064be203b249b88194d42c0afa00cb09cac2ae5cb"
+    },
+    {
+      "path": "handler.mjs",
+      "sha256": "ab33b9fe224a99c5b88982d5abd80bc59b0bc04f5a9a9a240586ab16f1c53929"
+    },
+    {
+      "path": "incident-packet/Contract.md",
+      "sha256": "ce5e7c6a213a80c4bcb9b0307e14ca9fc41417ea3a2c699b7a682266b62fc1cd"
+    },
+    {
+      "path": "incident-packet/Report.md",
+      "sha256": "205df764c5e16ac4afc9760bf8af914524700855dac9a49ecd12d5599ce97c37"
+    },
+    {
+      "path": "incident-packet/recent-style-change.patch",
+      "sha256": "000dc897ee9a12ebb86e115d9cdff2365bc103d0b83c338f08ce4810500971ee"
+    },
+    {
+      "path": "observations/README.md",
+      "sha256": "6158c59694685e69f37c45b231af494d14553ae11d9b8065992694a8de19d10a"
+    },
+    {
+      "path": "public/lab.html",
+      "sha256": "c3f83bf56ab4e9dfec04080438a86faefaca2af2ab79aa621fa7fa488f3c5ace"
+    },
+    {
+      "path": "public/lab.js",
+      "sha256": "e1eb4065c7b74d69f57be1c5680d24e43d5a0c3e269fd072375deebd68c862b2"
+    },
+    {
+      "path": "reference/author-captures.json",
+      "sha256": "c7dff233380ce35264fd10087300af953d6627499d38d056099c448f3797646d"
+    },
+    {
+      "path": "reference/incident-representation.mjs",
+      "sha256": "96f5a8da66466475df77c5e5bc5f35ab7c12f1581fccd9ae47ab801329dbeb53"
+    },
+    {
+      "path": "reference/learner-regression.test.mjs",
+      "sha256": "b1d7c75694a942ae476b41a6775366a9fedbdb54a6fc005604688b61d55543e8"
+    },
+    {
+      "path": "reference/transfer-representation.mjs",
+      "sha256": "542f8be9d054e8e39e3a4b8e7be780a3729373ae81b08cc7632058a590c8eb52"
+    },
+    {
+      "path": "server.mjs",
+      "sha256": "d038dde2036ec4b58c533698faaefba2aebcdd19408898f3a553a6605e444af7"
+    },
+    {
+      "path": "state.mjs",
+      "sha256": "bd8e97a7b46eaef7b843009228550ceb3f1c9be08ae151b8e8366e274b125200"
+    },
+    {
+      "path": "support/decision.mjs",
+      "sha256": "6a5ba385384b524a469be0f272c8dd6ab4b177d2ecfdb55c4f55b9ca65c26457"
+    },
+    {
+      "path": "support/encoding.mjs",
+      "sha256": "93527ede54bfa06a632346212dc730917a8fbe7940df5e70aad3b6f706da4a8b"
+    },
+    {
+      "path": "support/if-none-match.mjs",
+      "sha256": "6e96ffc4443e0bc8fb92b9fc405f3ed21b780b93e27b877d0f91a2ddd21e815d"
+    }
+  ]
+}

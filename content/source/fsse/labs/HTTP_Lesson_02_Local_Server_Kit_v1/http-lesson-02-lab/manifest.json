@@ -1,0 +1,68 @@
+{
+  "manifest_version": "1.0",
+  "kit_id": "FSSE-HTTP-LAB-02",
+  "kit_version": "1.0.2-draft",
+  "date": "2026-11-24",
+  "lesson_id": "LS-M020-02",
+  "lesson_document_id": "FSSE-HTTP-STUDENT-02",
+  "entry_document": "README.md",
+  "student_lesson": "HTTP_Lesson_02_Student_Edition_v1.md",
+  "runtime": {
+    "target": "Node.js 24.x",
+    "tested": "v24.19.0",
+    "tested_platform": "Linux",
+    "external_project_dependencies": []
+  },
+  "start": {
+    "argv": [
+      "node",
+      "server.mjs"
+    ],
+    "host": "127.0.0.1",
+    "default_port": 4312,
+    "alternate_example_argv": [
+      "node",
+      "server.mjs",
+      "4313"
+    ]
+  },
+  "validation": {
+    "local_process_and_http_checks": "passed",
+    "native_windows_macos": "not_verified",
+    "gui_browser": "not_verified",
+    "learner_trial": "not_performed",
+    "application_integration": "pending"
+  },
+  "files": [
+    {
+      "path": "server.mjs",
+      "bytes": 3543,
+      "sha256": "d02825bc40ed89e24cedb50c46dd75340c3aaccb08daf28073971a5adcfd455e"
+    },
+    {
+      "path": "HTTP_Lesson_02_Student_Edition_v1.md",
+      "bytes": 33361,
+      "sha256": "5c0fc15814ba407afec2d2616390b720cdc7184c98a2ee7f728521d90dc06cec"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2308,
+      "sha256": "418046667fbe9fa3528ce85c40e79e2d1efc887a7d70a9442cd5290f9fb53e84"
+    },
+    {
+      "path": "Practice_Notes.md",
+      "bytes": 1928,
+      "sha256": "65fcf8ec5f01e35b0d65dbb3e0cfc81d843a780775f1823eb97384c14d0ccff4"
+    },
+    {
+      "path": "Instructor_Notes.md",
+      "bytes": 11200,
+      "sha256": "ec06124815c83f0d8ad8095c8c141fd374d59ae8ca1095f032fcb3f4a4e2c1dd"
+    },
+    {
+      "path": "author-verification.json",
+      "bytes": 1333,
+      "sha256": "3cf3ad9aee8fab87dd195b4cef5efe28384d3bc99995f867dc7994a8865079b5"
+    }
+  ]
+}

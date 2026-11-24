@@ -1,0 +1,6 @@
+diff --git a/public/lab.html b/public/lab.html
+--- a/public/lab.html
++++ b/public/lab.html
+@@ -7,1 +7,1 @@
+-    body { font: 17px/1.6 system-ui, sans-serif; color: #16233b; background: #f7f7f7; margin: 0; }
++    body { font: 17px/1.6 system-ui, sans-serif; color: #16233b; background: #f3f6fb; margin: 0; }

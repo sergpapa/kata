@@ -1,0 +1,80 @@
+{
+  "lab_id": "FSSE-HTTP-LAB-03-05",
+  "version": "1.0.0-draft",
+  "verified_at": "2026-09-11T09:06:56.469541+00:00",
+  "verification_type": "author-run local fixture checks",
+  "platform": "Linux",
+  "node_version": "v24.19.0",
+  "curl_version": "curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.7",
+  "result": "passed",
+  "checks": [
+    {
+      "name": "Source syntax",
+      "result": "passed",
+      "detail": "Node parsed both supplied JavaScript files."
+    },
+    {
+      "name": "Three menu representations",
+      "result": "passed",
+      "detail": "200 responses, declared types, common menu values, and exact body lengths match the lessons; JSON is 91 bytes."
+    },
+    {
+      "name": "Same-body type experiment",
+      "result": "passed",
+      "detail": "/menu.html and /menu-as-text have identical response bytes and different declared media types."
+    },
+    {
+      "name": "Document resource references",
+      "result": "passed",
+      "detail": "HTML contains the initial message and points to the actual image/script routes; both routes return 200. This is not a browser rendering check."
+    },
+    {
+      "name": "Missing paths",
+      "result": "passed",
+      "detail": "Missing API menu returns the documented JSON 404; unknown paths and source-file requests receive plain text 404."
+    },
+    {
+      "name": "Method behavior",
+      "result": "passed",
+      "detail": "HEAD omits response bodies and describes corresponding GET content; other methods return 405; query variants use the documented path."
+    },
+    {
+      "name": "Student curl commands",
+      "result": "passed",
+      "detail": "Bare GET prints JSON; -i includes response headers; 404 has curl exit 0 by default; -I returns headers with no body."
+    },
+    {
+      "name": "Occupied-port recovery",
+      "result": "passed",
+      "detail": "A second copy reports the conflict and exits without stopping or replacing the first copy."
+    },
+    {
+      "name": "Stop and failed connection",
+      "result": "passed",
+      "detail": "Ctrl+C/SIGINT stops the owned server; the next curl request receives no HTTP response and exits with connection error 7."
+    },
+    {
+      "name": "Alternate port and restart",
+      "result": "passed",
+      "detail": "The fixture works on 4316 and subsequently restarts successfully on default port 4315."
+    },
+    {
+      "name": "Invalid startup arguments",
+      "result": "passed",
+      "detail": "Out-of-range, non-integer, non-numeric, and extra arguments fail with a useful message."
+    }
+  ],
+  "source_sha256": {
+    "public/cafe.html": "784cb72efedd363434f4bb0cef879cd9d57f33a507f126fe58c5f80cdc16cb53",
+    "public/cup.svg": "c0f91923c81c6976d4430698483157341dae70691b22729e9c33e13e3a585072",
+    "public/menu-page.js": "94788125c24b3b05f09c8a727b962b6205025343ad78388e41db69b45b3bf73b",
+    "public/menu.html": "67c39b06872dbb8c7bf8325896efee77a400c3685cea2e785be510109e4b5825",
+    "server.mjs": "896e078a3ea7f7a8784b18f960fc3b00871db6a0e899bf41034081c546d95706"
+  },
+  "not_verified": [
+    "Actual browser rendering, button behavior, and DevTools walkthrough in a GUI browser",
+    "Native Windows and macOS execution",
+    "Import, rendering, persistence, or export in the external coder application",
+    "Beginner comprehension or independent technical/editorial review"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "lab_id": "FSSE-HTTP-LAB-03-05",
+  "version": "1.0.1-draft",
+  "lessons": [
+    "LS-M020-03",
+    "LS-M020-04",
+    "LS-M020-05"
+  ],
+  "runtime": "Node.js 24.x; standard library only",
+  "start_command": "node server.mjs",
+  "host": "127.0.0.1",
+  "default_port": 4315,
+  "alternate_port_example": 4316,
+  "execution_location": "learner native desktop",
+  "files": [
+    {
+      "path": "HTTP_Lesson_03_Student_Edition_v1.md",
+      "sha256": "3a4363e7621142feb1a28cf0bdcbc24cc9e63b607e443097d6860067ed99cb00"
+    },
+    {
+      "path": "HTTP_Lesson_04_Student_Edition_v1.md",
+      "sha256": "a672ebd956c8e4f1a34048eccbb332cf4272201d21e7f67d922e2738cf984c39"
+    },
+    {
+      "path": "HTTP_Lesson_05_Student_Edition_v1.md",
+      "sha256": "88183507682391ff5e8a203b3b5d0273e431fa5e546e36ffcbd957251b578080"
+    },
+    {
+      "path": "Instructor_Notes.md",
+      "sha256": "8709abaae55a932b3085836f3b043a449322d29be86dd417dcb529af77230e7a"
+    },
+    {
+      "path": "Practice_Notes.md",
+      "sha256": "ba5137379d1cd250eba21efc6b37f9bb5b5be2f4ecaa90cbc9a84e91400da5a5"
+    },
+    {
+      "path": "README.md",
+      "sha256": "ca4956dc83a5d536eee72a80dea5684b9734167706f8fb9dd1b84cc6aa7e26c8"
+    },
+    {
+      "path": "author-verification.json",
+      "sha256": "21eb2c61513e6d845681c58e6d46eec61d77663217896759bab5c8a73644d1b7"
+    },
+    {
+      "path": "public/cafe.html",
+      "sha256": "784cb72efedd363434f4bb0cef879cd9d57f33a507f126fe58c5f80cdc16cb53"
+    },
+    {
+      "path": "public/cup.svg",
+      "sha256": "c0f91923c81c6976d4430698483157341dae70691b22729e9c33e13e3a585072"
+    },
+    {
+      "path": "public/menu-page.js",
+      "sha256": "94788125c24b3b05f09c8a727b962b6205025343ad78388e41db69b45b3bf73b"
+    },
+    {
+      "path": "public/menu.html",
+      "sha256": "67c39b06872dbb8c7bf8325896efee77a400c3685cea2e785be510109e4b5825"
+    },
+    {
+      "path": "server.mjs",
+      "sha256": "896e078a3ea7f7a8784b18f960fc3b00871db6a0e899bf41034081c546d95706"
+    }
+  ]
+}

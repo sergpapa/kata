@@ -1,0 +1,217 @@
+{
+  "provenance": "Actual author curl exchanges against the supplied local cases on Linux; not learner or browser observations.",
+  "date": "2026-09-21",
+  "responses": [
+    {
+      "case": "original: initial capture",
+      "target": "/api/notice",
+      "status": 200,
+      "response_headers": {
+        "content-type": "application/json",
+        "cache-control": "private, no-cache",
+        "etag": "\"4dcd85747efff970109c76832c0615033eeb7724546b1c2b7873e1622e3894c2\"",
+        "date": "Mon, 21 Sep 2026 09:06:45 GMT"
+      },
+      "body": "{\n  \"title\": \"Riverside cafe notice\",\n  \"message\": \"Today we close at 17:00.\"\n}\n"
+    },
+    {
+      "case": "original: unchanged validation",
+      "target": "/api/notice",
+      "status": 304,
+      "response_headers": {
+        "etag": "\"4dcd85747efff970109c76832c0615033eeb7724546b1c2b7873e1622e3894c2\"",
+        "cache-control": "private, no-cache",
+        "date": "Mon, 21 Sep 2026 09:06:45 GMT"
+      },
+      "body": ""
+    },
+    {
+      "case": "original: ordinary read after edit",
+      "target": "/api/notice",
+      "status": 200,
+      "response_headers": {
+        "content-type": "application/json",
+        "cache-control": "private, no-cache",
+        "etag": "\"4dcd85747efff970109c76832c0615033eeb7724546b1c2b7873e1622e3894c2\"",
+        "date": "Mon, 21 Sep 2026 09:06:46 GMT"
+      },
+      "body": "{\n  \"title\": \"Riverside cafe notice\",\n  \"message\": \"Today we close at 18:00.\"\n}\n"
+    },
+    {
+      "case": "original: false validation of old copy",
+      "target": "/api/notice",
+      "status": 304,
+      "response_headers": {
+        "etag": "\"4dcd85747efff970109c76832c0615033eeb7724546b1c2b7873e1622e3894c2\"",
+        "cache-control": "private, no-cache",
+        "date": "Mon, 21 Sep 2026 09:06:46 GMT"
+      },
+      "body": ""
+    },
+    {
+      "case": "repaired: initial capture",
+      "target": "/api/notice",
+      "status": 200,
+      "response_headers": {
+        "content-type": "application/json",
+        "cache-control": "private, no-cache",
+        "etag": "\"12a41b92becbf8a355d87daffa7b28f6fb4c84e9b58bd7413b470d6f6a07c564\"",
+        "date": "Mon, 21 Sep 2026 09:06:47 GMT"
+      },
+      "body": "{\n  \"title\": \"Riverside cafe notice\",\n  \"message\": \"Today we close at 17:00.\"\n}\n"
+    },
+    {
+      "case": "repaired: old tag receives changed body",
+      "target": "/api/notice",
+      "status": 200,
+      "response_headers": {
+        "content-type": "application/json",
+        "cache-control": "private, no-cache",
+        "etag": "\"1ce526e3d708ec362e57a313fd12d3ab1e2ff988fa25f4325f734e52b126884c\"",
+        "date": "Mon, 21 Sep 2026 09:06:47 GMT"
+      },
+      "body": "{\n  \"title\": \"Riverside cafe notice\",\n  \"message\": \"Today we close at 18:00.\"\n}\n"
+    },
+    {
+      "case": "repaired: adopt current tag",
+      "target": "/api/notice",
+      "status": 200,
+      "response_headers": {
+        "content-type": "application/json",
+        "cache-control": "private, no-cache",
+        "etag": "\"1ce526e3d708ec362e57a313fd12d3ab1e2ff988fa25f4325f734e52b126884c\"",
+        "date": "Mon, 21 Sep 2026 09:06:47 GMT"
+      },
+      "body": "{\n  \"title\": \"Riverside cafe notice\",\n  \"message\": \"Today we close at 18:00.\"\n}\n"
+    },
+    {
+      "case": "repaired: unchanged new representation validates",
+      "target": "/api/notice",
+      "status": 304,
+      "response_headers": {
+        "etag": "\"1ce526e3d708ec362e57a313fd12d3ab1e2ff988fa25f4325f734e52b126884c\"",
+        "cache-control": "private, no-cache",
+        "date": "Mon, 21 Sep 2026 09:06:47 GMT"
+      },
+      "body": ""
+    },
+    {
+      "case": "repaired: internal note preserves validation",
+      "target": "/api/notice",
+      "status": 304,
+      "response_headers": {
+        "etag": "\"1ce526e3d708ec362e57a313fd12d3ab1e2ff988fa25f4325f734e52b126884c\"",
+        "cache-control": "private, no-cache",
+        "date": "Mon, 21 Sep 2026 09:06:47 GMT"
+      },
+      "body": ""
+    },
+    {
+      "case": "repaired: header-file fallback",
+      "target": "/api/notice",
+      "status": 304,
+      "response_headers": {
+        "etag": "\"1ce526e3d708ec362e57a313fd12d3ab1e2ff988fa25f4325f734e52b126884c\"",
+        "cache-control": "private, no-cache",
+        "date": "Mon, 21 Sep 2026 09:06:48 GMT"
+      },
+      "body": ""
+    },
+    {
+      "case": "original transfer: first morning",
+      "target": "/api/notice?edition=morning",
+      "status": 200,
+      "response_headers": {
+        "content-type": "application/json",
+        "cache-control": "private, no-cache",
+        "etag": "\"5f0786195058b752fdc039c3622b8548fc1e2af6659e9619c87eede0b0d38f28\"",
+        "date": "Mon, 21 Sep 2026 09:06:48 GMT"
+      },
+      "body": "{\n  \"edition\": \"morning\",\n  \"message\": \"Breakfast is served until 11:00.\"\n}\n"
+    },
+    {
+      "case": "original transfer: then evening",
+      "target": "/api/notice?edition=evening",
+      "status": 200,
+      "response_headers": {
+        "content-type": "application/json",
+        "cache-control": "private, no-cache",
+        "etag": "\"5f0786195058b752fdc039c3622b8548fc1e2af6659e9619c87eede0b0d38f28\"",
+        "date": "Mon, 21 Sep 2026 09:06:48 GMT"
+      },
+      "body": "{\n  \"edition\": \"morning\",\n  \"message\": \"Breakfast is served until 11:00.\"\n}\n"
+    },
+    {
+      "case": "original transfer: first evening",
+      "target": "/api/notice?edition=evening",
+      "status": 200,
+      "response_headers": {
+        "content-type": "application/json",
+        "cache-control": "private, no-cache",
+        "etag": "\"85462c006c22720f79d42d06a0a6ebacc5ec04dbc660ce2c4cfaad42cce632b2\"",
+        "date": "Mon, 21 Sep 2026 09:06:48 GMT"
+      },
+      "body": "{\n  \"edition\": \"evening\",\n  \"message\": \"Dinner is served until 21:00.\"\n}\n"
+    },
+    {
+      "case": "original transfer: then morning",
+      "target": "/api/notice?edition=morning",
+      "status": 200,
+      "response_headers": {
+        "content-type": "application/json",
+        "cache-control": "private, no-cache",
+        "etag": "\"85462c006c22720f79d42d06a0a6ebacc5ec04dbc660ce2c4cfaad42cce632b2\"",
+        "date": "Mon, 21 Sep 2026 09:06:49 GMT"
+      },
+      "body": "{\n  \"edition\": \"evening\",\n  \"message\": \"Dinner is served until 21:00.\"\n}\n"
+    },
+    {
+      "case": "repaired transfer: first morning",
+      "target": "/api/notice?edition=morning",
+      "status": 200,
+      "response_headers": {
+        "content-type": "application/json",
+        "cache-control": "private, no-cache",
+        "etag": "\"5f0786195058b752fdc039c3622b8548fc1e2af6659e9619c87eede0b0d38f28\"",
+        "date": "Mon, 21 Sep 2026 09:06:49 GMT"
+      },
+      "body": "{\n  \"edition\": \"morning\",\n  \"message\": \"Breakfast is served until 11:00.\"\n}\n"
+    },
+    {
+      "case": "repaired transfer: then evening",
+      "target": "/api/notice?edition=evening",
+      "status": 200,
+      "response_headers": {
+        "content-type": "application/json",
+        "cache-control": "private, no-cache",
+        "etag": "\"85462c006c22720f79d42d06a0a6ebacc5ec04dbc660ce2c4cfaad42cce632b2\"",
+        "date": "Mon, 21 Sep 2026 09:06:49 GMT"
+      },
+      "body": "{\n  \"edition\": \"evening\",\n  \"message\": \"Dinner is served until 21:00.\"\n}\n"
+    },
+    {
+      "case": "repaired transfer: first evening",
+      "target": "/api/notice?edition=evening",
+      "status": 200,
+      "response_headers": {
+        "content-type": "application/json",
+        "cache-control": "private, no-cache",
+        "etag": "\"85462c006c22720f79d42d06a0a6ebacc5ec04dbc660ce2c4cfaad42cce632b2\"",
+        "date": "Mon, 21 Sep 2026 09:06:49 GMT"
+      },
+      "body": "{\n  \"edition\": \"evening\",\n  \"message\": \"Dinner is served until 21:00.\"\n}\n"
+    },
+    {
+      "case": "repaired transfer: then morning",
+      "target": "/api/notice?edition=morning",
+      "status": 200,
+      "response_headers": {
+        "content-type": "application/json",
+        "cache-control": "private, no-cache",
+        "etag": "\"5f0786195058b752fdc039c3622b8548fc1e2af6659e9619c87eede0b0d38f28\"",
+        "date": "Mon, 21 Sep 2026 09:06:50 GMT"
+      },
+      "body": "{\n  \"edition\": \"morning\",\n  \"message\": \"Breakfast is served until 11:00.\"\n}\n"
+    }
+  ]
+}

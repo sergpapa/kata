@@ -1,0 +1,115 @@
+{
+  "lab_id": "FSSE-HTTP-LAB-06-08",
+  "version": "1.0.1-draft",
+  "date": "2026-09-21",
+  "lessons": [
+    "LS-M020-06",
+    "LS-M020-07",
+    "LS-M020-08"
+  ],
+  "runtime": "Node.js 24.x; standard library only",
+  "start_command": "node server.mjs",
+  "host": "127.0.0.1",
+  "default_port": 4317,
+  "alternate_port_example": 4318,
+  "execution_location": "learner native desktop",
+  "initial_state": "Lesson 7 feature absent; Lesson 8 incident and transfer deliberately faulty; reference repairs separate",
+  "files": [
+    {
+      "path": "HTTP_Lesson_06_Student_Edition_v1.md",
+      "sha256": "9b490d7434b11de54448ac22279b863cf75edbff2c19a5bbcbb8633bbc5cb88d"
+    },
+    {
+      "path": "HTTP_Lesson_07_Student_Edition_v1.md",
+      "sha256": "b3aaf768d08617ba6467c7fe3c97d264bc020038fe618e4c2382ec576bd03f44"
+    },
+    {
+      "path": "HTTP_Lesson_08_Student_Edition_v1.md",
+      "sha256": "536cf779243a7059d3ed16460349f947c9746f49583ca01e13fc45459afebf4b"
+    },
+    {
+      "path": "Instructor_Notes.md",
+      "sha256": "af9558ec8c56bee70f216db82a23dbc48b5c2e7303c7dc173272142a66d8964c"
+    },
+    {
+      "path": "Practice_Notes.md",
+      "sha256": "0338665248141340e1adc0fd4a3c4043d1411187fa4edfe1273e25c4ec5a9e61"
+    },
+    {
+      "path": "README.md",
+      "sha256": "c1bc3dd6bdd5e652b181a8422b8ecc15858a53b09fa9f5b82e1e07d08e14c7ee"
+    },
+    {
+      "path": "author-verification.json",
+      "sha256": "41ccb06bb9b780dd91784dc35a3fd41325a96572bd5e3a9eca9a167130a2c890"
+    },
+    {
+      "path": "checks/contract-cases.mjs",
+      "sha256": "2ba12d9137cfc554bfe85351ed65816cce3f7d52cb371f1395d72f2973af6c45"
+    },
+    {
+      "path": "checks/http-client.mjs",
+      "sha256": "dbd35623ed64efc7de0237cd45f78060cc14c93ab40a7b1c6c203e77dfe4ca69"
+    },
+    {
+      "path": "checks/lesson-07.test.mjs",
+      "sha256": "40c07c4d18376b8348a2dbe6c7f8f5968ad57d07236490ff6df08435008522e0"
+    },
+    {
+      "path": "checks/lesson-08.test.mjs",
+      "sha256": "e5e48e119b568fe89e10cf069f44f36c549c0b055325d9783f5ff50c0e92d737"
+    },
+    {
+      "path": "checks/transfer.test.mjs",
+      "sha256": "fd989b4424157572dbd13d5954fd193d6f5ba2071781e526a64f35cf480c63c1"
+    },
+    {
+      "path": "handler.mjs",
+      "sha256": "566e1b696160d1b13815b3a9c4d5612d240e9e72a1d2988fc6d85beb8821efe6"
+    },
+    {
+      "path": "incidents/hours/handler.mjs",
+      "sha256": "7c2fd04a85b3209179388735d24b610581390eb04bcfbdbd4a9d901a629e7e89"
+    },
+    {
+      "path": "incidents/hours/server.mjs",
+      "sha256": "848b0072265f89456e94affd209b3baa207a5f1b6d6c00392836fecf980b329b"
+    },
+    {
+      "path": "incidents/transfer/handler.mjs",
+      "sha256": "da80ecf6c01e325a30fa849d8f10328fb7c2f3e80956acf9d2652ef6152ed98a"
+    },
+    {
+      "path": "incidents/transfer/server.mjs",
+      "sha256": "e8874a394c8df03a5c3d0eb7ca81acdf80deb3d9c3963756c6cf3e4841cce200"
+    },
+    {
+      "path": "reference/Hints_and_Walkthroughs.md",
+      "sha256": "48193edb6dae5e34bb87df1a1f8b6f9f3c09951720ca809eaaf0f6de2f5d1ab2"
+    },
+    {
+      "path": "reference/lesson-07-handler.mjs",
+      "sha256": "c8efc06976be818f0a32a6e7856eb6a69142f5f5600de03fb703dc2dd24349d8"
+    },
+    {
+      "path": "reference/lesson-08-handler.mjs",
+      "sha256": "38d7bad25b9850e928885de1ac1bcdb15236cd1ed56164c24acfd2c208295062"
+    },
+    {
+      "path": "reference/transfer-handler.mjs",
+      "sha256": "6e8cfc9af16518b077648ac66429ba1be673e6f1d25fdbfd426e6d609e8fc8b1"
+    },
+    {
+      "path": "server.mjs",
+      "sha256": "44749e6668804722115bfc07036cdfb871ac96d3ff20927e07468f6c8184e6d0"
+    },
+    {
+      "path": "support/send-json.mjs",
+      "sha256": "503868ec5873313971b6fb6d23b83bd506156f009cca31f4739b5c093f8ca1d9"
+    },
+    {
+      "path": "support/start-server.mjs",
+      "sha256": "a517a7724c8535c3246c68e13b2ede094769945290432a21e72889c33081d397"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Café notice — HTTP caching laboratory</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #17233f; background: #f5f7fc; }
+    body { margin: 0 auto; max-width: 850px; padding: 32px 20px; line-height: 1.65; }
+    h1 { line-height: 1.2; font-size: 2rem; }
+    section { background: white; border: 1px solid #ced7e5; padding: 22px; border-radius: 10px; margin-block: 20px; }
+    button { border: 1px solid #23335a; color: #17233f; background: #edf2ff; border-radius: 6px; padding: 12px; font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #4f46e5; outline-offset: 3px; }
+    button:disabled { cursor: wait; opacity: .65; }
+    .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    dt { font-weight: 700; } dd { margin: 0 0 12px; overflow-wrap: anywhere; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f5f7fc; padding: 16px; }
+    code { overflow-wrap: anywhere; } .small { font-size: .95rem; }
+  </style>
+</head>
+<body>
+  <p>Local HTTP laboratory · Lessons 10 and 13</p>
+  <h1>Which copy of the café notice are you seeing?</h1>
+  <p>The buttons request the same address, <code>/api/notice</code>, using different browser cache modes. Start with the buttons named in your current lesson.</p>
+  <section aria-labelledby="actions-title">
+    <h2 id="actions-title">Read the notice</h2>
+    <div class="actions">
+      <button data-mode="reload">Start with a current copy</button>
+      <button data-mode="default">Read normally</button>
+      <button data-mode="no-cache">Validate the stored copy</button>
+      <button data-mode="no-store">Bypass storage for this read</button>
+    </div>
+    <p id="message" role="status">No notice request has been made by this page yet.</p>
+  </section>
+  <section aria-labelledby="result-title">
+    <h2 id="result-title">Response exposed to the page</h2>
+    <dl>
+      <dt>Last button</dt><dd id="mode">None</dd>
+      <dt>Status exposed to page code</dt><dd id="status">None</dd>
+      <dt>Cache policy on the response</dt><dd id="policy">None</dd>
+      <dt>ETag</dt><dd id="etag">None</dd>
+    </dl>
+    <h3>Content received by page code</h3>
+    <pre id="body">No content yet.</pre>
+    <p class="small">Compare this panel with the browser Network panel and the server terminal. The server log records only requests that reached this local process. Reading this panel again does not make a request.</p>
+  </section>
+  <script src="/lab.js" defer></script>
+</body>
+</html>

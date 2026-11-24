@@ -1,0 +1,80 @@
+{
+  "date": "2026-09-21",
+  "node": "v24.19.0",
+  "curl": "curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.7",
+  "platform": "Linux",
+  "test_runs": {
+    "starter_incident": {
+      "tests": 22,
+      "pass": 17,
+      "fail": 5,
+      "skipped": 0
+    },
+    "starter_transfer": {
+      "tests": 8,
+      "pass": 3,
+      "fail": 5,
+      "skipped": 0
+    },
+    "worksheet": {
+      "tests": 1,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1
+    },
+    "regression_before": {
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "skipped": 0
+    },
+    "fixed_incident": {
+      "tests": 22,
+      "pass": 22,
+      "fail": 0,
+      "skipped": 0
+    },
+    "fixed_transfer": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0
+    },
+    "regression_after": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0
+    },
+    "always_200": {
+      "tests": 22,
+      "pass": 13,
+      "fail": 9,
+      "skipped": 0
+    },
+    "hash_source_object": {
+      "tests": 22,
+      "pass": 19,
+      "fail": 3,
+      "skipped": 0
+    }
+  },
+  "cli": {
+    "result": "passed",
+    "exchanges": 20,
+    "incident_before_and_after": true,
+    "transfer_both_orders_before_and_after": true
+  },
+  "reset": {
+    "restores_incident_data": true,
+    "preserves_code": true,
+    "preserves_observations": true,
+    "show_is_read_only": true
+  },
+  "shutdown": "all six owned server processes stopped on SIGINT with exit code 0",
+  "distributed_state": "both original deliberate defects, baseline data, and skipped learner worksheet retained",
+  "browser": "not performed; installed Playwright points to a missing Chromium binary",
+  "native_windows_macos": "not performed",
+  "app_integration": "not performed",
+  "learner_execution_or_mastery": "not asserted"
+}

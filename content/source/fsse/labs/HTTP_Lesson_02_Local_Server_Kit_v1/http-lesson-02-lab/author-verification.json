@@ -1,0 +1,44 @@
+{
+  "runtime": "v24.19.0",
+  "platform": "Linux",
+  "results": [
+    {
+      "check": "default startup and menu",
+      "status": "passed",
+      "startup": [
+        "Cafe server is listening on http://127.0.0.1:4312"
+      ],
+      "body": "Tea\nCoffee\nHot chocolate\n"
+    },
+    {
+      "check": "path change stays on the same server; unknown path gives 404",
+      "status": "passed"
+    },
+    {
+      "check": "occupied port gives explained error and leaves first server working",
+      "status": "passed",
+      "message": "The cafe could not start: 127.0.0.1:4312 is already in use.\nIf another cafe lesson is running, stop it in its terminal with Ctrl+C.\nOtherwise choose a different port, for example: node server.mjs 4314\nUse the port printed by the successful start in your browser address.\n"
+    },
+    {
+      "check": "declared method and query behavior",
+      "status": "passed"
+    },
+    {
+      "check": "Ctrl+C signal releases port and leaves source file intact",
+      "status": "passed"
+    },
+    {
+      "check": "alternate port and restart on original port",
+      "status": "passed"
+    },
+    {
+      "check": "invalid port help before listening",
+      "status": "passed"
+    }
+  ],
+  "not_verified": [
+    "GUI browser interaction",
+    "Windows and macOS execution",
+    "learner usability"
+  ]
+}

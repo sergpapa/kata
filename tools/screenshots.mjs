@@ -50,8 +50,8 @@ const schemes = ['light', 'dark'];
  * CF-001 — and every other lesson (14 and 15 carry no fence) must load no Mermaid at all.
  *
  * `kata` is criteria KD20 and KD24 in docs/specs/kata-diagrams.md: the lesson draws a Kata diagram,
- * which must fit its column at every width (tools/kata-diagram-checks.mjs). QA Lessons 1 and 4 and
- * Q02 Lesson 2 draw one.
+ * which must fit its column at every width (tools/kata-diagram-checks.mjs). QA Lessons 1 and 4,
+ * Q02 Lesson 2 and HTTP Lessons 1, 2, 5 and 11 draw one (KD28).
  */
 const routes = [
   // The course list, then each course's dashboard (docs/specs/multi-course.md C10–C11).
@@ -75,17 +75,17 @@ const routes = [
   { name: 'practice', path: '/practice' },
   { name: 'reviews', path: '/reviews' },
   { name: 'progress', path: '/progress' },
-  { name: 'lesson-01', path: '/courses/FSSE/lessons/LS-M020-01', diagram: 'drawn' },
-  { name: 'lesson-02', path: '/courses/FSSE/lessons/LS-M020-02', diagram: 'drawn' },
+  { name: 'lesson-01', path: '/courses/FSSE/lessons/LS-M020-01', diagram: 'kata' },
+  { name: 'lesson-02', path: '/courses/FSSE/lessons/LS-M020-02', diagram: 'kata' },
   { name: 'lesson-03', path: '/courses/FSSE/lessons/LS-M020-03', diagram: 'none' },
   { name: 'lesson-04', path: '/courses/FSSE/lessons/LS-M020-04', diagram: 'none' },
-  { name: 'lesson-05', path: '/courses/FSSE/lessons/LS-M020-05', diagram: 'drawn' },
+  { name: 'lesson-05', path: '/courses/FSSE/lessons/LS-M020-05', diagram: 'kata' },
   { name: 'lesson-06', path: '/courses/FSSE/lessons/LS-M020-06', diagram: 'drawn' },
   { name: 'lesson-07', path: '/courses/FSSE/lessons/LS-M020-07', diagram: 'none' },
   { name: 'lesson-08', path: '/courses/FSSE/lessons/LS-M020-08', diagram: 'none' },
   { name: 'lesson-09', path: '/courses/FSSE/lessons/LS-M021-01', diagram: 'none' },
   { name: 'lesson-10', path: '/courses/FSSE/lessons/LS-M021-02', diagram: 'none' },
-  { name: 'lesson-11', path: '/courses/FSSE/lessons/LS-M021-03', diagram: 'drawn' },
+  { name: 'lesson-11', path: '/courses/FSSE/lessons/LS-M021-03', diagram: 'kata' },
   { name: 'lesson-12', path: '/courses/FSSE/lessons/LS-M021-04', diagram: 'none' },
   { name: 'lesson-13', path: '/courses/FSSE/lessons/LS-M021-05', diagram: 'none' },
   { name: 'lesson-14', path: '/courses/FSSE/lessons/LS-M021-06', diagram: 'none' },

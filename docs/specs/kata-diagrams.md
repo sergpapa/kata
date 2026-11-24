@@ -204,6 +204,66 @@ were checked by looking at the captures.
 no separate review session read the added phases, notes and captions; Firefox, WebKit and a screen
 reader.
 
+## Slice 3 — the four full-stack sequence diagrams
+
+Status: done 2026-11-24. HTTP Lessons 1, 2, 5 and 11 (`LS-M020-01`, `LS-M020-02`,
+`LS-M020-05`, `LS-M021-03`). No change to the format or the component.
+
+- **KD25** The full-stack course gets an editable source, `content/source/fsse/`, seeded with
+  `npm run release:seed` from `content/releases/http-first-fifteen-v1_0_1`, the release it serves.
+  Its `previous_release` points at that release.
+- **KD26** KD21 holds for these four lessons, with two more Mermaid forms. `actor X as Y` declares a
+  participant as `participant` does. A `par` block's branches (`par <label>`, then `and <label>`,
+  closed by `end`) are each drawn as one phase whose label contains the branch's label, holding
+  exactly that branch's steps; the caption says the branches may finish in either order.
+- **KD27** KD22 and KD23 hold for these four lessons. None of their prose describes how the Mermaid
+  drawing looks, so no sentence changes. Lesson 11 accounts for its diagram in the paragraph before
+  it and has no "In words:" paragraph after it, so the app links no description to it; none is
+  added here. It is content finding CF-003 in `docs/content-feedback.md`, with a proposed paragraph
+  for the owner.
+- **KD28** The change ships as `content/releases/http-first-fifteen-v1_0_2`
+  (`FSSE-HTTP-FIRST-FIFTEEN@1.0.2-draft`), built by `npm run release:build` from the new source.
+  Only the four lessons, their activities and the kits that carry them change. The full-stack
+  course is served from it, and the screenshot gate declares the four lessons `kata`. A test
+  rebuilds the package from its source and compares it byte for byte, as A9 does for the QA course.
+  The release's carried `content-corrections.json` stays as written: it records the 1.0.1
+  corrections, and nothing in the app reads it.
+
+### Slice 3 record, 2026-11-24
+
+`content/source/fsse/` was seeded from `http-first-fifteen-v1_0_1`. `release:build` reported 4
+lessons, 3 kits (Lesson 2, Lessons 3–5, Lessons 9–13) and the activities changed, and 13 lessons and
+kits unchanged byte for byte. `kataLessons.test.tsx` now runs over 7 lessons, its helpers moved to
+`apps/web/src/testkit/kataLessonFences.ts`; `realFsseSource.test.ts` is new.
+
+**test-guardian PRE: 4 findings taken, 1 answered.** Lesson 5's caption is now required to say
+"either"; a Mermaid block the test's reader skips (`alt`, `loop`, `opt` and the like) fails the
+comparison; each `par` branch must map to its own phase, in order, with at least one step; the
+documents 1.0.2 does not reissue must be byte for byte those of 1.0.1. Serving 1.0.2 is pinned by
+`config.test.ts`.
+
+**Existing tests changed, with the owner's approval.** Moving the course to 1.0.2 broke 10
+assertions that described Lessons 1, 2, 5 and 11 as Mermaid diagrams. `realLessons.test.tsx` now
+expects those four lessons' Kata source on the page and their account beside the one `.diagram`
+(at most one per page, a new check of KD14), and drives real Mermaid through Lesson 6, the one
+Mermaid diagram left. `CopyBlock.test.tsx` counts 164 fences, with the 4 Kata fences set apart like
+the 5 Mermaid ones. `verify.test.ts` checked that the configured release was the author's 1.0.1
+package (its version, kit versions, date, status, and the CF-001/CF-002 corrections chain); with
+the owner's approval its two suites about that package now read `http-first-fifteen-v1_0_1` by
+name, with no expected value changed. The other suites that read the served release moved to 1.0.2
+by path only; `sourceFixture.ts`, `zip.test.ts` and the acceptance run's phase D stay on 1.0.1 by
+design.
+
+**Found on the way.** Lesson 11 describes its diagram in the paragraph before it, not in an
+"In words:" paragraph after, so the app links no description to it. Logged as CF-003.
+
+**Gate.** `npm run screenshots` passed: 7 Kata diagrams fit at 375, 768 and 1440 in both schemes,
+axe clean, 8 Mermaid diagrams read. Lesson 5's branch phases and Lesson 2's self step on the last
+lane were checked by looking at the captures.
+
+**Not done.** The flowchart kind (all 8 remaining diagrams are flowcharts); no separate review
+session read the added phases, notes and captions; Firefox, WebKit and a screen reader.
+
 ## Slice record, 2026-11-20
 
 Built: `apps/web/src/markdown/kataDiagram.ts` (the reader), `KataSequenceFigure.tsx` (the

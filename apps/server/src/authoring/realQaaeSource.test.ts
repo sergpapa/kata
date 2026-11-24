@@ -11,8 +11,9 @@ import { readZip } from './zip.js';
  * current QA release, and the release in the repository is exactly what that source builds. A hand
  * edit to the release, or a source edit nobody rebuilt, fails here.
  *
- * The current release is the Q02 reissue of criterion KD19 in docs/specs/kata-diagrams.md: it
- * changes QA Lesson 1, which gains a Kata diagram, and nothing else.
+ * The current release is the Q02 reissue of criterion KD24 in docs/specs/kata-diagrams.md: it
+ * changes QA Lesson 4 and M002 Lesson 2, which gain Kata diagrams, and the two kits that carry
+ * them, and nothing else.
  */
 
 const SOURCE = path.join(repoRoot, 'content/source/qaae');

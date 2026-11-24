@@ -1,0 +1,11 @@
+import { encode, tagFor } from '../../support/encoding.mjs';
+
+export function createReader() {
+  return (state, view) => {
+    const value = view === 'short'
+      ? { closingTime: state.closingTime }
+      : { title: state.title, message: `Today we close at ${state.closingTime}.` };
+    const body = encode(value);
+    return { body, etag: tagFor(body) };
+  };
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The cafe board</title>
+    <link rel="icon" href="data:,">
+    <style>
+      body { max-width: 42rem; margin: 2rem auto; padding: 0 1rem; font: 1.15rem/1.6 system-ui, sans-serif; color: #222; background: #fff; }
+      h1 { line-height: 1.2; }
+      button { font: inherit; padding: .5rem .8rem; margin: .3rem .5rem .3rem 0; cursor: pointer; }
+      button:focus-visible { outline: 3px solid #205bb5; outline-offset: 3px; }
+      button:disabled { cursor: wait; }
+      #status { min-height: 2em; }
+    </style>
+    <script src="/assets/menu-page.js" defer></script>
+  </head>
+  <body>
+    <h1>The cafe board</h1>
+    <img src="/assets/cup.svg" alt="A cup with steam rising from it" width="120" height="100">
+    <p>Choose a button to ask the cafe for a menu.</p>
+    <button id="load-menu" type="button">Load menu</button>
+    <button id="load-missing-menu" type="button">Try a missing menu</button>
+    <p id="status" role="status">Menu not loaded yet.</p>
+    <h2 id="menu-title">Drinks</h2>
+    <ul id="drinks"></ul>
+    <noscript>This page needs JavaScript for its menu buttons. The text and HTML menu links in Lesson 3 still work without it.</noscript>
+  </body>
+</html>

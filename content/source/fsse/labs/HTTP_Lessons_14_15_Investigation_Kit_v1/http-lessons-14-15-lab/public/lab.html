@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notice investigation</title>
+  <style>
+    body { font: 17px/1.6 system-ui, sans-serif; color: #16233b; background: #f3f6fb; margin: 0; }
+    main { max-width: 880px; margin: 2rem auto; padding: 1.4rem; }
+    h1 { line-height: 1.2; } .actions { display: flex; flex-wrap: wrap; gap: .7rem; }
+    button, input { font: inherit; padding: .6rem .8rem; } button { cursor: pointer; }
+    input { box-sizing: border-box; width: 100%; margin-bottom: 1rem; }
+    section { background: white; border: 1px solid #c4d1e3; border-radius: .6rem; padding: 1rem; margin-top: 1.5rem; }
+    pre, dd { white-space: pre-wrap; overflow-wrap: anywhere; } dd { margin: 0 0 .8rem; } dt { font-weight: 700; }
+    :focus-visible { outline: 3px solid #145ee0; outline-offset: 3px; }
+  </style>
+</head>
+<body><main>
+  <h1>Notice investigation</h1>
+  <p>Compare the response exposed to page code with the local origin's request log.</p>
+  <label for="target">Request target on this origin</label>
+  <input id="target" value="/api/notice" spellcheck="false">
+  <div class="actions">
+    <button data-mode="reload">Start with a current copy</button>
+    <button data-mode="default">Read normally</button>
+    <button data-mode="no-cache">Validate the stored copy</button>
+    <button data-mode="no-store">Bypass storage for this read</button>
+  </div>
+  <p id="message" role="status">No notice requested yet.</p>
+  <section aria-label="Response exposed to page code">
+    <h2>Response exposed to page code</h2>
+    <dl><dt>Action and target</dt><dd id="action">—</dd><dt>Status</dt><dd id="status">—</dd>
+      <dt>Cache-Control</dt><dd id="policy">—</dd><dt>ETag</dt><dd id="etag">—</dd></dl>
+    <pre id="body">No response yet.</pre>
+  </section>
+</main><script src="/lab.js"></script></body></html>

@@ -1,0 +1,4 @@
+{
+  "morning": { "edition": "morning", "message": "Breakfast is served until 11:00." },
+  "evening": { "edition": "evening", "message": "Dinner is served until 21:00." }
+}

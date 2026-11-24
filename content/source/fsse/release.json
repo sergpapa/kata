@@ -1,0 +1,81 @@
+{
+  "package_id": "FSSE-HTTP-INVESTIGATION-14-15",
+  "read_first": "START_HERE.md",
+  "previous_release": "../../releases/http-first-fifteen-v1_0_1",
+  "accepted_feedback": [],
+  "release": {
+    "schema_version": "1.0.0",
+    "release_id": "FSSE-HTTP-FIRST-FIFTEEN",
+    "version": "1.0.2-draft",
+    "date": "2026-11-24",
+    "status": "owner-review candidate; Lessons 1, 2, 5 and 11 draw their sequence diagrams as Kata diagrams, Mermaid kept as each fallback; built in this repository (ADR 0013)",
+    "audience": "Learners who studied the prior caching mechanisms; investigation, repair, regression, and supported transfer",
+    "source_of_truth": "The supplied UTF-8 Markdown lesson files",
+    "lesson_key_field": "candidate_lesson_id",
+    "supersedes_release": "FSSE-HTTP-FIRST-FIFTEEN@1.0.1-draft",
+    "compatibility": "Stable IDs and ordering retained. Lessons 1, 2, 5 and 11, their activities and the Lesson 2, Lessons 3–5 and Lessons 9–13 kits advance one patch version; other lesson sources and lab bytes unchanged. Preserve historical learner attempt versions."
+  },
+  "lessons": [
+    "HTTP_Lesson_01_Student_Edition_v2.md",
+    "HTTP_Lesson_02_Student_Edition_v1.md",
+    "HTTP_Lesson_03_Student_Edition_v1.md",
+    "HTTP_Lesson_04_Student_Edition_v1.md",
+    "HTTP_Lesson_05_Student_Edition_v1.md",
+    "HTTP_Lesson_06_Student_Edition_v1.md",
+    "HTTP_Lesson_07_Student_Edition_v1.md",
+    "HTTP_Lesson_08_Student_Edition_v1.md",
+    "HTTP_Lesson_09_Student_Edition_v1.md",
+    "HTTP_Lesson_10_Student_Edition_v1.md",
+    "HTTP_Lesson_11_Student_Edition_v1.md",
+    "HTTP_Lesson_12_Student_Edition_v1.md",
+    "HTTP_Lesson_13_Student_Edition_v1.md",
+    "HTTP_Lesson_14_Student_Edition_v1.md",
+    "HTTP_Lesson_15_Student_Edition_v1.md"
+  ],
+  "labs": [
+    {
+      "lab_id": "FSSE-HTTP-LAB-02",
+      "archive": "HTTP_Lesson_02_Local_Server_Kit_v1.zip",
+      "lesson_ids": [
+        "LS-M020-02"
+      ]
+    },
+    {
+      "lab_id": "FSSE-HTTP-LAB-03-05",
+      "archive": "HTTP_Lessons_03_05_Local_Kit_v1.zip",
+      "lesson_ids": [
+        "LS-M020-03",
+        "LS-M020-04",
+        "LS-M020-05"
+      ]
+    },
+    {
+      "lab_id": "FSSE-HTTP-LAB-06-08",
+      "archive": "HTTP_Lessons_06_08_Local_Kit_v1.zip",
+      "lesson_ids": [
+        "LS-M020-06",
+        "LS-M020-07",
+        "LS-M020-08"
+      ]
+    },
+    {
+      "lab_id": "FSSE-HTTP-LAB-09-13",
+      "archive": "HTTP_Lessons_09_13_Local_Kit_v1.zip",
+      "lesson_ids": [
+        "LS-M021-01",
+        "LS-M021-02",
+        "LS-M021-03",
+        "LS-M021-04",
+        "LS-M021-05"
+      ]
+    },
+    {
+      "lab_id": "FSSE-HTTP-LAB-14-15",
+      "archive": "HTTP_Lessons_14_15_Investigation_Kit_v1.zip",
+      "lesson_ids": [
+        "LS-M021-06",
+        "LS-M021-07"
+      ]
+    }
+  ]
+}

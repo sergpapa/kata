@@ -3,7 +3,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { verifyRelease } from './verify.js';
 import type { VerificationOutcome, VerifiedRelease } from './types.js';
-import { loadConfig, repoRoot } from '../../config.js';
+import { repoRoot } from '../../config.js';
 import {
   lessonSource,
   makeFixture,
@@ -19,11 +19,15 @@ import {
   type FixtureLabEntry,
 } from './testkit/releaseFixture.js';
 
-/** The full-stack course's configured release: what `loadConfig({}).releaseDir` was before ADR 0018. */
-function currentFsseReleaseDir(): string {
-  const fsse = loadConfig({}).courses.find((course) => course.courseId === 'FSSE');
-  if (!fsse) throw new Error('The default configuration has no FSSE course.');
-  return fsse.releaseDir;
+/**
+ * The last full-stack release the content author supplied, `FSSE-HTTP-FIRST-FIFTEEN@1.0.1-draft`.
+ * The suites below are about that package: its published identity, and the corrections chain it
+ * closes. Until 2026-11-24 it was also the configured release; the course now serves 1.0.2-draft,
+ * built in this repo from `content/source/fsse/` and checked against this package by
+ * `apps/server/src/authoring/realFsseSource.test.ts` (docs/specs/kata-diagrams.md, KD28).
+ */
+function authorSuppliedFsseReleaseDir(): string {
+  return path.join(repoRoot, 'content', 'releases', 'http-first-fifteen-v1_0_1', 'content');
 }
 
 const tempDirs: string[] = [];
@@ -500,7 +504,7 @@ describe('lab kits referenced by lessons', () => {
 
 describe('the release the author actually supplied', () => {
   it('verifies clean: fifteen lessons, authored order, authored versions, Lesson 1 with no lab', () => {
-    const release = releaseOf(verifyRelease(currentFsseReleaseDir()));
+    const release = releaseOf(verifyRelease(authorSuppliedFsseReleaseDir()));
 
     expect(release.releaseId).toBe('FSSE-HTTP-FIRST-FIFTEEN');
     expect(release.version).toBe('1.0.1-draft');
@@ -555,7 +559,7 @@ describe('the release the author actually supplied', () => {
   });
 
   it('reads each display title from the lesson file, not from the manifest or the filename', () => {
-    const release = releaseOf(verifyRelease(currentFsseReleaseDir()));
+    const release = releaseOf(verifyRelease(authorSuppliedFsseReleaseDir()));
 
     expect(release.lessons[0]?.displayTitle).toBe(
       'Lesson 1: What happens when your browser asks for something?',
@@ -567,7 +571,7 @@ describe('the release the author actually supplied', () => {
   });
 
   it('carries the five lab kits and the 45-entry activity file it references', () => {
-    const release = releaseOf(verifyRelease(currentFsseReleaseDir()));
+    const release = releaseOf(verifyRelease(authorSuppliedFsseReleaseDir()));
 
     expect(release.labKits.map((kit) => kit.labId)).toEqual([
       'FSSE-HTTP-LAB-02',
@@ -594,7 +598,7 @@ describe('the release the author actually supplied', () => {
   });
 
   it('carries the release identity the author published, not just its ID', () => {
-    const release = releaseOf(verifyRelease(currentFsseReleaseDir()));
+    const release = releaseOf(verifyRelease(authorSuppliedFsseReleaseDir()));
 
     expect(release.date).toBe('2026-09-21');
     expect(release.status).toContain('owner-review candidate');
@@ -606,7 +610,7 @@ describe('the release the author actually supplied', () => {
   it('catches a corrupted hash on the last lab kit, not only the first', () => {
     const dir = makeTempDir();
     tempDirs.push(dir);
-    copyReleaseDir(currentFsseReleaseDir(), dir);
+    copyReleaseDir(authorSuppliedFsseReleaseDir(), dir);
     patchManifest(dir, (manifest) => {
       (manifest.lab_downloads[4] as { sha256: string }).sha256 = 'd'.repeat(64);
     });
@@ -620,7 +624,7 @@ describe('the release the author actually supplied', () => {
   it('catches a corrupted hash on the last lesson, not only the first', () => {
     const dir = makeTempDir();
     tempDirs.push(dir);
-    copyReleaseDir(currentFsseReleaseDir(), dir);
+    copyReleaseDir(authorSuppliedFsseReleaseDir(), dir);
     patchManifest(dir, (manifest) => {
       (manifest.lessons[14] as { sha256: string }).sha256 = 'e'.repeat(64);
     });
@@ -632,9 +636,9 @@ describe('the release the author actually supplied', () => {
   });
 
   it('records the manifest hash it verified the release against', () => {
-    const release = releaseOf(verifyRelease(currentFsseReleaseDir()));
+    const release = releaseOf(verifyRelease(authorSuppliedFsseReleaseDir()));
     const manifestBytes = fs.readFileSync(
-      path.join(currentFsseReleaseDir(), 'learning-release.json'),
+      path.join(authorSuppliedFsseReleaseDir(), 'learning-release.json'),
     );
 
     expect(release.manifestSha256).toBe(sha256(manifestBytes));
@@ -719,7 +723,7 @@ describe('the superseded releases, still beside the corrected fifteen', () => {
     'the $name release agrees with the current one, allowing only the authorized corrections',
     (base) => {
       const baseline = releaseOf(verifyRelease(base.dir));
-      const current = releaseOf(verifyRelease(currentFsseReleaseDir()));
+      const current = releaseOf(verifyRelease(authorSuppliedFsseReleaseDir()));
 
       // Guard against a vacuous pass: the current release must be the corrected reissue, not the
       // baseline read back.

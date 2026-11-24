@@ -1,0 +1,86 @@
+{
+  "date": "2026-09-18",
+  "scope": "Course-authored kit, fixtures, and reference repairs; not learner submissions",
+  "environment": {
+    "os": "Linux",
+    "node": "v24.19.0",
+    "curl": "curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.7"
+  },
+  "scenarios": [
+    {
+      "scenario": "lesson-07-starter",
+      "test_count": 8,
+      "expected_failures": 4,
+      "observed_failures": 4,
+      "verification": "passed"
+    },
+    {
+      "scenario": "lesson-08-seeded-incident",
+      "test_count": 8,
+      "expected_failures": 2,
+      "observed_failures": 2,
+      "verification": "passed"
+    },
+    {
+      "scenario": "lesson-08-seeded-transfer",
+      "test_count": 8,
+      "expected_failures": 4,
+      "observed_failures": 4,
+      "verification": "passed"
+    },
+    {
+      "scenario": "lesson-07-reference",
+      "test_count": 8,
+      "expected_failures": 0,
+      "observed_failures": 0,
+      "verification": "passed"
+    },
+    {
+      "scenario": "lesson-08-reference",
+      "test_count": 8,
+      "expected_failures": 0,
+      "observed_failures": 0,
+      "verification": "passed"
+    },
+    {
+      "scenario": "transfer-reference",
+      "test_count": 8,
+      "expected_failures": 0,
+      "observed_failures": 0,
+      "verification": "passed"
+    },
+    {
+      "scenario": "wrong-weekend-detected",
+      "test_count": 8,
+      "expected_failures": 2,
+      "observed_failures": 2,
+      "verification": "passed"
+    },
+    {
+      "scenario": "incomplete-always-hours-fix-rejected",
+      "test_count": 8,
+      "expected_failures": 1,
+      "observed_failures": 1,
+      "verification": "passed"
+    }
+  ],
+  "contract_assertion_runs": 64,
+  "manual_cli_checks": [
+    "Main server startup and handler location",
+    "GET, HEAD, POST hours via curl",
+    "Occupied-port refusal without stopping existing process",
+    "Saved edit does not reload a running process",
+    "Ctrl+C shutdown and subsequent curl connection failure",
+    "Both incident entry points",
+    "Invalid-port rejection"
+  ],
+  "unverified": [
+    "Native Windows execution",
+    "Native macOS execution",
+    "VS Code GUI interactions",
+    "Browser rendering",
+    "Integration in the separate learning app",
+    "Learner effectiveness for Lessons 6\u20138"
+  ],
+  "result": "All expected scenario outcomes observed"
+}

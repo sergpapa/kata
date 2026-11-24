@@ -19,6 +19,7 @@ entries below; they stay here as the record of the loop closing.
 | ------ | ------ | ---------------- | -------------------------------------------------------------------- | -------------------------------------------------- |
 | CF-001 | 2      | Diagram (breaks) | `;` in a Mermaid message stops the diagram drawing                   | **Accepted** in `1.0.1-draft`, imported 2026-09-21 |
 | CF-002 | 7      | Teaching         | A prerequisite names `LS-M020-06` where the learner reads "Lesson 6" | **Accepted** in `1.0.1-draft`, imported 2026-09-21 |
+| CF-003 | 11     | Teaching         | The §5 diagram's account precedes it, so the app cannot link it      | Open, found 2026-11-24                             |
 
 Kinds: **breaks** — the reader sees a degraded page until it is fixed. **teaching** — the page
 renders, but the content could read better. **cosmetic** — presentation only.
@@ -113,6 +114,41 @@ and this register is where the wording question goes instead.
 **2026-09-21, accepted.** `FSSE-HTTP-FIRST-FIFTEEN@1.0.1-draft` ships the proposed wording
 ("Lesson 6"), lesson version `1.0.1-draft`; the facts panel now shows it, pinned by a test in
 `apps/server/src/modules/content/lessonView.test.ts`.
+
+---
+
+## CF-003 — Lesson 11's diagram is described before it, not in an "In words:" paragraph
+
+**Lesson:** 11, _Ask whether your copy still applies_ (`LS-M021-03`)
+**File:** `content/source/fsse/lessons/HTTP_Lesson_11_Student_Edition_v1.md`, §5 "Follow the
+unchanged exchange in order", after the diagram (line 140 in `1.0.0-draft`)
+**Kind:** teaching — the page renders, but the diagram is announced without its description
+**Found:** 2026-11-24, while drawing the diagram as a Kata diagram (`docs/specs/kata-diagrams.md`,
+slice 3)
+**Status:** open
+
+Exact original (the paragraph after the diagram, unchanged; the proposal goes before it):
+
+```
+Our curl experiment performs the two origin exchanges and saves files for inspection. A browser automates storage and reuse under its cache rules. Lesson 13 will compare the origin's message with what page code receives.
+```
+
+Proposed, inserted as its own paragraph directly after the diagram:
+
+```
+In words: the client asks the origin for the notice and receives a 200 response carrying the body and an ETag. It keeps the body and that validator. Later it asks again, sending the tag in If-None-Match, and the origin answers 304 with validation metadata and no body. The client then uses the stored content it has just validated.
+```
+
+**Why.** Lesson 11 does account for its diagram, in the paragraph before it: "The diagram shows
+the body and validator traveling together initially, then a later check. Read downward in time.
+The final use of content comes from retained data, not from a body inside 304." The authoring
+standard asks for an equivalent textual account, not a position, so the lesson meets it. But that
+paragraph gives the shape, not the six steps, and the app links a diagram to its description
+(`aria-describedby`, ADR 0022) only when an "In words:" paragraph follows it, as it does for every
+other lesson diagram in both courses. Here a screen-reader user hears the diagram's name only.
+
+**What the reader sees until then.** The diagram and both paragraphs as written. The diagram is
+not linked to a description.
 
 ---
 

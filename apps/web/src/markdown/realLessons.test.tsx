@@ -16,7 +16,7 @@ import { LessonMarkdown } from './LessonMarkdown.js';
  */
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
-const releaseDir = path.join(repoRoot, 'content/releases/http-first-fifteen-v1_0_1/content');
+const releaseDir = path.join(repoRoot, 'content/releases/http-first-fifteen-v1_0_2/content');
 const lessonsDir = path.join(releaseDir, 'lessons');
 
 const lessonFiles = (
@@ -151,43 +151,51 @@ describe('Lesson 1, whose request example depends on a blank line', () => {
  * other four when CF-001's correction arrived in the 1.0.1-draft reissue.)
  */
 /**
- * The five lessons that carry a Mermaid fence, and where each one's equivalent textual account
- * sits. Lessons 1, 2, 5 and 6 put an "In words:" paragraph directly after the fence; Lesson 11
- * introduces its diagram in the paragraph directly before it. The authoring standard requires the
- * account ("provide an equivalent textual account"), not a fixed position, so the assertion
- * follows the author.
+ * The five lessons that carry a diagram, the fence that draws each one, and where each one's
+ * equivalent textual account sits. Lessons 1, 2, 5 and 6 put an "In words:" paragraph directly
+ * after the diagram; Lesson 11 introduces its diagram in the paragraph directly before it. The
+ * authoring standard requires the account ("provide an equivalent textual account"), not a fixed
+ * position, so the assertion follows the author.
+ *
+ * Since 1.0.2-draft, Lessons 1, 2, 5 and 11 draw a Kata diagram, with their Mermaid fence kept as
+ * a fallback that adds nothing to the page while the Kata diagram draws (criteria KD14 and KD28 in
+ * docs/specs/kata-diagrams.md). The source the reader can get back to is then the Kata fence's
+ * (KD17). Lesson 6's flowchart is still Mermaid.
  */
 const diagramLessons = [
-  { file: 'HTTP_Lesson_01_Student_Edition_v2.md', grammar: 'sequenceDiagram', account: 'after' },
-  { file: 'HTTP_Lesson_02_Student_Edition_v1.md', grammar: 'sequenceDiagram', account: 'after' },
-  { file: 'HTTP_Lesson_05_Student_Edition_v1.md', grammar: 'sequenceDiagram', account: 'after' },
-  { file: 'HTTP_Lesson_06_Student_Edition_v1.md', grammar: 'flowchart', account: 'after' },
-  { file: 'HTTP_Lesson_11_Student_Edition_v1.md', grammar: 'sequenceDiagram', account: 'before' },
+  { file: 'HTTP_Lesson_01_Student_Edition_v2.md', fence: 'kata-diagram', account: 'after' },
+  { file: 'HTTP_Lesson_02_Student_Edition_v1.md', fence: 'kata-diagram', account: 'after' },
+  { file: 'HTTP_Lesson_05_Student_Edition_v1.md', fence: 'kata-diagram', account: 'after' },
+  { file: 'HTTP_Lesson_06_Student_Edition_v1.md', fence: 'mermaid', account: 'after' },
+  { file: 'HTTP_Lesson_11_Student_Edition_v1.md', fence: 'kata-diagram', account: 'before' },
 ] as const;
 
-/** The exact bytes between the fences, which is what the reader must be able to get back to. */
-function mermaidSourceOf(file: string): string {
+/** The exact bytes between a fence's lines, which is what the reader must be able to get back to. */
+function sourceOf(file: string, fence: string): string {
   const text = fs.readFileSync(path.join(lessonsDir, file), 'utf8');
-  const start = text.indexOf('```mermaid\n') + '```mermaid\n'.length;
+  const opening = '```' + fence + '\n';
+  expect(text).toContain(opening);
+  const start = text.indexOf(opening) + opening.length;
   return text.slice(start, text.indexOf('\n```', start) + 1);
 }
 
-describe('the five Mermaid diagrams', () => {
-  it.each(diagramLessons)('never leaves $file’s diagram source off the page', ({ file }) => {
+describe('the five diagrams', () => {
+  it.each(diagramLessons)('never leaves $file’s diagram source off the page', ({ file, fence }) => {
     const container = renderLesson(file);
 
     const blocks = [...container.querySelectorAll('pre')].map((block) => block.textContent ?? '');
-    expect(blocks).toContain(mermaidSourceOf(file));
+    expect(blocks).toContain(sourceOf(file, fence));
   });
 
   it.each(diagramLessons)(
     'keeps $file’s textual account beside the diagram',
-    ({ file, grammar, account }) => {
+    ({ file, fence, account }) => {
       const container = renderLesson(file);
 
       const diagram = [...container.querySelectorAll('.diagram')].find((element) =>
-        (element.textContent ?? '').includes(grammar),
+        (element.textContent ?? '').includes(sourceOf(file, fence)),
       );
+      expect(container.querySelectorAll('.diagram')).toHaveLength(1);
       expect(diagram).toBeDefined();
       if (account === 'after') {
         expect(diagram?.nextElementSibling?.textContent).toMatch(/^In words:/);
@@ -203,7 +211,8 @@ describe('the five Mermaid diagrams', () => {
    * assertion is on the state it settles into rather than on how long it took to get there.
    */
   it('drives the real library to a stated outcome instead of sitting in limbo', async () => {
-    const file = 'HTTP_Lesson_01_Student_Edition_v2.md';
+    // Lesson 6's flowchart: the one diagram in this release that only Mermaid draws.
+    const file = 'HTTP_Lesson_06_Student_Edition_v1.md';
     const container = renderLesson(file);
 
     const notice = await waitFor(
@@ -217,7 +226,7 @@ describe('the five Mermaid diagrams', () => {
 
     expect(notice).not.toBeNull();
     const blocks = [...container.querySelectorAll('pre')].map((block) => block.textContent ?? '');
-    expect(blocks).toContain(mermaidSourceOf(file));
+    expect(blocks).toContain(sourceOf(file, 'mermaid'));
   }, 30_000);
 });
 
