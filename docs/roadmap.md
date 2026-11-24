@@ -9,6 +9,17 @@ has no help feature for the first handoff's "help" to mean. Rerun it with `npm r
 `npm run acceptance` (`tools/acceptance/`, output in `data/acceptance/`); it exits 1 on any
 difference.
 
+**Lesson videos: slice 1 is done** (2026-11-24, ADR 0026, `docs/specs/lesson-videos.md`).
+`apps/video` (`@kata/video`) is a Remotion composition driven by a typed script per lesson. Kokoro
+voices each line on this machine, cached per line. The voice sets the timing, and captions are
+balanced WebVTT cues. `npm run video:render -- fsse-01` renders FSSE Lesson 1 to
+`apps/video/out/fsse-lesson-01.mp4` (5:31, 1080p30, H.264/AAC) with `fsse-lesson-01.vtt` beside it.
+`out/` and `public/voice/` are gitignored. The fidelity test reads Lesson 1 from the FSSE course's
+configured release, so it fails if that release is missing or Lesson 1's messages change. **Next:**
+the owner watches the video and reviews the script (`src/lessons/fsse-01/beats/*.ts`). Then
+slice 2: a local café server, real captured `curl` output as an animated terminal, a Playwright
+browser clip, and a 30–45 s labelled real-traffic preview.
+
 **The rename from EduCode to Kata is finished** (2026-11-20, `docs/specs/kata-rename.md`). The
 repository is `sergpapa/kata`. The store is `data/kata.sqlite`; the server renames an existing
 `data/educode.sqlite` to it on its next start and says so in the terminal. Environment variables are
