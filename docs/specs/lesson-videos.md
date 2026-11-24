@@ -1,0 +1,149 @@
+# Spec — Lesson videos, slice 1: the pipeline and FSSE Lesson 1's explainer
+
+Status: slice 1 in progress (2026-11-24).
+
+## Why
+
+The owner wants a video for each lesson. Concept scenes are animated: diagrams and motion
+graphics that make an analogy visible. Practical scenes show real captured output. Claude Code
+builds the videos rather than someone editing them by hand. So a video has to be source code that
+can be re-rendered when the lesson changes. ADR 0026 records the stack: Remotion for composition,
+Kokoro text-to-speech for the voice, and everything rendered locally.
+
+The first video is Full-Stack Lesson 1, "What happens when your browser asks for something?"
+(`content/releases/http-first-fifteen-v1_0_1/content/lessons/HTTP_Lesson_01_Student_Edition_v2.md`).
+Its whole teaching device is a café menu analogy, so it tests both halves: the analogy as motion
+graphics, and the HTTP messages as text the viewer reads.
+
+## The owner's decisions (2026-11-24)
+
+- **Voice: Kokoro now, the owner's own voice later.** Each spoken line is its own audio file, so
+  the voice source can change line by line later without touching the scenes.
+- **Recordings: captured output plus a browser clip.** A local café server answers real `curl`
+  requests, and the exact output is animated as a terminal. Playwright records a browser opening
+  the café page. *(Slice 2.)*
+- **Real traffic: a short, labelled preview.** The video teaches with the lesson's own fictional
+  messages. A 30–45 second segment then shows the real thing, labelled as a preview of later
+  lessons. *(Slice 2.)*
+- **Length: about 5 minutes, covering lesson sections 1–8.** It ends by pointing to the lesson's
+  practice questions.
+- **The script is not the lesson read aloud.** It is a fresh spoken explanation that follows the
+  lesson's order and uses the lesson's terms.
+- Personal project: Remotion's free licence applies. No paid API and no cloud rendering.
+
+## Slices
+
+1. **This slice.** The full script, the pipeline (script → voice per line → timing → captions →
+   MP4) and every explainer scene for sections 1–8. The consumer is the rendered Lesson 1 video.
+2. The local café server, captured `curl` output as an animated terminal scene, the Playwright
+   browser clip, and the labelled real-traffic preview added to the script.
+
+## Shape
+
+`apps/video` is a new workspace, `@kata/video`.
+
+- `src/lessons/fsse-01/script.ts` is the script. It is a typed list of **beats**. A beat is one
+  scene with its parameters, plus the **lines** spoken over it. A line has caption text and, when
+  the words should be pronounced differently from how they are shown (`HTTP/1.1`), a `spoken`
+  override. A line can name a **cue**, and the scene starts that part of its animation on the
+  line's first frame. A beat can add a silent **hold**, which is the pause-and-think moment.
+- `npm run video:voice -- fsse-01` speaks every line that has no audio yet. It stores each line in
+  `apps/video/public/voice/<key>.wav`, where the key is a hash of the voice, speed and spoken text.
+  It records each file's length in `public/voice/manifest.json`.
+- The **timeline** is a pure function. It takes the beats, the manifest and the frame rate, and
+  returns each beat's frame range, each line's frame range and each cue's frame.
+- The **captions** are a pure function of the timeline. They become a WebVTT file.
+- Scene parameters are typed in `src/scenes/specs.ts`. Any property named `cue`, or ending in
+  `Cue`, names the line that starts that part of the scene. An element with no cue is already
+  there when the beat starts, which is how a beat continues the picture the previous beat built.
+- `npm run video:render -- fsse-01` voices any missing lines, renders the composition to
+  `apps/video/out/fsse-lesson-01.mp4` and writes `fsse-lesson-01.vtt` next to it.
+
+## Acceptance criteria
+
+- [ ] **V1. One command, local only.** `npm run video:render -- fsse-01` produces
+      `apps/video/out/fsse-lesson-01.mp4` (1920×1080, 30 fps, H.264 video with AAC audio) and
+      `fsse-lesson-01.vtt` beside it. After Kokoro's model is downloaded once, nothing else needs
+      the network. Nothing calls a paid service.
+- [ ] **V2. Voice is cached per line.** A line is spoken only when no audio exists for its voice,
+      speed and spoken text. Audio exists only if both the file and its manifest entry are
+      present. The voice directory is created when missing. A failure part-way through keeps the
+      lines already spoken. A second run with an unchanged script speaks 0 lines and says so.
+      Changing one line's words speaks only that line. Changing only its caption text, while its
+      `spoken` override stays the same, speaks nothing.
+- [ ] **V3. The voice sets the timing.** Each line lasts exactly as long as its audio. A beat's
+      first line starts 0.3 s after the beat starts. Lines in a beat are 0.25 s apart. A beat ends
+      0.6 s after its last line, plus its hold. Every one of these durations is rounded up to a
+      whole frame using the frame rate given, and a float error never adds a frame (8.3 s at 30 fps is
+      249 frames, although `8.3 * 30` is 249.00000000000003). A
+      cue's frame is the first frame of the line that names it, counted from the start of the
+      beat. Two lines in one beat cannot name the same cue. Line ids are `<beat id>.<n>`, and beat
+      ids are unique.
+- [ ] **V4. Captions follow the voice.** Each caption cue lies within its line's time span and
+      shows the line's caption text, never the `spoken` override. A line too long for one cue is
+      split at word boundaries into cues of at most 2 rows of at most 42 characters each. Each row
+      is filled as far as it goes. Runs of whitespace become one space. The line's time is shared
+      between those cues in proportion to their length, which is the cue's rows joined by one
+      space. No two cues overlap. The file is valid WebVTT: `&`, `<` and `>` are escaped, so `-->`
+      can never end a cue's text early.
+- [ ] **V5. Missing audio fails loudly.** If any line has no entry in the manifest, rendering
+      stops before drawing a frame. The error names the id of every missing line and says to run
+      `npm run video:voice`. The pipeline never renders silence in place of a line, and writes no
+      captions for a render that did not happen. A manifest entry with a length of zero, a
+      negative length or a non-finite length counts as missing.
+- [ ] **V6. The script is faithful to the lesson.** Every HTTP message shown on screen is
+      byte-identical to one of the lesson's `http` code blocks, ignoring the trailing blank line.
+      The exchange scene shows the lesson diagram's six steps, in order, with the same three
+      participants.
+- [ ] **V7. The script covers sections 1–8 in order.** Every beat names the lesson section it
+      explains. The sections appear in order, from 1 to 8, after a title beat. The script ends with
+      a beat that points to Practice A–C and the section 10 questions. Every cue a scene uses is
+      named by one of that beat's lines.
+- [ ] **V8. About five minutes.** Once voiced, the rendered video is between 4:00 and 6:30 long.
+      A test estimates it before voicing, at Kokoro's measured rate of 22 words in 6.8 s.
+- [ ] **V9. Legible on screen.** Text is at least 28 px tall at 1080p. Text meets WCAG AA
+      contrast against its background. The colours are Kata's palette: navy, lime and primary
+      blue. The theme's size scale and its text/background pairs are tested. The rest is checked on
+      rendered stills by the design reviewer.
+
+## Assumptions (not asked; defaults recorded)
+
+- Voice `af_heart` at speed 1.0. Kokoro rates it as its best voice. Changing the voice or the
+  speed re-voices every line, about 8 minutes on this machine.
+- Captions ship as a sidecar `.vtt` file and are not burned into the picture, so a player can turn
+  them off.
+- `apps/video/out/` and `apps/video/public/voice/` are gitignored. Both are rebuilt by a command.
+- The video uses Kata's dark palette and fonts (Space Grotesk for display, JetBrains Mono for
+  code), so it looks like the app.
+- The exchange scene is drawn by the video's own component, with the same participants and steps
+  as the lesson's diagram. It does not import the web app's `KataSequenceFigure`: that component
+  lays out a static page and is styled by the web app's CSS, while a video scene needs to animate
+  each step at a given frame.
+- No background music.
+
+## Not in this slice
+
+- The café server, the terminal scene, the browser clip and the real-traffic preview (slice 2).
+- Recording the owner's voice. The per-line audio files leave room for it later.
+- Showing videos inside the Kata app. Publishing or uploading anywhere.
+- Any lesson other than FSSE Lesson 1.
+
+## Slice log
+
+### 2026-11-24 — red suite
+
+test-guardian PRE returned FAIL with 18 findings. All were fixed before implementation except one:
+
+- **Fixed.** The voice cache tests now check every manifest entry after each re-run. They cover
+  an audio file whose manifest entry is missing, a missing manifest, and a voice directory that
+  does not exist yet. The timeline tests now check beat-relative frames in a beat that does not
+  start at 0, use a 24 fps run, and use a table of float cases. The original 1.1 s example was
+  wrong: `1.1 * 30` is exactly 33 in JavaScript, so 8.3 s is now the case. `secondsFromManifest`
+  is tested, and so is the render gate (`renderLesson` with an injected renderer that must not be
+  called). The suite adds WebVTT escaping and an empty cue list, plus `splitCaption` edge cases.
+  The script test now finds the `…Cue` properties, matches any HTTP method, and checks the end
+  beat's spoken lines. Vacuous passes are guarded, and V8 is estimated before voicing. Theme
+  constants (V9) are tested.
+- **Not done: "no scene string other than a cue may equal a cue name".** Scene text such as a
+  label can legitimately be the same word as a cue name ("request"). Checking the
+  `cue`/`…Cue` convention, which `scenes/specs.ts` documents, is the enforceable rule.

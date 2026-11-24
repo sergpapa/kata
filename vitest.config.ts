@@ -54,6 +54,13 @@ export default defineConfig({
           include: ['apps/web/src/**/*.test.ts', 'apps/web/src/**/*.test.tsx'],
         },
       },
+      {
+        test: {
+          name: 'video',
+          environment: 'node',
+          include: ['apps/video/src/**/*.test.ts', 'apps/video/tools/**/*.test.ts'],
+        },
+      },
     ],
   },
 });

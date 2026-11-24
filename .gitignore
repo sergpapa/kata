@@ -32,3 +32,7 @@ Thumbs.db
 
 # Graphify knowledge graph — derived from the repo, rebuilt by its post-checkout hook
 graphify-out/
+
+# Lesson videos (ADR 0026): rendered output and the per-line voice cache, both rebuilt by a command
+apps/video/out/
+apps/video/public/voice/

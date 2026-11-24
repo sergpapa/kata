@@ -9,7 +9,8 @@
   },
   "workspaces": [
     "apps/server",
-    "apps/web"
+    "apps/web",
+    "apps/video"
   ],
   "scripts": {
     "dev": "concurrently -n server,web -c blue,green \"npm:dev -w @kata/server\" \"npm:dev -w @kata/web\"",
@@ -17,14 +18,16 @@
     "start": "npm run start -w @kata/server",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc -b --pretty && npm run typecheck -w @kata/web",
+    "typecheck": "tsc -b --pretty && npm run typecheck -w @kata/web && npm run typecheck -w @kata/video",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "screenshots": "node tools/screenshots.mjs",
     "acceptance": "node tools/acceptance/run.mjs && node tools/acceptance/kits.mjs && node tools/acceptance/rehearse-09-13.mjs && node tools/acceptance/rehearse-14-15.mjs",
     "release:seed": "tsx apps/server/src/authoring/main.ts seed",
-    "release:build": "tsx apps/server/src/authoring/main.ts build"
+    "release:build": "tsx apps/server/src/authoring/main.ts build",
+    "video:voice": "npm run voice -w @kata/video --",
+    "video:render": "npm run render -w @kata/video --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
