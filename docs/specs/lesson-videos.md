@@ -337,3 +337,19 @@ response headers said 311).
   into props and text-bearing props.
 
 The preview now runs 67.6 s in Andrew's voice.
+
+### 2026-11-24 — the owner's verdict: track stopped
+
+After watching the paper preview, the owner judged that at this quality the video does not
+improve how a lesson is taken in. It adds no content beyond the text, is not more engaging, and
+is no simpler or easier to remember.
+
+The analysis agreed:
+
+- Lesson 1's text already carries the analogy well, and reads faster than the video plays.
+- Motion built in code lands well below the craft of explainers that genuinely help.
+- A conceptual lesson is the weakest case for video.
+
+The animated-explainer track is stopped. Proposed instead: real, narrated screen recordings where
+the learner cannot otherwise see something happen (Lesson 2's first look at real traffic), or
+step-through interactive Kata diagrams in the lesson page. The owner has not chosen yet.
