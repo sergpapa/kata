@@ -1,6 +1,6 @@
 # Spec — Kata diagrams, slice 1: sequence diagrams, QA Lesson 1
 
-Status: slice 1 done 2026-11-20 (QA Lesson 1). The other 14 diagrams are not started.
+Status: slice 1 done 2026-11-20 (QA Lesson 1). Slice 2 (QA Lesson 4, Q02 Lesson 2) below.
 
 ## Why
 
@@ -152,6 +152,57 @@ The reader (`readKataDiagram`) returns phases as `{ kind: 'phase', label }` and 
   gate is where a refused Kata diagram fails.
 - A fit check for the Mermaid diagrams that remain. They still scroll inside their frames.
 - Export: it carries learner responses, not lesson bodies, and is unchanged.
+
+## Slice 2 — the other two QA sequence diagrams
+
+Status: done 2026-11-24. QA Lesson 4 (`LS-Q01-02`, "The whole run, in order") and Q02
+Lesson 2 (`LS-M002-02`, "What a program receives"). No change to the format or the component.
+
+Both Mermaid drawings use notes, which QA Lesson 1's did not. A note says what one participant
+does at that point, or what it does to another; the format already has a step for each.
+
+- **KD21** The Kata fence says what its Mermaid fallback says, step by step, in order: each
+  message is a message with the same sender, receiver, text and reply flag. `Note over X: text` is
+  a step X takes on its own with that text; `Note over X,Y: text` is a message from X to Y with
+  that text. A note's `<br/>` reads as one space. Phases, participant notes, step notes and the
+  caption are Kata additions with no Mermaid counterpart, so this comparison does not constrain
+  them; their author checks them against the lesson's text.
+- **KD22** Each of the two diagrams marks exactly one key step, with a `note` saying why.
+- **KD23** The Mermaid fence and the "In words:" paragraph are byte for byte unchanged. Apart from
+  the Kata fence, the front matter's `version` and `date`, nothing else in the lesson changes but
+  one sentence each that described how the Mermaid drawing looks ("the boxes at the side", "the
+  two wide boxes"). Each is rewritten to be true of both drawings:
+  - Lesson 4: "Only two things go straight from Playwright Test to the practice site: starting it
+    before the test and stopping it afterwards."
+  - M002 Lesson 2: "Read this diagram from top to bottom. The arrows are hand-overs. Between them,
+    the diagram says what a program does on its own at that point."
+- **KD24** The change ships as the cumulative package `content/releases/qaae-q02-v1_0_2`
+  (`QAAE-Q02@1.2.2-draft`), with `previous_release` moved to `qaae-q02-v1_0_1` first. Only these
+  two lessons, their activities and the two kits that carry them (`QAAE_First_Run_Kit_v1.zip`,
+  `Terminal_Practice_Kit_v1.zip`) change. The QA course is served from it, and the screenshot gate
+  declares both lessons `kata` (KD20's checks).
+
+### Slice 2 record, 2026-11-24
+
+`kataLessons.test.tsx` runs the same seven checks over all three migrated lessons;
+13 of its 21 failed before the content existed, all for missing fences or the missing package.
+`realQaaeSource.test.ts` now expects Lesson 4, M002 Lesson 2 and their two kits changed against
+`1.2.1-draft`, and nothing else. `release:build` reported exactly that: 2 lessons, 2 kits and the
+activities changed, 12 lessons and kits unchanged byte for byte.
+
+**test-guardian PRE: 3 findings taken, 1 recorded.** The fence-order check passed with the fences
+reversed, because `slice(a, b)` with `a > b` is empty; it now also asserts the order. Each lesson
+must hold exactly one fence of each kind. The key step's note must be non-empty, not just present.
+Phases and Kata-only notes are unconstrained by the Mermaid comparison; KD21 now says so.
+
+**Gate.** `npm run screenshots` passed: 3 Kata diagrams fit at 375, 768 and 1440 in both schemes,
+axe clean, 12 Mermaid diagrams read. Arrows that skip a lane (Lesson 4's steps 2 and 10, M002
+Lesson 2's step 6) and a self loop away from the last lane were drawn for the first time here and
+were checked by looking at the captures.
+
+**Not done.** The four HTTP diagrams (that course has no editable source yet); the flowchart kind;
+no separate review session read the added phases, notes and captions; Firefox, WebKit and a screen
+reader.
 
 ## Slice record, 2026-11-20
 

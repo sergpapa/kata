@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "activity_set_id": "QAAE-Q01-ACTIVITIES",
-  "version": "1.2.1-draft",
+  "version": "1.2.2-draft",
   "purpose": "Owner learning rehearsal of modules Q01 and Q02 of the QA course",
   "presentation": "Use source_heading to place recording fields beside the canonical lesson section. Do not render prompt_markdown a second time when the section is already visible.",
   "prediction_policy": "Keep the original acknowledged prediction separate from later explanation; do not hide the authored walkthrough or impose an answer embargo.",
@@ -265,7 +265,7 @@
     {
       "activity_id": "ACT-Q01-02-01",
       "lesson_id": "LS-Q01-02",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "Do the test case",
       "source_heading": "Do the test case",
@@ -285,7 +285,7 @@
     {
       "activity_id": "ACT-Q01-02-02",
       "lesson_id": "LS-Q01-02",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "Predict, then run the test",
       "source_heading": "Predict, then run the test",
@@ -305,7 +305,7 @@
     {
       "activity_id": "ACT-Q01-02-03",
       "lesson_id": "LS-Q01-02",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "Add the check, predict, then run",
       "source_heading": "Add the check, predict, then run",
@@ -325,7 +325,7 @@
     {
       "activity_id": "ACT-Q01-02-04",
       "lesson_id": "LS-Q01-02",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "Practice A: a failure that is not a defect",
       "source_heading": "Practice A: a failure that is not a defect",
@@ -345,7 +345,7 @@
     {
       "activity_id": "ACT-Q01-02-05",
       "lesson_id": "LS-Q01-02",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "Practice B: the second morning, on your own computer",
       "source_heading": "Practice B: the second morning, on your own computer",
@@ -365,7 +365,7 @@
     {
       "activity_id": "ACT-Q01-02-06",
       "lesson_id": "LS-Q01-02",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "judgment",
       "title": "Practice C: what a colleague's green run establishes",
       "source_heading": "Practice C: what a colleague's green run establishes",
@@ -585,7 +585,7 @@
     {
       "activity_id": "ACT-M002-02-01",
       "lesson_id": "LS-M002-02",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "Predict, then run with a space in the name",
       "source_heading": "Predict, then run with a space in the name",
@@ -605,7 +605,7 @@
     {
       "activity_id": "ACT-M002-02-02",
       "lesson_id": "LS-M002-02",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "prediction_and_observation",
       "title": "Practice A: write the slip",
       "source_heading": "Practice A: write the slip",
@@ -625,7 +625,7 @@
     {
       "activity_id": "ACT-M002-02-03",
       "lesson_id": "LS-M002-02",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "interpretation",
       "title": "Practice B: read a usage text",
       "source_heading": "Practice B: read a usage text",
@@ -645,7 +645,7 @@
     {
       "activity_id": "ACT-M002-02-04",
       "lesson_id": "LS-M002-02",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "local_practice",
       "title": "Practice C: repair three commands",
       "source_heading": "Practice C: repair three commands",
@@ -665,7 +665,7 @@
     {
       "activity_id": "ACT-M002-02-05",
       "lesson_id": "LS-M002-02",
-      "lesson_version": "1.0.0-draft",
+      "lesson_version": "1.0.1-draft",
       "kind": "explanation",
       "title": "Practice D: the same instruction on two computers",
       "source_heading": "Practice D: the same instruction on two computers",

@@ -151,7 +151,10 @@ on 2026-11-19. The full-stack course has none yet.
 fence directly after it as its fallback (ADR 0025; format and rules in
 `docs/specs/kata-diagrams.md`). Give each step's text in a few words; the drawing wraps it. Mark
 the step the lesson is about with `"highlight": true` and say why in its `note`. Keep the
-"In words:" paragraph straight after the pair. Flowcharts stay Mermaid until the flowchart kind
+"In words:" paragraph straight after the pair. A Mermaid `Note over X` becomes a step X takes on
+its own, and `Note over X,Y` an arrow from X to Y, with the note's words (KD21). Prose that
+describes how the Mermaid drawing looks ("the boxes at the side") must be rewritten to be true of
+both drawings. Flowcharts stay Mermaid until the flowchart kind
 exists.
 
 ## Lessons from the old loop

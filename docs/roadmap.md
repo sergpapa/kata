@@ -64,8 +64,12 @@ and in WSL (bash, zsh), never on macOS or PowerShell 7; the record is the packag
 `Verification_and_Known_Limits.md`, which also lists six checks only a person at a keyboard can
 make. The Q02 command lists and runners are in `content/source/qaae/verification/m002/`.
 
-**Kata diagrams: 1 of 15 lesson diagrams migrated** (ADR 0025, `docs/specs/kata-diagrams.md`,
-2026-11-20). A `kata-diagram` fence holds JSON describing a sequence (participants, steps, phases,
+**Kata diagrams: 3 of 15 lesson diagrams migrated** (ADR 0025, `docs/specs/kata-diagrams.md`).
+Slice 2 (2026-11-24) migrated QA Lesson 4 and M002 Lesson 2, reissued as `qaae-q02-v1_0_2`
+(`QAAE-Q02@1.2.2-draft`), which the QA course now serves; `previous_release` points at
+`qaae-q02-v1_0_1`. Their Mermaid notes became steps (KD21), and one sentence in each lesson that
+described the Mermaid boxes was rewritten (KD23). All QA sequence diagrams are now Kata diagrams.
+Slice 1 (2026-11-20): A `kata-diagram` fence holds JSON describing a sequence (participants, steps, phases,
 a key step, notes, a caption); `KataSequenceFigure.tsx` draws it from the page's own elements with
 theme tokens, as lanes and arrows or, below 34rem of diagram width, one row per step. A `mermaid`
 fence directly after it is its fallback, drawn only if the Kata fence is refused. QA Lesson 1 is
@@ -77,6 +81,13 @@ web). Until then the screenshot gate is where a refused Kata diagram fails.
 21 uncommitted files of another session's Q02 drafts. That session restored all 21 from its
 transcript by 17:10. The four order files among them were never in git until `.gitignore` line 8
 became `/data/` (it was `data/`, which matched the kit's `data/` folder too).
+
+After slice 2 (2026-11-24): `npm run screenshots` passes (3 Kata diagrams fitted and measured, 12
+Mermaid diagrams read, axe clean); server and web typecheck and lint pass. The full `npm test`
+failed 20 of 1896: 19 in `apps/video`, another session's uncommitted lesson-video work still in its
+failing-tests stage, and 1 in `lessonRegionNames.test.tsx` (a missing region), which failed 1 of
+10 runs alone; slice 2 changed no web source. The root `npm run typecheck` fails in `apps/video`
+for the same reason.
 
 After the Kata diagram slice (2026-11-20), under nvm's Node 24.12: `npm run typecheck`,
 `npm run lint`, `npm run format:check`, `npm run build` and `npm run screenshots` (33 routes × 3
@@ -108,11 +119,11 @@ lessons in the app (restart the dev server to pick up `qaae-q02-v1`), make the s
 checks, and decide whether to split the two longest new Q01 lessons. Optionally they listen to one
 lesson with NVDA or Narrator. Development next: bring the module syllabus's two-line Q02 entry up
 to date. One finding for the next QA reissue: `M001_Lesson_02` shows bash's "command not found" line
-without saying that Ubuntu words it differently. Development next: migrate the other two QA
-sequence diagrams (`LS-M002-02`, "What a program receives", whose Mermaid drawing is wider than its
-frame even at 1440, and `QAAE_Lesson_04`) and the four HTTP ones as Kata diagrams, then add the
-flowchart kind for the eight flowcharts. The owner can see QA Lesson 1's new diagram after
-restarting the dev server.
+without saying that Ubuntu words it differently. Development next: the four HTTP sequence
+diagrams (FSSE Lessons 1, 2, 5 and 11). The full-stack course has no editable source yet, so that
+starts with `npm run release:seed -- content/releases/http-first-fifteen-v1_0_1 content/source/fsse`
+(handbook step 1). Then the flowchart kind for the eight flowcharts. The owner can see the three
+new QA diagrams after restarting the dev server.
 
 ## Milestone 1 — Read the authored lessons faithfully (goal: the owner can read every released lesson — 1–15 since the FIRST-FIFTEEN release — in the app, in the authored wording and order)
 

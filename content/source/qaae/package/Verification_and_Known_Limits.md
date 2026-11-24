@@ -1,20 +1,45 @@
 # Verification and known limits
 
-What was checked for `QAAE-Q02@1.2.1-draft`, and what was not. Author rehearsal, independent
+What was checked for `QAAE-Q02@1.2.2-draft`, and what was not. Author rehearsal, independent
 review and automated checks only. No learner has used these lessons. The owner has not yet read the
 seven M002 lessons, or the four lessons Q01 added in `1.1.0-draft`.
 
 ## This release
 
-Built on 2026-11-20 with `npm run release:build` from `content/source/qaae/`, which the tool's own
+Built on 2026-11-24 with `npm run release:build` from `content/source/qaae/`, which the tool's own
 test rebuilds and compares with this package byte for byte
 (`apps/server/src/authoring/realQaaeSource.test.ts`).
 The build recomputed every hash and ran the app's importer on the result (`package-verification.json`).
 The app imports this release beside the full-stack release, serves every lesson with its activities
 (`apps/server/src/realQaaeRelease.test.ts`), and the screenshot gate opens each lesson at 375, 768 and
-1440 pixels in both schemes (`npm run screenshots`). `1.2.1-draft` changes only Lesson 1, whose
-diagram is now a Kata diagram; every other lesson, kit and activity is byte for byte
-`QAAE-Q02@1.2.0-draft`.
+1440 pixels in both schemes (`npm run screenshots`). `1.2.2-draft` changes only Lesson 4 and M002
+Lesson 2, whose diagrams are now Kata diagrams, their activities and the two kits that carry them;
+every other lesson, kit and activity is byte for byte `QAAE-Q02@1.2.1-draft`.
+
+## Lesson 4's and M002 Lesson 2's Kata diagrams (new in 1.2.2-draft)
+
+### Checked, 2026-11-24
+
+- **Same diagram, new drawing.** Each Kata diagram says what its Mermaid block says, step by step:
+  every message with the same sender, receiver, words and order, a note over one participant as a
+  step it takes on its own, and a note over two as an arrow from the first to the second, with the
+  note's words (`apps/web/src/markdown/kataLessons.test.tsx`). Lesson 4 has 11 steps, M002 Lesson 2
+  has 6. With the Kata fence removed, each lesson is `1.0.0-draft` apart from its `version`, `date`
+  and the one sentence named in the changelog, so the Mermaid blocks and the "In words:" paragraphs
+  are unchanged.
+- **Drawn in the page, not Mermaid.** Each page draws one Kata diagram and no diagram frame, and
+  Mermaid is never asked for it. In Chromium at 375, 768 and 1440 pixels in both schemes, each
+  diagram is no wider than the lesson column, nothing inside it scrolls sideways, and every kind of
+  text in it measures at least 4.5:1 on its background (`npm run screenshots`).
+- **The added content.** The phase names, the participants' notes, the key-step notes and the
+  captions restate the lessons' own text (Lesson 4 Section 5; M002 Lesson 2 Section 2), as
+  checked by their author. They add no claim the lessons do not make.
+
+### Not checked, 2026-11-24
+
+- No separate review session read the added phase names, notes and captions.
+- The kits' own tests were not rerun: the only change inside each kit is the injected lesson copy.
+- Firefox, WebKit and a screen reader, as for Lesson 1 below.
 
 ## Lesson 1's Kata diagram (new in 1.2.1-draft)
 

@@ -49,8 +49,9 @@ const schemes = ['light', 'dark'];
  * lessons 1, 2, 5, 6 and 11 all draw — lesson 2 joined the others when the 1.0.1 reissue accepted
  * CF-001 — and every other lesson (14 and 15 carry no fence) must load no Mermaid at all.
  *
- * `kata` is criterion KD20 in docs/specs/kata-diagrams.md: the lesson draws a Kata diagram, which
- * must fit its column at every width (tools/kata-diagram-checks.mjs).
+ * `kata` is criteria KD20 and KD24 in docs/specs/kata-diagrams.md: the lesson draws a Kata diagram,
+ * which must fit its column at every width (tools/kata-diagram-checks.mjs). QA Lessons 1 and 4 and
+ * Q02 Lesson 2 draw one.
  */
 const routes = [
   // The course list, then each course's dashboard (docs/specs/multi-course.md C10–C11).
@@ -61,11 +62,11 @@ const routes = [
   // The rest of Q01 (docs/specs/release-additions.md A11): each draws its diagram and offers its kit.
   { name: 'qa-lesson-02', path: '/courses/QAAE/lessons/LS-M001-01', diagram: 'drawn' },
   { name: 'qa-lesson-03', path: '/courses/QAAE/lessons/LS-M001-02', diagram: 'drawn' },
-  { name: 'qa-lesson-04', path: '/courses/QAAE/lessons/LS-Q01-02', diagram: 'drawn' },
+  { name: 'qa-lesson-04', path: '/courses/QAAE/lessons/LS-Q01-02', diagram: 'kata' },
   { name: 'qa-lesson-05', path: '/courses/QAAE/lessons/LS-Q01-03', diagram: 'drawn' },
   // Q02, the shared module M002 (ADR 0024): Lessons 1, 2, 4, 5 and 6 each draw one diagram.
   { name: 'qa-lesson-06', path: '/courses/QAAE/lessons/LS-M002-01', diagram: 'drawn' },
-  { name: 'qa-lesson-07', path: '/courses/QAAE/lessons/LS-M002-02', diagram: 'drawn' },
+  { name: 'qa-lesson-07', path: '/courses/QAAE/lessons/LS-M002-02', diagram: 'kata' },
   { name: 'qa-lesson-08', path: '/courses/QAAE/lessons/LS-M002-03', diagram: 'none' },
   { name: 'qa-lesson-09', path: '/courses/QAAE/lessons/LS-M002-04', diagram: 'drawn' },
   { name: 'qa-lesson-10', path: '/courses/QAAE/lessons/LS-M002-05', diagram: 'drawn' },

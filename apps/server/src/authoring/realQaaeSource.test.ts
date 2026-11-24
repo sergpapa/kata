@@ -16,7 +16,7 @@ import { readZip } from './zip.js';
  */
 
 const SOURCE = path.join(repoRoot, 'content/source/qaae');
-const COMMITTED = path.join(repoRoot, 'content/releases/qaae-q02-v1_0_1');
+const COMMITTED = path.join(repoRoot, 'content/releases/qaae-q02-v1_0_2');
 
 let parent: string;
 let out: string;
@@ -25,7 +25,7 @@ let outcome: BuildOutcome;
 // Building four kits is the slowest step of this project's suite, so the hook gets its own budget.
 beforeAll(() => {
   parent = fs.mkdtempSync(path.join(os.tmpdir(), 'kata-qaae-source-'));
-  out = path.join(parent, 'qaae-q02-v1_0_1');
+  out = path.join(parent, 'qaae-q02-v1_0_2');
   outcome = buildRelease(SOURCE, out);
 }, 60_000);
 
@@ -48,22 +48,22 @@ function filesUnder(root: string): string[] {
 }
 
 describe('the QA course’s source and its release (A9)', () => {
-  it('builds, changing QA Lesson 1 and nothing else (KD19)', () => {
+  it('builds, changing QA Lesson 4, M002 Lesson 2 and their kits and nothing else (KD24)', () => {
     expect(outcome.state, outcome.state === 'refused' ? outcome.reason : '').toBe('built');
     if (outcome.state !== 'built') return;
     const { changes } = outcome;
 
     expect(changes.release_id).toBe('QAAE-Q02');
-    expect(changes.previous_version).toBe('1.2.0-draft');
-    expect(changes.version).toBe('1.2.1-draft');
+    expect(changes.previous_version).toBe('1.2.1-draft');
+    expect(changes.version).toBe('1.2.2-draft');
     expect(changes.lessons.map((lesson) => [lesson.lesson_id, lesson.status])).toEqual([
-      ['LS-Q01-01', 'changed'],
+      ['LS-Q01-01', 'unchanged'],
       ['LS-M001-01', 'unchanged'],
       ['LS-M001-02', 'unchanged'],
-      ['LS-Q01-02', 'unchanged'],
+      ['LS-Q01-02', 'changed'],
       ['LS-Q01-03', 'unchanged'],
       ['LS-M002-01', 'unchanged'],
-      ['LS-M002-02', 'unchanged'],
+      ['LS-M002-02', 'changed'],
       ['LS-M002-03', 'unchanged'],
       ['LS-M002-04', 'unchanged'],
       ['LS-M002-05', 'unchanged'],
@@ -72,9 +72,9 @@ describe('the QA course’s source and its release (A9)', () => {
     ]);
     expect(changes.labs.map((lab) => [lab.lab_id, lab.status])).toEqual([
       ['M001-LAB-01', 'unchanged'],
-      ['QAAE-LAB-Q01-02', 'unchanged'],
+      ['QAAE-LAB-Q01-02', 'changed'],
       ['QAAE-LAB-Q01-03', 'unchanged'],
-      ['M002-LAB-01', 'unchanged'],
+      ['M002-LAB-01', 'changed'],
     ]);
     expect(changes.activities.status).toBe('changed');
   });

@@ -1,7 +1,7 @@
 ---
 document_id: QAAE-STUDENT-04
-version: "1.0.0-draft"
-date: "2026-11-19"
+version: "1.0.1-draft"
+date: "2026-11-24"
 audience: "Experienced manual testers starting test automation; no programming experience needed"
 module: Q01
 candidate_lesson_id: LS-Q01-02
@@ -339,6 +339,36 @@ You can read this without knowing the language. Before the tests, Playwright run
 
 Read this diagram from top to bottom. Time moves downward, and each arrow is an instruction or a message.
 
+```kata-diagram
+{
+  "kind": "sequence",
+  "participants": [
+    { "id": "you", "label": "You" },
+    { "id": "runner", "label": "Playwright Test", "note": "the test runner" },
+    { "id": "browser", "label": "Headless Chromium", "note": "a real browser with no window" },
+    { "id": "site", "label": "Practice site", "note": "the product under test" }
+  ],
+  "steps": [
+    { "phase": "Start the site" },
+    { "from": "you", "to": "runner", "say": "npx playwright test" },
+    { "from": "runner", "to": "site", "say": "Playwright Test starts the practice site with node site/server.mjs, and waits until it answers", "highlight": true, "note": "The webServer setting: the same command you typed by hand." },
+    { "phase": "Run the test" },
+    { "from": "runner", "to": "browser", "say": "Start, with a fresh tab" },
+    { "from": "runner", "to": "browser", "say": "The steps of the test, one by one" },
+    { "from": "browser", "to": "site", "say": "Requests for pages, and the booking" },
+    { "from": "site", "to": "browser", "say": "The pages, ending with the confirmation", "reply": true },
+    { "phase": "Check" },
+    { "from": "runner", "to": "browser", "say": "Is a Booking confirmed heading visible?" },
+    { "from": "browser", "to": "runner", "say": "Yes", "reply": true },
+    { "phase": "Clean up and report" },
+    { "from": "runner", "to": "browser", "say": "Close" },
+    { "from": "runner", "to": "site", "say": "Playwright Test stops the practice site" },
+    { "from": "runner", "to": "you", "say": "1 passed", "reply": true }
+  ],
+  "caption": { "lead": "The runner never talks to the site about the booking.", "text": "It only starts the site in step 2 and stops it in step 10. Everything about the booking goes from the browser to the site, in steps 5 and 6." }
+}
+```
+
 ```mermaid
 sequenceDiagram
     participant You
@@ -358,7 +388,7 @@ sequenceDiagram
     Runner-->>You: 1 passed
 ```
 
-The two wide boxes are things Playwright Test does to the practice site directly: starting it before the test and stopping it afterwards.
+Only two things go straight from Playwright Test to the practice site: starting it before the test and stopping it afterwards.
 
 In words: you give one command. Playwright Test starts the practice site and waits until it answers. It starts a headless Chromium with a fresh tab and sends it the test's steps one at a time. The browser asks the site for pages and sends the booking, and the site answers. Playwright asks the browser whether the heading is visible, hears yes, closes the browser, stops the site, and reports one pass.
 

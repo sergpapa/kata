@@ -1,7 +1,7 @@
 ---
 document_id: M002-STUDENT-02
-version: "1.0.0-draft"
-date: "2026-11-20"
+version: "1.0.1-draft"
+date: "2026-11-24"
 audience: "A learner with a working editor and Node.js who can move around folders in a terminal; no programming experience needed"
 module: M002
 candidate_lesson_id: LS-M002-02
@@ -128,7 +128,28 @@ The output is identical: two arguments, `[hello]` and `[world]`. The spaces were
 
 One detail about that command. The program the shell started is `node`. The shell handed Node.js three arguments: `show-args.mjs`, `hello` and `world`. Node.js takes its first argument to be the file of instructions to run, and hands the remaining ones on to that file's program. So there are two hand-overs, and `show-args.mjs` shows you the end of the chain. [Node.js: process.argv](https://nodejs.org/api/process.html#processargv)
 
-Read this diagram from top to bottom. The arrows are hand-overs, and the boxes at the side say what happens at that point.
+Read this diagram from top to bottom. The arrows are hand-overs. Between them, the diagram says what a program does on its own at that point.
+
+```kata-diagram
+{
+  "kind": "sequence",
+  "participants": [
+    { "id": "you", "label": "You" },
+    { "id": "shell", "label": "The shell", "note": "PowerShell, bash or zsh" },
+    { "id": "node", "label": "Node.js", "note": "the program the shell starts" },
+    { "id": "prog", "label": "show-args.mjs", "note": "the file Node.js runs" }
+  ],
+  "steps": [
+    { "from": "you", "to": "shell", "say": "One typed line, then Enter" },
+    { "from": "shell", "to": "shell", "say": "Takes the first word as the program name. Cuts the rest into arguments at the spaces", "highlight": true, "note": "The spaces are only places to cut. They are never handed over." },
+    { "from": "shell", "to": "node", "say": "Starts node and hands it a list of arguments" },
+    { "from": "node", "to": "node", "say": "Reads the first argument as the file of instructions to run" },
+    { "from": "node", "to": "prog", "say": "Hands on the remaining arguments" },
+    { "from": "prog", "to": "you", "say": "Prints the list it received", "reply": true }
+  ],
+  "caption": { "lead": "Two hand-overs.", "text": "The shell hands its list to Node.js in step 3, and Node.js hands the rest on in step 5. show-args.mjs shows you the end of the chain." }
+}
+```
 
 ```mermaid
 sequenceDiagram

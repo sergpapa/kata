@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.2.2-draft — 2026-11-24
+
+- Lesson 4 (`LS-Q01-02`) moves to `1.0.1-draft`. Section 5's diagram, "The whole run, in order", is
+  drawn as a Kata diagram (ADR 0025): the same nine messages, with the two notes about starting and
+  stopping the practice site drawn as arrows from Playwright Test to the site, grouped into four
+  phases. Step 2, starting the site, is the key step, and the caption says the runner talks to the
+  site only to start and stop it. One sentence changes, because it described the Mermaid drawing:
+  "The two wide boxes are things Playwright Test does to the practice site directly" now reads
+  "Only two things go straight from Playwright Test to the practice site". Its six activities move
+  to `lesson_version` `1.0.1-draft`, and `QAAE_First_Run_Kit_v1.zip`, which carries the lesson,
+  moves to `1.0.1-draft`.
+- M002 Lesson 2 (`LS-M002-02`) moves to `1.0.1-draft`. Section 2's diagram is drawn as a Kata
+  diagram: the same four messages, with the two notes drawn as steps the shell and Node.js take on
+  their own. Step 2, cutting the line at the spaces, is the key step. One sentence changes: "The
+  arrows are hand-overs, and the boxes at the side say what happens at that point" now reads "The
+  arrows are hand-overs. Between them, the diagram says what a program does on its own at that
+  point." Its five activities move to `lesson_version` `1.0.1-draft`, and
+  `Terminal_Practice_Kit_v1.zip`, which carries the lesson, moves to `1.0.1-draft`.
+- In both lessons the Mermaid block stays directly after the Kata diagram, unchanged, and is drawn
+  only if the Kata diagram cannot be. The "In words:" paragraphs are unchanged.
+- Changes no other lesson, kit or activity.
+
 ## 1.2.1-draft — 2026-11-20
 
 - Lesson 1 (`LS-Q01-01`) moves to `1.0.2-draft`. Section 6's diagram is drawn as a Kata diagram
