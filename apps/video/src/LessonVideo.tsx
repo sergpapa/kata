@@ -15,6 +15,9 @@ import { scriptLines } from './pipeline/timeline';
 import type { Timeline } from './pipeline/types';
 import { voiceKey } from './pipeline/voiceKey';
 import { CafeScene } from './scenes/CafeScene';
+import { CounterScene } from './scenes/CounterScene';
+import { HookScene } from './scenes/HookScene';
+import { MorphScene } from './scenes/MorphScene';
 import { End, Points, Question, Title } from './scenes/CardScenes';
 import { Contrast } from './scenes/ContrastScene';
 import { Protocol, Roles } from './scenes/ExchangeScenes';
@@ -55,6 +58,12 @@ function Scene({ spec }: { spec: SceneSpec }) {
       return <Points spec={spec} />;
     case 'end':
       return <End spec={spec} />;
+    case 'hook':
+      return <HookScene spec={spec} />;
+    case 'counter':
+      return <CounterScene spec={spec} />;
+    case 'morph':
+      return <MorphScene spec={spec} />;
   }
 }
 

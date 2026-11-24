@@ -2,6 +2,7 @@ import type { BeatSpec, LessonVideo } from '../pipeline/types';
 import type { SceneSpec } from '../scenes/specs';
 import { VIDEO } from '../theme';
 import { script as fsse01 } from './fsse-01/script';
+import { script as fsse01Preview } from './fsse-01-preview/script';
 
 export interface Lesson extends LessonVideo {
   script: readonly BeatSpec<SceneSpec>[];
@@ -29,6 +30,16 @@ export const lessons: Record<string, Lesson> = {
       7: 'The whole exchange',
       8: 'Where the comparison stops',
     },
+  },
+
+  /** Slice 1b: the opening redone in the engagement style, for the owner to judge first. */
+  'fsse-01-preview': {
+    name: 'fsse-lesson-01-preview',
+    label: 'Lesson 1',
+    script: fsse01Preview,
+    settings: { voice: 'af_heart', speed: 1 },
+    fps: VIDEO.fps,
+    sections: { 1: 'Asking for a menu', 2: 'Client and server' },
   },
 };
 

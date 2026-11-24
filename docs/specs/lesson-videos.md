@@ -231,3 +231,79 @@ read Lesson 1 from the pinned `http-first-fifteen-v1_0_1` folder. It now reads L
 FSSE course's configured release (`loadConfig`), the same way the server's tests find the
 current release. So a reissue that changes Lesson 1's messages or diagram fails here until the
 video follows. It passes against 1.0.2-draft. This makes the test stricter, not weaker.
+
+## Slice 1b — engagement pass (prototype: the first ~90 seconds)
+
+**Why.** The owner watched slice 1's video on 2026-11-24 and made four points.
+
+- The narration reads on-screen text aloud. The three free-form asks are an example: the viewer
+  understands them from the picture.
+- The video is slides that fade, not motion.
+- The voice often runs with no change on screen. The title card holds for about 10 s while the
+  narration is already in the café.
+- The narration is flat and monotone.
+
+The owner chose to try ElevenLabs. Their key is in the root `.env`, which is gitignored. The key
+cannot read the account (it lacks `user_read`, `voices_read` and `models_read`), so the allowance
+was not checked. The owner reports a large unused allowance this month.
+
+**Voice bake-off (2026-11-24, approved by the owner).** Three lines in the new style were voiced
+with voice `umwdC76NumBsGtudno3p` in Eleven v3 (with emotion tags) and Multilingual v2, plus
+Kokoro `af_heart` and `bm_george` for free. ElevenLabs charged 311 characters, against an estimate
+of about 700. The files are in `apps/video/out/bakeoff/`. The owner picks the voice. The full
+ElevenLabs voicing needs its own approval, with its character count stated first.
+
+**Scope.** This pass is a prototype of the opening, so the owner can judge the new style before
+every scene is redone. It is a separate composition, `fsse-lesson-01-preview`, rendered with
+`npm run video:render -- fsse-01-preview`. The slice 1 video stays as it is until the full
+rewrite replaces it.
+
+### Acceptance criteria
+
+- [ ] **E1. Every sentence changes the picture.** Every line names a cue that its scene uses.
+- [ ] **E2. The voice never reads the screen.** No spoken line shares 4 or more words in a row
+      with text its scene shows. No line reads aloud a whole on-screen phrase of two words or
+      more that is shorter than that, such as "menu please". Single words, like a chip that says
+      "path", are exempt, because the voice must be able to name the term. Highlight `match` fragments are pointers, not screen text.
+- [ ] **E3. It opens on the action.** There is no title card. The first beat is a hook: a click
+      on Menu, and the list arriving. The lesson's title appears as a lower third.
+- [ ] **E4. The analogy turns into the protocol.** On screen, the café's question becomes the
+      lesson's `GET /menu` request and the menu card becomes the lesson's `200 OK` response,
+      both byte for byte.
+- [ ] **E5. Messages travel.** The request and the response move between the two parties as
+      objects. Checked on rendered stills.
+- [ ] **E6. Sound.** A short effect marks each send, arrival and click, mixed well under the
+      voice. The effects are generated in code by `ffmpeg`, so they carry no licence.
+- [ ] **E7. Length.** The preview runs 60 to 100 seconds. It is estimated before voicing at
+      Kokoro's measured rate.
+
+E1 and E2 apply to the preview now, and to the full script when it is rewritten.
+
+### 2026-11-24 — slice 1b prototype built
+
+- **Red tests:** `scriptRules.test.ts` covers E1 and E2, and `fsse-01-preview/script.test.ts`
+  covers E1–E4 and E7. test-guardian PRE returned FAIL with 8 findings. All were addressed by
+  adding tests:
+  - a highlight test that would fail if `match` counted as screen text;
+  - whole words only, never part of a word ("menus pleased");
+  - curly against straight apostrophes, hyphens, accents and digits;
+  - the `run` parameter honoured, and the offending line named in a multi-line beat;
+  - cues inside arrays, a `rescue` key that is not a cue, a beat with no lines;
+  - E3 checking the click, list and title cues and the title's text;
+  - E4 checking the café side of the morph.
+
+  One honesty note: `scriptRules.ts` was written while test-guardian ran. The added tests then
+  passed against it unchanged, so they were not seen failing first.
+
+- **Decision:** single words are exempt from E2's whole-phrase rule. A chip that says "path"
+  names a term the voice must be able to say.
+- **Built:**
+  - three scene kinds: `hook` (click, list, pull-back with messages travelling, a lower-third
+    title), `counter` (illustrated café, the question flying to the counter and the menu card
+    flying back, a round-trip replay, silence) and `morph` (café to browser and server program,
+    question to `GET /menu`, card to `200 OK`);
+  - illustrated figures;
+  - sound effects synthesised by ffmpeg (`npm run sfx -w @kata/video`, committed in
+    `public/sfx/`).
+- **Length:** 73 s with Kokoro `af_heart`. ElevenLabs will set the final timing once the owner
+  picks a voice.

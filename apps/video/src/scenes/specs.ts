@@ -122,6 +122,53 @@ export interface EndScene {
   questionsCue: string;
 }
 
+/**
+ * The opening hook (slice 1b): a browser on the café's site, a click on its menu button, the drinks
+ * arriving, then the picture opening out to show the two programs that talked, and the lesson's
+ * title as a lower third.
+ */
+export interface HookScene {
+  kind: 'hook';
+  site: string;
+  button: string;
+  items: string[];
+  clickCue: string;
+  listCue: string;
+  splitCue: string;
+  /** The answer travelling back from the server program to the browser. */
+  answerCue: string;
+  title: { eyebrow: string; text: string; cue: string };
+}
+
+/**
+ * The café counter, with messages that travel (slice 1b). The question flies from you to the
+ * counter; the reply and the menu card fly back. A tag pins a name on a message in flight's
+ * resting place. `silence` empties the counter and lets the question arrive to no one.
+ */
+export interface CounterScene {
+  kind: 'counter';
+  enterCue?: string;
+  ask: { text: string; cue?: string };
+  reply?: { text: string; cue?: string };
+  card?: { title: string; items: string[]; cue?: string };
+  tags?: { on: 'ask' | 'reply'; text: string; cue: string }[];
+  silence?: { cue: string; note: string; noteCue: string };
+  /** Replays the round trip, question out and card back, while the pattern is named. */
+  tripCue?: string;
+}
+
+/**
+ * The bridge from the analogy to the protocol (slice 1b): you become a browser, the counter a
+ * server program, the question the lesson's request and the menu card its response.
+ */
+export interface MorphScene {
+  kind: 'morph';
+  webCue: string;
+  request: { ask: string; message: string; cue: string };
+  response: { title: string; items: string[]; message: string; cue: string };
+  summary: { text: string; cue: string };
+}
+
 export type SceneSpec =
   | TitleScene
   | CafeScene
@@ -132,4 +179,7 @@ export type SceneSpec =
   | ContrastScene
   | SequenceScene
   | PointsScene
-  | EndScene;
+  | EndScene
+  | HookScene
+  | CounterScene
+  | MorphScene;
