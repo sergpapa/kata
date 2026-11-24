@@ -1,0 +1,190 @@
+import { describe, expect, it } from 'vitest';
+import type { Timeline } from '../pipeline/types';
+import { findOverruns, mapBox, recordingOffsetFrames, scheduleActions } from './schedule';
+import type { Area, RecordingBeat } from './types';
+
+const beats: RecordingBeat[] = [
+  {
+    id: 'open',
+    section: 3,
+    scene: { kind: 'recording' },
+    lines: [
+      { text: 'Here is the page.', action: { kind: 'goto', path: '/cafe' } },
+      { text: 'Open the Network tab.', action: { kind: 'openNetwork' } },
+    ],
+  },
+  {
+    id: 'load',
+    section: 4,
+    scene: { kind: 'recording' },
+    lines: [{ text: 'Reload.', action: { kind: 'reload' } }],
+  },
+];
+
+const timeline: Timeline = {
+  fps: 30,
+  durationInFrames: 400,
+  beats: [
+    {
+      id: 'open',
+      from: 0,
+      durationInFrames: 200,
+      cues: {},
+      lines: [
+        { id: 'open.1', text: 'Here is the page.', from: 9, durationInFrames: 60 },
+        { id: 'open.2', text: 'Open the Network tab.', from: 77, durationInFrames: 90 },
+      ],
+    },
+    {
+      id: 'load',
+      from: 200,
+      durationInFrames: 200,
+      cues: {},
+      lines: [{ id: 'load.1', text: 'Reload.', from: 9, durationInFrames: 30 }],
+    },
+  ],
+};
+
+describe('scheduleActions (R3: the voice sets the schedule)', () => {
+  it('runs each action at its line’s start, in milliseconds from the plan’s start', () => {
+    const schedule = scheduleActions(beats, timeline);
+    expect(schedule.map(({ lineId, action }) => ({ lineId, action }))).toEqual([
+      { lineId: 'open.1', action: { kind: 'goto', path: '/cafe' } },
+      { lineId: 'open.2', action: { kind: 'openNetwork' } },
+      { lineId: 'load.1', action: { kind: 'reload' } },
+    ]);
+    const expected = [9, 77, 209].map((frame) => (frame * 1000) / 30);
+    schedule.forEach((s, i) => expect(s.atMs).toBeCloseTo(expected[i]!, 6));
+  });
+
+  it('uses the timeline’s own frame rate', () => {
+    const at24 = { ...timeline, fps: 24 };
+    const expected = [9, 77, 209].map((frame) => (frame * 1000) / 24);
+    scheduleActions(beats, at24).forEach((s, i) => expect(s.atMs).toBeCloseTo(expected[i]!, 6));
+  });
+
+  it('refuses a timeline whose lines go backwards, naming the line', () => {
+    const first = timeline.beats[0]!;
+    const backwards: Timeline = {
+      ...timeline,
+      beats: [
+        { ...first, lines: [first.lines[0]!, { ...first.lines[1]!, from: 5 }] },
+        timeline.beats[1]!,
+      ],
+    };
+    expect(() => scheduleActions(beats, backwards)).toThrow(/open\.2/);
+  });
+
+  it('refuses a timeline built from a different script, naming where it differs', () => {
+    const [first, second] = [timeline.beats[0]!, timeline.beats[1]!];
+    const stale = { ...timeline, beats: [first] };
+    expect(() => scheduleActions(beats, stale)).toThrow(/timeline/i);
+    const renamed = { ...timeline, beats: [{ ...first, id: 'other' }, second] };
+    expect(() => scheduleActions(beats, renamed)).toThrow(/open/);
+    const fewer = { ...timeline, beats: [{ ...first, lines: first.lines.slice(0, 1) }, second] };
+    expect(() => scheduleActions(beats, fewer)).toThrow(/open/);
+    const reworded = {
+      ...timeline,
+      beats: [first, { ...second, lines: [{ ...second.lines[0]!, text: 'Something else.' }] }],
+    };
+    expect(() => scheduleActions(beats, reworded)).toThrow(/load\.1/);
+  });
+});
+
+describe('recordingOffsetFrames (R4: recordings line up)', () => {
+  it('skips the frames a recording captured before the plan started', () => {
+    // Created 1.5 s before the plan began: the first 45 frames at 30 fps come before the plan.
+    expect(recordingOffsetFrames(10_000, 11_500, 30)).toBe(45);
+    expect(recordingOffsetFrames(10_000, 10_000, 30)).toBe(0);
+  });
+
+  it('rounds to the nearest frame', () => {
+    expect(recordingOffsetFrames(0, 1_010, 30)).toBe(30);
+    expect(recordingOffsetFrames(0, 1_020, 30)).toBe(31);
+  });
+
+  it('refuses a plan that started before its recording existed', () => {
+    expect(() => recordingOffsetFrames(12_000, 11_000, 30)).toThrow(/before/);
+  });
+});
+
+describe('mapBox (R5: outlines sit on what they point at)', () => {
+  const devtools: Area = {
+    x: 800,
+    y: 0,
+    width: 1120,
+    height: 1080,
+    recordedWidth: 1120,
+    recordedHeight: 1080,
+  };
+
+  it('moves a box from recording pixels into the composite and adds the margin', () => {
+    expect(mapBox({ x: 100, y: 200, width: 50, height: 20 }, devtools, 6)).toEqual({
+      x: 894,
+      y: 194,
+      width: 62,
+      height: 32,
+    });
+  });
+
+  it('scales each axis by its own factor, then moves the box, then adds the margin in composite pixels', () => {
+    // x scales by 960/1920 = 0.5, y by 540/1350 = 0.4; the area starts at (100, 50).
+    const shown: Area = {
+      x: 100,
+      y: 50,
+      width: 960,
+      height: 540,
+      recordedWidth: 1920,
+      recordedHeight: 1350,
+    };
+    expect(mapBox({ x: 200, y: 250, width: 100, height: 50 }, shown, 4)).toEqual({
+      x: 196,
+      y: 146,
+      width: 58,
+      height: 28,
+    });
+  });
+
+  it('gives a box entirely outside the area no size, never a negative one', () => {
+    const outside = mapBox({ x: 3000, y: 3000, width: 10, height: 10 }, devtools, 6);
+    expect(outside.width).toBe(0);
+    expect(outside.height).toBe(0);
+  });
+
+  it('clamps the outline to the area its recording occupies', () => {
+    expect(mapBox({ x: -20, y: 1070, width: 1200, height: 40 }, devtools, 6)).toEqual({
+      x: 800,
+      y: 1064,
+      width: 1120,
+      height: 16,
+    });
+  });
+});
+
+describe('findOverruns (R8: an action may not run into the next line)', () => {
+  const schedule = [
+    { lineId: 'a.1', atMs: 0, action: { kind: 'focus' } as const },
+    { lineId: 'a.2', atMs: 1000, action: { kind: 'focus' } as const },
+    { lineId: 'a.3', atMs: 2000, action: { kind: 'focus' } as const },
+  ];
+
+  it('names nothing when every action finished by the time the next line began', () => {
+    expect(findOverruns(schedule, [400, 1999, 2500])).toEqual([]);
+    // Finishing exactly as the next line starts is not running into it.
+    expect(findOverruns(schedule, [1000, 2000, 2500])).toEqual([]);
+  });
+
+  it('never names the last line, however long its action took, and names nothing for no lines', () => {
+    expect(findOverruns(schedule, [10, 20, 999_999])).toEqual([]);
+    expect(findOverruns([], [])).toEqual([]);
+  });
+
+  it('names each line whose action was still running when the next line began', () => {
+    expect(findOverruns(schedule, [1001, 1500, 2500])).toEqual(['a.1']);
+    expect(findOverruns(schedule, [1200, 2100, 9000])).toEqual(['a.1', 'a.2']);
+  });
+
+  it('refuses a list of finish times that does not match the schedule', () => {
+    expect(() => findOverruns(schedule, [1, 2])).toThrow(/3.*2|2.*3/);
+  });
+});
