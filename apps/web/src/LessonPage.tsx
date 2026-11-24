@@ -4,12 +4,13 @@ import { LessonMarkdown, type OutlineEntry } from './markdown/LessonMarkdown.js'
 import { CourseScope, courseApi } from './course.js';
 import { BackToLessons, NeighbourNav, type LessonNeighbour } from './LessonNav.js';
 import { useReportLessonOutline, useReportPageName } from './Shell.js';
-import { ActivityPanel } from './activities/ActivityPanel.js';
 import { FeedbackScope } from './activities/feedbackScope.js';
 import type { LessonFeedback } from './activities/feedbackTypes.js';
 import type { LessonContext } from './activities/recoveryFile.js';
 import type { UnplacedActivity } from './activities/placeActivities.js';
 import { LabKitPanel } from './LabKitPanel.js';
+import { FactList } from './LessonFacts.js';
+import { sameActivities, UnplacedActivities } from './activities/UnplacedActivities.js';
 import type {
   ImportFailure,
   LabKit,
@@ -31,74 +32,6 @@ export interface LessonFact {
 export interface LessonDetail extends LessonSummary {
   readonly facts: readonly LessonFact[];
   readonly bodyMarkdown: string;
-}
-
-/**
- * Whether two reports name the same activities, unplaced for the same reasons. The renderer hands
- * back a fresh array every pass, so without this the page would store each one and re-render for
- * ever.
- */
-function sameActivities(
-  left: readonly UnplacedActivity[],
-  right: readonly UnplacedActivity[],
-): boolean {
-  return (
-    left.length === right.length &&
-    left.every(
-      (entry, index) =>
-        entry.activity.activityId === right[index]?.activity.activityId &&
-        entry.reason === right[index]?.reason,
-    )
-  );
-}
-
-/**
- * The activities the body could not carry, at the foot of the lesson rather than dropped.
- *
- * This is the guard path, not the expected one: all 45 activities in the shipped release name a
- * heading their lesson has. A release that renames one still reads, and the reader is told which
- * section the activity was written for (docs/specs/activity-placement.md, U1–U3).
- */
-function UnplacedActivities({
-  unplaced,
-  responses,
-  lessonContext,
-}: {
-  readonly unplaced: readonly UnplacedActivity[];
-  readonly responses: readonly StoredResponse[];
-  readonly lessonContext: LessonContext;
-}) {
-  if (unplaced.length === 0) return null;
-
-  return (
-    <section className="activity-foot" aria-label="Activities with no section on this page">
-      {unplaced.map(({ activity, reason }) => (
-        <ActivityPanel
-          key={activity.activityId}
-          activity={activity}
-          headingText={null}
-          notPlaced={reason}
-          responses={responses}
-          lessonContext={lessonContext}
-        >
-          {/* The one place the prompt is rendered, and only when the section is genuinely absent.
-              An ambiguous heading means the section IS on the page — twice — so showing the
-              prompt would put the authored excerpt there a third time, which is exactly what the
-              activity file's own presentation rule forbids. No ids either: a second Markdown pass
-              slugs independently of the body's. */}
-          {reason === 'heading_missing' && (
-            <div className="activity-prompt">
-              <LessonMarkdown
-                markdown={activity.promptMarkdown}
-                headingIds={false}
-                place={`the prompt for ${activity.title}`}
-              />
-            </div>
-          )}
-        </ActivityPanel>
-      ))}
-    </section>
-  );
 }
 
 type LessonView =
@@ -163,55 +96,6 @@ function toLessonView(result: ApiResult, candidateLessonId: string): LessonView 
     };
   }
   return { state: 'unavailable', reason: 'The app answered in a shape this page cannot read.' };
-}
-
-/**
- * The author's own `status` caveat is lifted out and always visible. On Lesson 1 it reads "not yet
- * learner-tested", and the brief's no-overstated-claims rule makes that the one fact here that
- * cannot be behind a disclosure.
- *
- * The rest — audience, prerequisites, outcomes, scope — is useful but is not the lesson. Left
- * expanded it pushed the first sentence of Lesson 2 more than a screen and a half down a phone,
- * so the reader tapped a title and saw no lesson at all.
- */
-function FactList({ facts }: { readonly facts: readonly LessonFact[] }) {
-  const status = facts.find((fact) => fact.key === 'status');
-  const rest = facts.filter((fact) => fact.key !== 'status');
-
-  return (
-    <>
-      {status?.text && (
-        <p className="lesson-status">
-          <span className="lesson-status-label">Status</span>{' '}
-          <span className="lesson-status-text">{status.text}</span>
-        </p>
-      )}
-
-      {rest.length > 0 && (
-        <details className="lesson-facts-panel">
-          <summary>About this lesson</summary>
-          <dl>
-            {rest.map((fact) => (
-              <div key={fact.key} className="lesson-fact">
-                <dt>{fact.label}</dt>
-                <dd>
-                  {fact.kind === 'list' ? (
-                    <ul>
-                      {(fact.items ?? []).map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  ) : (
-                    fact.text
-                  )}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </details>
-      )}
-    </>
-  );
 }
 
 /**

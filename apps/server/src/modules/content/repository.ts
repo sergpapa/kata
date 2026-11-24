@@ -289,13 +289,6 @@ export function loadActivitySetText(db: Db, releaseRowId: number): string | unde
 }
 
 /**
- * One lab kit of one release, by the id the manifest gave it.
- *
- * Looked up rather than resolved: the caller hands over whatever arrived in the URL, and an id with
- * a traversal in it finds no row instead of becoming a path. Scoped to `releaseRowId` for the same
- * reason `loadLesson` is — a kit that advanced a version is a new row beside the old one.
- */
-/**
  * The kit's own row, without the sharing list.
  *
  * Split from `loadLabKit` because the download path needs three columns and the sharing list costs
@@ -327,39 +320,30 @@ export function loadLabKitRow(
   };
 }
 
+/**
+ * One lab kit of one release, by the id the manifest gave it.
+ *
+ * Looked up rather than resolved: the caller hands over whatever arrived in the URL, and an id with
+ * a traversal in it finds no row instead of becoming a path. Scoped to `releaseRowId` for the same
+ * reason `loadLesson` is — a kit that advanced a version is a new row beside the old one.
+ */
 export function loadLabKit(db: Db, releaseRowId: number, labId: string): StoredLabKit | undefined {
-  const row = db
-    .prepare(
-      `SELECT lab_id, lab_version, source_path, sha256, byte_size
-         FROM content_lab_kit
-        WHERE release_row_id = ? AND lab_id = ?`,
-    )
-    .get(releaseRowId, labId) as LabKitRow | undefined;
+  const row = loadLabKitRow(db, releaseRowId, labId);
   if (!row) return undefined;
-
+  // Read off the lessons that actually name this kit, in reading order, rather than off the
+  // manifest's own `lesson_ids` list. The importer already refuses a release where those two
+  // disagree, and this way the panel names what the app holds rather than what it was told.
+  const lessons = db
+    .prepare(
+      `SELECT display_order, candidate_lesson_id FROM content_lesson
+        WHERE release_row_id = ? AND lab_id = ? ORDER BY display_order`,
+    )
+    .all(releaseRowId, labId) as LabLessonRow[];
   return {
-    labId: row.lab_id,
-    version: row.lab_version,
-    // POSIX basename explicitly: a release is a portable package whose manifest paths are written
-    // with forward slashes whatever machine reads them.
-    fileName: path.posix.basename(row.source_path),
-    sourcePath: row.source_path,
-    sha256: row.sha256,
-    byteSize: row.byte_size,
-    // Read off the lessons that actually name this kit, in reading order, rather than off the
-    // manifest's own `lesson_ids` list. The importer already refuses a release where those two
-    // disagree, and this way the panel names what the app holds rather than what it was told.
-    lessons: db
-      .prepare(
-        `SELECT display_order, candidate_lesson_id
-           FROM content_lesson
-          WHERE release_row_id = ? AND lab_id = ?
-          ORDER BY display_order`,
-      )
-      .all(releaseRowId, labId)
-      .map((lesson) => ({
-        order: (lesson as LabLessonRow).display_order,
-        candidateLessonId: (lesson as LabLessonRow).candidate_lesson_id,
-      })),
+    ...row,
+    lessons: lessons.map((l) => ({
+      order: l.display_order,
+      candidateLessonId: l.candidate_lesson_id,
+    })),
   };
 }

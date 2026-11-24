@@ -59,4 +59,17 @@ export default tseslint.config(
     files: ['apps/web/src/**/*.{ts,tsx}', 'tools/**/*.mjs'],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
+  {
+    // CLAUDE.md caps a file at ~350 lines. Three slices in a row (export, Kata diagrams, lesson
+    // videos) only found an oversized file at review and paid for a split commit, so the cap is
+    // checked while the file is written. Application source fails the lint; tests and tools/ only
+    // warn, because 20 test files and tools/screenshots.mjs are already over and get split as
+    // they are next touched (retro, 2026-11-24).
+    files: ['apps/*/src/**/*.{ts,tsx}', 'apps/*/tools/**/*.ts'],
+    rules: { 'max-lines': ['error', { max: 350 }] },
+  },
+  {
+    files: ['**/*.test.{ts,tsx}', 'tools/**/*.mjs'],
+    rules: { 'max-lines': ['warn', { max: 350 }] },
+  },
 );
