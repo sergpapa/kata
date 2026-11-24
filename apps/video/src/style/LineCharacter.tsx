@@ -1,3 +1,5 @@
+import { paperColor } from '../theme';
+
 /**
  * The line-art character (owner's chosen style, 2026-11-24): outlines with one solid fill for the
  * trousers, round glasses, long tube arms. Every moving part is its own group rotating about a
@@ -16,10 +18,10 @@ export interface LineTheme {
 }
 
 export const PAPER: LineTheme = {
-  paper: '#fde4bd',
-  ink: '#17233f',
-  fill: '#fde4bd',
-  accent: '#c7e05a',
+  paper: paperColor.paper,
+  ink: paperColor.ink,
+  fill: paperColor.paper,
+  accent: paperColor.accent,
 };
 export const NIGHT: LineTheme = {
   paper: '#0d1423',
@@ -147,7 +149,16 @@ function Arm({
  * caller positions it with a `transform`. Facing the viewer, turned slightly to its left (our
  * right), where the counter will be.
  */
-export function LineCharacter({ pose, theme }: { pose: Pose; theme: LineTheme }) {
+export function LineCharacter({
+  pose,
+  theme,
+  barista = false,
+}: {
+  pose: Pose;
+  theme: LineTheme;
+  /** The person behind the counter: the same character in an apron of the accent colour. */
+  barista?: boolean;
+}) {
   const { draw } = pose;
   const blink = Math.max(0.08, pose.eyes);
   return (
@@ -192,6 +203,16 @@ export function LineCharacter({ pose, theme }: { pose: Pose; theme: LineTheme })
           strokeLinejoin="round"
           {...drawn(draw)}
         />
+        {barista && (
+          <path
+            d="M-40 -120 h80 v120 h-80z M-28 -150 v30 M28 -150 v30"
+            fill={theme.accent}
+            stroke={theme.ink}
+            strokeWidth={STROKE}
+            strokeLinejoin="round"
+            opacity={draw}
+          />
+        )}
         <g transform={`translate(0 -228) rotate(${pose.head})`}>
           <circle
             cx={-46}

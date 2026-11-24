@@ -307,3 +307,33 @@ E1 and E2 apply to the preview now, and to the full script when it is rewritten.
     `public/sfx/`).
 - **Length:** 73 s with Kokoro `af_heart`. ElevenLabs will set the final timing once the owner
   picks a voice.
+
+### 2026-11-24 — the owner's choices, and the preview redrawn
+
+**Choices.**
+
+- **Look:** paper. Navy line art on cream, with one lime accent (`paperColor` in `theme.ts`).
+- **Character:** the line-art figure from the style test, with a barista variant in an apron.
+- **Voice:** Microsoft's `en-US-AndrewMultilingualNeural` through edge-tts, at speed 1.05. It is
+  free and keyless, through the consumer Edge endpoint, which is fine for a personal project.
+  Azure Speech sells the same voices under a licence if the videos are ever sold.
+
+ElevenLabs was set aside. Its Multilingual v2 sounded best but read about 45% slower (12.4 s
+against 8.1–8.7 s for line 1), and the bake-off cost 333 credits by the owner's dashboard (the
+response headers said 311).
+
+**Built:**
+
+- `tools/edge.ts`, with tests for which engine speaks a voice and for the rate format. The free
+  endpoint answered one line in 21 with `NoAudioReceived`, and a second request for the same line
+  succeeded, so that one error gets up to 3 attempts. Any other error stops the run.
+- The preview's hook, counter and morph scenes redrawn in line art:
+  - The customer walks in and draws on, then asks with an anticipated, overshooting arm.
+  - The question flies to the counter, and the barista reaches and the menu card flies into your
+    hand.
+  - On the empty counter the barista walks off and you shrug.
+- Lessons carry a `look` (`paper` or `dark`), and the stage follows it.
+- The dark blob figures (`Figures.tsx`) are deleted. The new 350-line lint split `LineProps.tsx`
+  into props and text-bearing props.
+
+The preview now runs 67.6 s in Andrew's voice.

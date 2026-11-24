@@ -1,18 +1,40 @@
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
-import { color, font, size } from '../theme';
-import { ServerBox } from './Drawings';
-import { Cursor, Envelope } from './Figures';
+import { LineBrowser, LineCursor, LineEnvelope, LineServer } from '../style/LineProps';
+import { font, paperColor as c, size } from '../theme';
 import { fadeIn, fadeUp, useCue, useCueFrame } from './motion';
 import { Sfx, travel } from './Sfx';
 import type { HookScene as Spec } from './specs';
 
-const BROWSER = { left: 360, top: 140, width: 1200, height: 680 };
+const BROWSER = { left: 360, top: 130, width: 1200, height: 690 };
 /** Where the pointer's tip lands: the lower right of the Menu button, clear of its label. */
-const BUTTON = { x: 1458, y: 284 };
+const BUTTON = { x: 1462, y: 288 };
+
+/** A line-drawn cup, the café's logo on its own site. */
+function Cup() {
+  return (
+    <svg viewBox="0 0 90 70" width={90} height={70}>
+      <path
+        d="M8 14 h56 v22 a28 28 0 0 1 -56 0z"
+        fill={c.card}
+        stroke={c.ink}
+        strokeWidth={5}
+        strokeLinejoin="round"
+      />
+      <path d="M64 22 a12 12 0 0 1 0 24" fill="none" stroke={c.ink} strokeWidth={5} />
+      <path
+        d="M24 4 q6 4 0 8 M40 4 q6 4 0 8"
+        fill="none"
+        stroke={c.ink}
+        strokeWidth={4}
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
 
 /**
- * The opening hook (E3). A browser fills the frame; the pointer clicks Menu and the drinks
- * arrive. Then the camera pulls back to show what the viewer never sees: the browser's message
+ * The opening hook (E3), on paper. A browser fills the frame; the pointer clicks Menu and the
+ * drinks arrive. The camera pulls back to show what the viewer never sees: the browser's message
  * travelling to the café's server program and the answer travelling back. The lesson's title
  * lands as a lower third instead of a card, so nothing stops for it.
  */
@@ -20,13 +42,14 @@ export function HookScene({ spec }: { spec: Spec }) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const click = useCueFrame(spec.clickCue);
+  const listAt = useCueFrame(spec.listCue);
   const list = useCue(spec.listCue);
   const split = useCue(spec.splitCue, 24);
   const splitAt = useCueFrame(spec.splitCue);
   const answerAt = useCueFrame(spec.answerCue);
+  const titleAt = useCueFrame(spec.title.cue);
   const title = useCue(spec.title.cue, 18);
 
-  // The pointer glides onto the button over the 20 frames before the click, then presses.
   const glide = interpolate(frame, [click - 22, click - 2], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -35,13 +58,12 @@ export function HookScene({ spec }: { spec: Spec }) {
   const pressed = frame >= click && frame < click + 5;
   const ripple = spring({ frame: frame - click, fps, config: { damping: 30 } });
 
-  // Camera: the browser shrinks to the left so the server program can appear on the right.
   const scale = interpolate(split, [0, 1], [1, 0.55]);
   const shiftX = interpolate(split, [0, 1], [0, -440]);
   const shiftY = interpolate(split, [0, 1], [0, -40]);
 
-  const out = travel(frame, splitAt + 14, 26, { x: 880, y: 420 }, { x: 1370, y: 420 });
-  const back = travel(frame, answerAt + 6, 26, { x: 1370, y: 470 }, { x: 880, y: 470 });
+  const out = travel(frame, splitAt + 14, 26, { x: 880, y: 400 }, { x: 1380, y: 400 });
+  const back = travel(frame, answerAt + 6, 26, { x: 1380, y: 470 }, { x: 880, y: 470 });
 
   return (
     <>
@@ -53,72 +75,32 @@ export function HookScene({ spec }: { spec: Spec }) {
           transformOrigin: '50% 50%',
         }}
       >
-        <div
-          style={{
-            position: 'absolute',
-            ...BROWSER,
-            borderRadius: 22,
-            border: `4px solid ${color.blueText}`,
-            background: color.panel,
-            overflow: 'hidden',
-          }}
-        >
-          <div
-            style={{
-              height: 56,
-              background: color.panelEdge,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
-              padding: '0 22px',
-            }}
-          >
-            {[0, 1, 2].map((i) => (
-              <span
-                key={i}
-                style={{ width: 16, height: 16, borderRadius: '50%', background: color.muted }}
-              />
-            ))}
-            <span
-              style={{
-                marginLeft: 24,
-                padding: '6px 22px',
-                borderRadius: 999,
-                background: color.bg,
-                fontFamily: font.mono,
-                fontSize: size.chip,
-                color: color.muted,
-              }}
-            >
-              {spec.site}
-            </span>
-          </div>
+        <LineBrowser site={spec.site} style={BROWSER}>
           <div
             style={{
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              padding: '30px 50px',
+              padding: '26px 50px',
             }}
           >
-            <span style={{ fontFamily: font.display, fontSize: size.heading, fontWeight: 700 }}>
-              ☕
-            </span>
+            <Cup />
             <span
               style={{
-                padding: '14px 34px',
+                padding: '12px 34px',
                 borderRadius: 14,
+                border: `5px solid ${c.ink}`,
                 fontFamily: font.display,
                 fontSize: size.body,
                 fontWeight: 700,
-                background: frame >= click ? color.lime : color.panelEdge,
-                color: frame >= click ? color.limeInk : color.ink,
+                color: c.ink,
+                background: frame >= click ? c.accent : c.card,
               }}
             >
               {spec.button}
             </span>
           </div>
-          <div style={{ padding: '10px 80px', display: 'flex', flexDirection: 'column', gap: 22 }}>
+          <div style={{ padding: '6px 80px', display: 'flex', flexDirection: 'column', gap: 20 }}>
             {spec.items.map((item, i) => {
               const p = Math.max(0, Math.min(1, list * 3 - i * 0.6));
               return (
@@ -128,20 +110,27 @@ export function HookScene({ spec }: { spec: Spec }) {
                     ...fadeUp(p, 30),
                     fontFamily: font.display,
                     fontSize: size.heading,
+                    color: c.ink,
                     display: 'flex',
                     gap: 28,
                     alignItems: 'center',
                   }}
                 >
                   <span
-                    style={{ width: 18, height: 18, borderRadius: '50%', background: color.lime }}
+                    style={{
+                      width: 20,
+                      height: 20,
+                      borderRadius: '50%',
+                      background: c.accent,
+                      border: `4px solid ${c.ink}`,
+                    }}
                   />
                   {item}
                 </div>
               );
             })}
           </div>
-        </div>
+        </LineBrowser>
         {frame >= click && frame < click + 20 && (
           <div
             style={{
@@ -151,54 +140,50 @@ export function HookScene({ spec }: { spec: Spec }) {
               width: 120 * ripple,
               height: 120 * ripple,
               borderRadius: '50%',
-              border: `4px solid ${color.lime}`,
+              border: `5px solid ${c.ink}`,
               opacity: 1 - ripple,
             }}
           />
         )}
         <div style={fadeIn(1 - split)}>
-          <Cursor x={pointer.x} y={pointer.y} pressed={pressed} />
+          <LineCursor x={pointer.x} y={pointer.y} pressed={pressed} />
         </div>
       </div>
 
-      <div style={{ ...fadeUp(split, 40) }}>
-        <ServerBox left={1380} top={300} />
+      <div style={fadeUp(split, 40)}>
+        <LineServer left={1385} top={285} />
         <div
           style={{
             position: 'absolute',
             left: 1280,
             top: 580,
-            width: 420,
+            width: 440,
             textAlign: 'center',
             fontFamily: font.display,
             fontSize: size.body,
             fontWeight: 700,
+            color: c.ink,
           }}
         >
           Server program
         </div>
       </div>
-      {out.t > 0 && out.t < 1 && <Envelope x={out.x} y={out.y} tone={color.lime} />}
-      {back.t > 0 && back.t < 1 && <Envelope x={back.x} y={back.y} tone={color.blueText} />}
+      {out.t > 0 && out.t < 1 && <LineEnvelope x={out.x} y={out.y} accent />}
+      {back.t > 0 && back.t < 1 && <LineEnvelope x={back.x} y={back.y} accent={false} />}
 
       <div
         style={{
           position: 'absolute',
           left: 160,
-          top: 740,
+          top: 730,
           maxWidth: 1300,
-          borderLeft: `8px solid ${color.lime}`,
+          borderLeft: `10px solid ${c.accent}`,
           paddingLeft: 28,
           ...fadeUp(title, 30),
         }}
       >
         <div
-          style={{
-            fontFamily: font.mono,
-            fontSize: size.chip,
-            color: color.lime,
-            letterSpacing: 2,
-          }}
+          style={{ fontFamily: font.mono, fontSize: size.chip, color: c.soft, letterSpacing: 2 }}
         >
           {spec.title.eyebrow.toUpperCase()}
         </div>
@@ -209,6 +194,7 @@ export function HookScene({ spec }: { spec: Spec }) {
             fontWeight: 700,
             lineHeight: 1.15,
             marginTop: 8,
+            color: c.ink,
           }}
         >
           {spec.title.text}
@@ -216,11 +202,11 @@ export function HookScene({ spec }: { spec: Spec }) {
       </div>
 
       <Sfx at={click} sound="click" volume={0.5} />
-      <Sfx at={useCueFrame(spec.listCue)} sound="pop" />
+      <Sfx at={listAt} sound="pop" />
       <Sfx at={splitAt + 14} sound="whoosh" />
       <Sfx at={answerAt + 6} sound="whoosh" />
       <Sfx at={answerAt + 32} sound="pop" />
-      <Sfx at={useCueFrame(spec.title.cue)} sound="chime" volume={0.25} />
+      <Sfx at={titleAt} sound="chime" volume={0.25} />
     </>
   );
 }

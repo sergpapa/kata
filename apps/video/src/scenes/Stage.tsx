@@ -1,22 +1,28 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { AbsoluteFill } from 'remotion';
-import { color, font, size } from '../theme';
+import { color, font, paperColor, size } from '../theme';
 
 /** The backdrop every scene sits on, with the lesson and section named top left. */
 export function Stage({
   label,
   section,
+  look = 'dark',
   children,
 }: {
   label?: string;
   section?: string;
+  /** `paper` is the line-art look (cream, navy ink); `dark` is the slice 1 look. */
+  look?: 'dark' | 'paper';
   children: ReactNode;
 }) {
+  const paper = look === 'paper';
   return (
     <AbsoluteFill
       style={{
-        background: `radial-gradient(1400px 900px at 70% 20%, ${color.panel} 0%, ${color.bg} 70%)`,
-        color: color.ink,
+        background: paper
+          ? paperColor.paper
+          : `radial-gradient(1400px 900px at 70% 20%, ${color.panel} 0%, ${color.bg} 70%)`,
+        color: paper ? paperColor.ink : color.ink,
         fontFamily: font.sans,
       }}
     >
@@ -35,13 +41,17 @@ export function Stage({
             style={{
               fontFamily: font.mono,
               fontSize: size.chip,
-              color: color.lime,
+              color: paper ? paperColor.ink : color.lime,
               letterSpacing: 2,
             }}
           >
             {label.toUpperCase()}
           </span>
-          {section && <span style={{ fontSize: size.note, color: color.muted }}>{section}</span>}
+          {section && (
+            <span style={{ fontSize: size.note, color: paper ? paperColor.soft : color.muted }}>
+              {section}
+            </span>
+          )}
         </div>
       )}
       {children}

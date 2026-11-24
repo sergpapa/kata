@@ -141,7 +141,7 @@ export function LessonVideo({ lessonId, timeline }: LessonVideoProps) {
           >
             <CueContext.Provider value={timed.cues}>
               <BeatFade fade={fade}>
-                <Stage {...header}>
+                <Stage {...header} look={lesson.look}>
                   <Scene spec={beat.scene} />
                 </Stage>
               </BeatFade>

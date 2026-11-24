@@ -26,6 +26,19 @@ export const font = {
 } as const;
 
 /**
+ * The paper look (owner's choice, 2026-11-24): navy line art on cream, one lime accent. Used by
+ * lessons whose `look` is `paper`; the dark palette above stays for the slice 1 video.
+ */
+export const paperColor = {
+  paper: '#fde4bd',
+  ink: '#17233f',
+  soft: '#5b5868',
+  card: '#fff6e6',
+  accent: '#c7e05a',
+  warn: '#a33a2b',
+} as const;
+
+/**
  * Every text size the scenes use, in px at 1080p. Nothing smaller than 28 (V9); the chip size is
  * 36 so a label still reads when the video plays in a phone-width player (design review).
  */
@@ -52,6 +65,12 @@ export const textPairs: { text: string; on: string; over?: string }[] = [
   { text: color.limeInk, on: color.lime },
   // The menu card: dark ink on a paper-white card.
   { text: color.bg, on: color.ink },
+  // The paper look: ink and soft ink on paper and on cards, warnings on paper, ink on the accent.
+  ...[paperColor.ink, paperColor.soft, paperColor.warn].flatMap((text) => [
+    { text, on: paperColor.paper },
+    { text, on: paperColor.card },
+  ]),
+  { text: paperColor.ink, on: paperColor.accent },
   // Marked parts of a message: the focus in lime on its tint, earlier parts in ink on theirs.
   ...[color.bg, color.panel].flatMap((over) => [
     { text: color.lime, on: color.limeTint, over },

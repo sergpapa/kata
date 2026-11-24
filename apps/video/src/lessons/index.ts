@@ -6,6 +6,8 @@ import { script as fsse01Preview } from './fsse-01-preview/script';
 
 export interface Lesson extends LessonVideo {
   script: readonly BeatSpec<SceneSpec>[];
+  /** The visual look: `paper` (line art, the owner's choice) or `dark` (the slice 1 video). */
+  look: 'dark' | 'paper';
   /** Shown in each scene's header, e.g. "Lesson 1". */
   label: string;
   /** Header text per lesson section. */
@@ -16,6 +18,7 @@ export interface Lesson extends LessonVideo {
 export const lessons: Record<string, Lesson> = {
   'fsse-01': {
     name: 'fsse-lesson-01',
+    look: 'dark',
     label: 'Lesson 1',
     script: fsse01,
     settings: { voice: 'af_heart', speed: 1 },
@@ -35,9 +38,11 @@ export const lessons: Record<string, Lesson> = {
   /** Slice 1b: the opening redone in the engagement style, for the owner to judge first. */
   'fsse-01-preview': {
     name: 'fsse-lesson-01-preview',
+    look: 'paper',
     label: 'Lesson 1',
     script: fsse01Preview,
-    settings: { voice: 'af_heart', speed: 1 },
+    // Microsoft's Andrew through edge-tts, 5% quicker: the owner's pick of the bake-off.
+    settings: { voice: 'en-US-AndrewMultilingualNeural', speed: 1.05 },
     fps: VIDEO.fps,
     sections: { 1: 'Asking for a menu', 2: 'Client and server' },
   },
