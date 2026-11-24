@@ -1,5 +1,4 @@
-import { edgeSynthesize, isEdgeVoice } from './edge';
-import { kokoroSynthesize } from './kokoro';
+import { synthesize as speak } from './synthesize';
 import { allLines, lessonFromArgs, VOICE_DIR } from './paths';
 import { describeVoicing, type Synthesize, voiceLines } from './voiceCache';
 
@@ -11,9 +10,7 @@ export async function voiceLesson(): Promise<void> {
   const synthesize: Synthesize = async (spoken, settings) => {
     n++;
     process.stdout.write(`  speaking ${n}: ${spoken.slice(0, 70)}\n`);
-    return isEdgeVoice(settings.voice)
-      ? edgeSynthesize(spoken, settings)
-      : kokoroSynthesize(spoken, settings);
+    return speak(spoken, settings);
   };
   console.log(
     `Voicing ${id}: ${lines.length} lines with ${lesson.settings.voice} at speed ${lesson.settings.speed}.`,

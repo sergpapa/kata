@@ -15,9 +15,18 @@ preview of Lesson 1's opening (`npm run video:render -- fsse-01-preview`, 71.6 s
 voice). Their verdict: at this quality the video adds no content, is not more engaging, and is no
 simpler or easier to remember than the lesson text. Do not resume it without a new decision.
 Still usable: `apps/video`'s free Edge voice (`tools/edge.ts`), the per-line voice cache, the
-captions and the engagement-rule tests. **Next:** the owner chooses among (a) one narrated real
-screen recording for Lesson 2's first look at real traffic, (b) step-through interactive Kata
-diagrams in the lesson page, or (c) nothing for now.
+captions and the engagement-rule tests. The owner chose both follow-ups:
+
+- **(a) Lesson recordings: paused mid-slice** (`docs/specs/lesson-recordings.md`). FSSE Lesson 5
+  §3–5, a narrated real recording of the café page and Chrome's own Network panel, is built and
+  rendered: `apps/video/out/fsse-lesson-05-network.mp4` (77.97 s, plus `.vtt`), made with
+  `npm run video:record -- fsse-05-network` then `npm run video:render -- fsse-05-network`. The
+  Stage 5 review fixes are applied and committed, and the suite passes (169 tests). **Next:** log
+  the Stage 5 findings in the spec, run hygiene, add a README section for `video:record`, run the
+  retro check, then hand the MP4 to the owner to judge. Do not embed it in the app.
+- **(b) Step-through Kata diagrams: not started.** Whole diagram stays visible, plus a "Step
+  through" control (Back/Next, keyboard and screen-reader friendly). Start only after the
+  flowchart slice lands, as its own feature run.
 
 **The rename from EduCode to Kata is finished** (2026-11-20, `docs/specs/kata-rename.md`). The
 repository is `sergpapa/kata`. The store is `data/kata.sqlite`; the server renames an existing

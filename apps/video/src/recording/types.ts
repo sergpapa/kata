@@ -24,6 +24,7 @@ export type Action =
   /** Change nothing; point at something with the focus outline. */
   | { kind: 'focus' };
 
+/** Every action kind, for checking a script at run time; kept in step with `Action` by its type. */
 export const ACTION_KINDS = [
   'goto',
   'openNetwork',
@@ -33,7 +34,7 @@ export const ACTION_KINDS = [
   'closeDetails',
   'press',
   'focus',
-] as const;
+] as const satisfies readonly Action['kind'][];
 
 /** Where the focus outline goes: an element of the page or of DevTools, by Playwright locator. */
 export interface Focus {

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Timeline } from '../pipeline/types';
-import { findOverruns, frameDurations, mapBox, scheduleActions } from './schedule';
+import {
+  findOverruns,
+  frameDurations,
+  mapBox,
+  outputFrameSources,
+  scheduleActions,
+} from './schedule';
 import type { Area, RecordingBeat } from './types';
 
 const beats: RecordingBeat[] = [
@@ -133,6 +139,71 @@ describe('frameDurations (R4: each captured frame shown for exactly as long as i
   it('refuses a recording with no frames, or frames out of order', () => {
     expect(() => frameDurations([], 0, 1000)).toThrow(/no frames/i);
     expect(() => frameDurations([0, 500, 400], 0, 1000)).toThrow(/order/i);
+  });
+
+  it('starts with a frame captured exactly at the start, with no leftover before it', () => {
+    expect(frameDurations([0, 500, 1000], 500, 1500)).toEqual([
+      { frame: 1, seconds: 0.5 },
+      { frame: 2, seconds: 0.5 },
+    ]);
+  });
+
+  it('never shows a frame captured exactly at the end', () => {
+    expect(frameDurations([0, 600, 1000], 0, 1000)).toEqual([
+      { frame: 0, seconds: 0.6 },
+      { frame: 1, seconds: 0.4 },
+    ]);
+  });
+
+  it('shows a single frame for the whole span, and nothing for an empty span', () => {
+    expect(frameDurations([200], 0, 1000)).toEqual([{ frame: 0, seconds: 1 }]);
+    expect(frameDurations([0, 500], 700, 700)).toEqual([]);
+  });
+});
+
+describe('outputFrameSources (R4: one image per output frame, by what was on screen)', () => {
+  it('picks, for each output frame, the captured frame on screen at its middle', () => {
+    // At 10 fps the output frames' middles are 0.05, 0.15, 0.25, 0.35, 0.45 s.
+    const shown = [
+      { frame: 4, seconds: 0.2 },
+      { frame: 7, seconds: 0.3 },
+    ];
+    expect(outputFrameSources(shown, 10, 5)).toEqual([4, 4, 7, 7, 7]);
+  });
+
+  it('switches frame exactly where a segment ends', () => {
+    expect(
+      outputFrameSources(
+        [
+          { frame: 0, seconds: 0.1 },
+          { frame: 1, seconds: 0.1 },
+        ],
+        10,
+        2,
+      ),
+    ).toEqual([0, 1]);
+  });
+
+  it('skips a frame shown for less than one output frame', () => {
+    const shown = [
+      { frame: 0, seconds: 0.1 },
+      { frame: 1, seconds: 0.01 },
+      { frame: 2, seconds: 0.19 },
+    ];
+    expect(outputFrameSources(shown, 10, 3)).toEqual([0, 2, 2]);
+  });
+
+  it('always returns `total` frames, repeating the last when float error leaves it a hair short', () => {
+    const shown = [
+      { frame: 3, seconds: 0.1 },
+      { frame: 5, seconds: 0.2 - 1e-12 },
+    ];
+    expect(outputFrameSources(shown, 10, 3)).toEqual([3, 5, 5]);
+    expect(outputFrameSources([{ frame: 9, seconds: 2 }], 30, 60)).toEqual(Array(60).fill(9));
+  });
+
+  it('refuses to build a video from nothing', () => {
+    expect(() => outputFrameSources([], 30, 10)).toThrow(/nothing/i);
   });
 });
 

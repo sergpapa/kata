@@ -140,3 +140,27 @@ with no overruns. Getting there took several fixes:
 
 The result is `apps/video/out/fsse-lesson-05-network.mp4`: 1920×1080, 30 fps, H.264 and AAC,
 77.97 s, with its `.vtt` beside it. The video suite passes, 156 of 156.
+
+### Stage 5 fixes (2026-11-24) — paused before the findings were logged
+
+The fixes from `/code-review` and test-guardian POST are applied:
+
+- `outputFrameSources` (5 tests) picks one captured frame per output frame. `Screencast.encode`
+  uses it.
+- `plan.ts` (`planSignature`, `checkPlanMatches`, with tests) adds a fingerprint of the script and
+  voice to every `plan.json`. A render or a Studio preview refuses a stale or missing plan, and
+  names the record command that fixes it.
+- `tools/synthesize.ts` picks the engine from the voice. `record`, `render` and `voice` all use it.
+- The recorder now:
+  - kills the kit server on any failure, and launches Chrome inside the `finally`;
+  - reports stderr from the kit without treating it as failure;
+  - asks Chrome for the page's DevTools target for up to 3 s;
+  - never lets a failed screenshot hide the step's own error.
+
+The re-record and re-render ran clean after these fixes, and the video suite passes, 169 of 169.
+**Still to do:**
+- log each finding with its outcome here;
+- hygiene;
+- a README section for `video:record`;
+- the retro check;
+- hand the MP4 to the owner.

@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import type { BrowserContext, CDPSession, Page } from '@playwright/test';
-import { frameDurations } from '../src/recording/schedule';
+import { frameDurations, outputFrameSources } from '../src/recording/schedule';
 
 interface Frame {
   atMs: number;
@@ -9,9 +9,10 @@ interface Frame {
 
 /**
  * Captures a page through Chrome's own screencast (the DevTools protocol), keeping the wall-clock
- * time Chrome stamped on every frame (R4). Frames arrive in device pixels, so a page laid out with
- * a device scale factor (browser zoom) is captured sharp at full size. Playwright's own recorder
- * was dropped because its videos ran 14–34% longer than real time on this machine.
+ * time Chrome stamped on every frame (R4). Frames arrive at the page's layout size, so legibility
+ * comes from CSS zoom on the page (see record.ts), not from a device scale factor, which only
+ * blurred. Playwright's own recorder was dropped because its videos ran 14–34% longer than real
+ * time on this machine.
  */
 export class Screencast {
   private readonly frames: Frame[] = [];
@@ -47,7 +48,7 @@ export class Screencast {
    * Writes the frames shown between `startMs` and `endMs` (wall clock) as an H.264 MP4 at `fps`,
    * so the video starts at `startMs` and keeps real time. One image goes to ffmpeg per output
    * frame: whichever captured frame was on screen at that output frame's middle, by the tested
-   * `frameDurations`. (Handing ffmpeg the captured frames with durations instead stretched the
+   * `frameDurations` and `outputFrameSources`. (Handing ffmpeg the captured frames with durations instead stretched the
    * video, because its image input gives every still at least 0.04 s and Chrome sends frames
    * every 16 ms while something moves.)
    */
@@ -85,15 +86,8 @@ export class Screencast {
         code === 0 ? resolve() : reject(new Error(`ffmpeg exited with ${code} for ${outFile}.`)),
       );
     });
-    let segment = 0;
-    let segmentEnd = shown[0]!.seconds;
-    for (let k = 0; k < total; k++) {
-      const t = (k + 0.5) / fps;
-      while (t > segmentEnd && segment < shown.length - 1) {
-        segment++;
-        segmentEnd += shown[segment]!.seconds;
-      }
-      if (!ffmpeg.stdin.write(frames[shown[segment]!.frame]!.jpeg)) {
+    for (const source of outputFrameSources(shown, fps, total)) {
+      if (!ffmpeg.stdin.write(frames[source]!.jpeg)) {
         await new Promise((r) => ffmpeg.stdin.once('drain', r));
       }
     }

@@ -12,6 +12,7 @@ import { scriptLines } from '../pipeline/timeline';
 import type { Timeline } from '../pipeline/types';
 import { voiceKey } from '../pipeline/voiceKey';
 import { paperColor } from '../theme';
+import type { SignedLine } from './plan';
 import { mapBox } from './schedule';
 import type { Area, Box } from './types';
 
@@ -20,6 +21,8 @@ import type { Area, Box } from './types';
  * start and keep real time (R4), so they need no offset; only the outline boxes are carried.
  */
 export interface Plan {
+  /** What was recorded: each line's voice key, checked against the script before a render. */
+  signature: SignedLine[];
   /** Line id → the box its focus outline goes round, in its own recording's pixels. */
   boxes: Record<string, { on: 'page' | 'devtools'; box: Box }>;
 }

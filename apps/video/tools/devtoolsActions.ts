@@ -27,6 +27,11 @@ async function one(locator: Locator, lineId: string, what: string): Promise<Loca
   return first;
 }
 
+/**
+ * Performs one recording action on the real page or the real DevTools. Throws with the line's id
+ * when a control cannot be found (R8). Selecting a row also opens its Headers, because DevTools
+ * otherwise reopens whichever view was used last.
+ */
 export async function perform(
   action: Action,
   lineId: string,

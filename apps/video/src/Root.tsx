@@ -2,7 +2,8 @@ import { Composition, staticFile } from 'remotion';
 import { LessonVideo, type LessonVideoProps } from './LessonVideo';
 import { lessons } from './lessons';
 import { recordings } from './lessons/recordings';
-import { RecordingVideo, type RecordingVideoProps } from './recording/RecordingVideo';
+import { checkPlanMatches } from './recording/plan';
+import { type Plan, RecordingVideo, type RecordingVideoProps } from './recording/RecordingVideo';
 import { buildTimeline, secondsFromManifest } from './pipeline/timeline';
 import type { VoiceManifest } from './pipeline/types';
 import { NIGHT, PAPER } from './style/LineCharacter';
@@ -12,6 +13,17 @@ import { VIDEO } from './theme';
 async function loadManifest(): Promise<VoiceManifest> {
   const response = await fetch(staticFile('voice/manifest.json'));
   return response.ok ? ((await response.json()) as VoiceManifest) : {};
+}
+
+/** A recording's plan, or a refusal that says how to make one. */
+async function loadPlan(id: string): Promise<Plan> {
+  const response = await fetch(staticFile(`recordings/${id}/plan.json`));
+  if (!response.ok) {
+    throw new Error(
+      `"${id}" has not been recorded. Record it first: npm run video:record -- ${id}`,
+    );
+  }
+  return (await response.json()) as Plan;
 }
 
 /**
@@ -63,8 +75,8 @@ export function Root() {
                 secondsFromManifest(await loadManifest(), recording.settings),
                 recording.fps,
               );
-            const plan =
-              props.plan ?? (await (await fetch(staticFile(`recordings/${id}/plan.json`))).json());
+            const plan = props.plan ?? (await loadPlan(id));
+            checkPlanMatches(plan.signature, recording.script, recording.settings, id);
             return {
               durationInFrames: timeline.durationInFrames,
               props: { ...props, timeline, plan },

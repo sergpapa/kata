@@ -106,3 +106,29 @@ export function findOverruns(
     return next && finishedAtMs[i]! > next.atMs ? [entry.lineId] : [];
   });
 }
+
+/**
+ * Which captured frame each output frame shows (R4): the one on screen at the output frame's
+ * middle, (k + 0.5) / fps, walking the shown frames' cumulative durations. Always `total` long:
+ * when float error leaves the durations a hair short, the last frame repeats. A frame shown for
+ * less than an output frame may never be picked, which is how a constant frame rate keeps time.
+ */
+export function outputFrameSources(
+  shown: readonly { frame: number; seconds: number }[],
+  fps: number,
+  total: number,
+): number[] {
+  if (shown.length === 0) throw new Error('There is nothing to build a video from.');
+  const sources: number[] = [];
+  let segment = 0;
+  let segmentEnd = shown[0]!.seconds;
+  for (let k = 0; k < total; k++) {
+    const t = (k + 0.5) / fps;
+    while (t > segmentEnd && segment < shown.length - 1) {
+      segment++;
+      segmentEnd += shown[segment]!.seconds;
+    }
+    sources.push(shown[segment]!.frame);
+  }
+  return sources;
+}
