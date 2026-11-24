@@ -148,7 +148,7 @@ describe('text that is not one JSON object (KD1)', () => {
 
 describe('the kind (KD2)', () => {
   it('refuses a kind it does not know, naming the kind it found', () => {
-    expect(refusal(variant((d) => (d.kind = 'flow')))).toMatch(/^kind: .*"flow"/);
+    expect(refusal(variant((d) => (d.kind = 'pie')))).toMatch(/^kind: .*"pie"/);
   });
 
   it('refuses a diagram with no kind', () => {

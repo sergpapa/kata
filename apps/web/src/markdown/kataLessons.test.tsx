@@ -39,8 +39,8 @@ interface Course {
   served: string;
 }
 
-const QAAE: Course = { source: 'content/source/qaae', served: 'qaae-q02-v1_0_2' };
-const FSSE: Course = { source: 'content/source/fsse', served: 'http-first-fifteen-v1_0_2' };
+const QAAE: Course = { source: 'content/source/qaae', served: 'qaae-q02-v1_0_3' };
+const FSSE: Course = { source: 'content/source/fsse', served: 'http-first-fifteen-v1_0_3' };
 
 interface MigratedLesson {
   title: string;
@@ -169,6 +169,7 @@ describe.each(LESSONS)('$title’s diagram (KD18, KD21–KD23, KD26, KD27)', (le
     const kata = fenceBody(text, 'kata-diagram');
     const reading = readKataDiagram(kata?.body ?? '');
     if (!reading.ok) throw new Error(reading.reason);
+    if (reading.diagram.kind !== 'sequence') throw new Error(`read as ${reading.diagram.kind}`);
 
     const drawn = drawnSteps(reading.diagram.participants, reading.diagram.steps);
 
@@ -188,6 +189,7 @@ describe.each(LESSONS)('$title’s diagram (KD18, KD21–KD23, KD26, KD27)', (le
   it('draws each par branch as one phase holding exactly its steps (KD26)', () => {
     const reading = readKataDiagram(fenceBody(text, 'kata-diagram')?.body ?? '');
     if (!reading.ok) throw new Error(reading.reason);
+    if (reading.diagram.kind !== 'sequence') throw new Error(`read as ${reading.diagram.kind}`);
     const fallback = fenceBody(text, 'mermaid')!.body;
     const { branches } = readMermaid(fallback);
     const opened = fallback.split('\n').filter((line) => /^\s*(par|and)\b/.test(line)).length;
@@ -218,6 +220,7 @@ describe.each(LESSONS)('$title’s diagram (KD18, KD21–KD23, KD26, KD27)', (le
   it('marks one key step and says why (KD22)', () => {
     const reading = readKataDiagram(fenceBody(text, 'kata-diagram')?.body ?? '');
     if (!reading.ok) throw new Error(reading.reason);
+    if (reading.diagram.kind !== 'sequence') throw new Error(`read as ${reading.diagram.kind}`);
 
     const keys = reading.diagram.steps.filter((step) => step.kind === 'message' && step.highlight);
     expect(keys).toHaveLength(1);

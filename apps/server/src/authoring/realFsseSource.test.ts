@@ -12,12 +12,13 @@ import { readZip } from './zip.js';
  * and the release in the repository is exactly what that source builds. A hand edit to the
  * release, or a source edit nobody rebuilt, fails here.
  *
- * The current release is the 1.0.2 reissue: HTTP Lessons 1, 2, 5 and 11 gain Kata diagrams, and
- * the three kits that carry a copy of one of them change with it. Nothing else changes.
+ * The current release is the 1.0.3 reissue (docs/specs/kata-flowcharts.md, KF19): HTTP Lesson 6's
+ * flowchart becomes a Kata flow, and the Lessons 6–8 kit that carries a copy of it changes with
+ * it. Nothing else changes.
  */
 
 const SOURCE = path.join(repoRoot, 'content/source/fsse');
-const COMMITTED = path.join(repoRoot, 'content/releases/http-first-fifteen-v1_0_2');
+const COMMITTED = path.join(repoRoot, 'content/releases/http-first-fifteen-v1_0_3');
 
 let parent: string;
 let out: string;
@@ -26,7 +27,7 @@ let outcome: BuildOutcome;
 // Building five kits is the slowest step of this project's suite, so the hook gets its own budget.
 beforeAll(() => {
   parent = fs.mkdtempSync(path.join(os.tmpdir(), 'kata-fsse-source-'));
-  out = path.join(parent, 'http-first-fifteen-v1_0_2');
+  out = path.join(parent, 'http-first-fifteen-v1_0_3');
   outcome = buildRelease(SOURCE, out);
 }, 60_000);
 
@@ -49,36 +50,36 @@ function filesUnder(root: string): string[] {
 }
 
 describe('the full-stack course’s source and its release (KD28)', () => {
-  it('builds, changing HTTP Lessons 1, 2, 5 and 11 and their kits and nothing else', () => {
+  it('builds, changing HTTP Lesson 6 and its kit and nothing else', () => {
     expect(outcome.state, outcome.state === 'refused' ? outcome.reason : '').toBe('built');
     if (outcome.state !== 'built') return;
     const { changes } = outcome;
 
     expect(changes.release_id).toBe('FSSE-HTTP-FIRST-FIFTEEN');
-    expect(changes.previous_version).toBe('1.0.1-draft');
-    expect(changes.version).toBe('1.0.2-draft');
+    expect(changes.previous_version).toBe('1.0.2-draft');
+    expect(changes.version).toBe('1.0.3-draft');
     expect(changes.lessons.map((lesson) => [lesson.lesson_id, lesson.status])).toEqual([
-      ['LS-M020-01', 'changed'],
-      ['LS-M020-02', 'changed'],
+      ['LS-M020-01', 'unchanged'],
+      ['LS-M020-02', 'unchanged'],
       ['LS-M020-03', 'unchanged'],
       ['LS-M020-04', 'unchanged'],
-      ['LS-M020-05', 'changed'],
-      ['LS-M020-06', 'unchanged'],
+      ['LS-M020-05', 'unchanged'],
+      ['LS-M020-06', 'changed'],
       ['LS-M020-07', 'unchanged'],
       ['LS-M020-08', 'unchanged'],
       ['LS-M021-01', 'unchanged'],
       ['LS-M021-02', 'unchanged'],
-      ['LS-M021-03', 'changed'],
+      ['LS-M021-03', 'unchanged'],
       ['LS-M021-04', 'unchanged'],
       ['LS-M021-05', 'unchanged'],
       ['LS-M021-06', 'unchanged'],
       ['LS-M021-07', 'unchanged'],
     ]);
     expect(changes.labs.map((lab) => [lab.lab_id, lab.status])).toEqual([
-      ['FSSE-HTTP-LAB-02', 'changed'],
-      ['FSSE-HTTP-LAB-03-05', 'changed'],
-      ['FSSE-HTTP-LAB-06-08', 'unchanged'],
-      ['FSSE-HTTP-LAB-09-13', 'changed'],
+      ['FSSE-HTTP-LAB-02', 'unchanged'],
+      ['FSSE-HTTP-LAB-03-05', 'unchanged'],
+      ['FSSE-HTTP-LAB-06-08', 'changed'],
+      ['FSSE-HTTP-LAB-09-13', 'unchanged'],
       ['FSSE-HTTP-LAB-14-15', 'unchanged'],
     ]);
     expect(changes.activities.status).toBe('changed');

@@ -26,7 +26,7 @@ const releaseDir = path.join(
   repoRoot,
   'content',
   'releases',
-  'http-first-fifteen-v1_0_2',
+  'http-first-fifteen-v1_0_3',
   'content',
 );
 

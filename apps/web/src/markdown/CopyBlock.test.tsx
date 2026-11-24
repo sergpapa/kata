@@ -21,7 +21,7 @@ import { LessonMarkdown } from './LessonMarkdown.js';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const lessonsDir = path.join(
   repoRoot,
-  'content/releases/http-first-fifteen-v1_0_2/content/lessons',
+  'content/releases/http-first-fifteen-v1_0_3/content/lessons',
 );
 
 function md(...lines: string[]): string {
@@ -299,13 +299,13 @@ describe('reaching it without a mouse', () => {
 
 describe('over the whole release', () => {
   /**
-   * The nine diagram fences are counted apart from the other 155, not excused. A diagram that
+   * The ten diagram fences are counted apart from the other 155, not excused. A diagram that
    * draws *replaces* its source block, so there is no block left to put a button on; the labelled
-   * fallback a diagram falls back to has one, and the case above asserts it. Counting all 164 here
+   * fallback a diagram falls back to has one, and the case above asserts it. Counting all 165 here
    * would pass or fail on whether mermaid happened to finish drawing inside jsdom, which is a fact
-   * about the test runner rather than about the app. Since 1.0.2-draft, four lessons carry a
-   * `kata-diagram` fence before their Mermaid fence (docs/specs/kata-diagrams.md, KD28), which
-   * makes five mermaid fences and four Kata fences.
+   * about the test runner rather than about the app. Since 1.0.3-draft, all five diagram lessons
+   * carry a `kata-diagram` fence before their Mermaid fence (docs/specs/kata-diagrams.md, KD28, and
+   * docs/specs/kata-flowcharts.md, KF19), which makes five mermaid fences and five Kata fences.
    */
   it('leaves no non-diagram fence in any lesson without a copy', () => {
     const manifest = JSON.parse(
@@ -331,9 +331,9 @@ describe('over the whole release', () => {
       cleanup();
     }
 
-    expect(fences).toBe(164);
+    expect(fences).toBe(165);
     expect(mermaid).toBe(5);
-    expect(kata).toBe(4);
+    expect(kata).toBe(5);
     expect(buttons).toBe(fences - mermaid - kata);
   });
 });

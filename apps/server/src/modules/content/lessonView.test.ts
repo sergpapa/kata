@@ -208,7 +208,7 @@ describe('the front-matter facts a learner is shown', () => {
 const releaseDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '../../../../..',
-  'content/releases/http-first-fifteen-v1_0_2/content',
+  'content/releases/http-first-fifteen-v1_0_3/content',
 );
 const lessonsDir = path.join(releaseDir, 'lessons');
 

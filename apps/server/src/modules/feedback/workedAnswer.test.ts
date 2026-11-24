@@ -220,8 +220,8 @@ describe('the worked-answer section, at the edges of Markdown', () => {
 describe('the worked answers in the released lessons', () => {
   const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../..');
   const releases = [
-    'content/releases/http-first-fifteen-v1_0_2/content',
-    'content/releases/qaae-q02-v1_0_2/content',
+    'content/releases/http-first-fifteen-v1_0_3/content',
+    'content/releases/qaae-q02-v1_0_3/content',
   ];
 
   for (const release of releases) {

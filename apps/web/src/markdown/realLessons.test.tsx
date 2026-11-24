@@ -16,7 +16,7 @@ import { LessonMarkdown } from './LessonMarkdown.js';
  */
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
-const releaseDir = path.join(repoRoot, 'content/releases/http-first-fifteen-v1_0_2/content');
+const releaseDir = path.join(repoRoot, 'content/releases/http-first-fifteen-v1_0_3/content');
 const lessonsDir = path.join(releaseDir, 'lessons');
 
 const lessonFiles = (
@@ -160,13 +160,15 @@ describe('Lesson 1, whose request example depends on a blank line', () => {
  * Since 1.0.2-draft, Lessons 1, 2, 5 and 11 draw a Kata diagram, with their Mermaid fence kept as
  * a fallback that adds nothing to the page while the Kata diagram draws (criteria KD14 and KD28 in
  * docs/specs/kata-diagrams.md). The source the reader can get back to is then the Kata fence's
- * (KD17). Lesson 6's flowchart is still Mermaid.
+ * (KD17). Since 1.0.3-draft Lesson 6's flowchart is a Kata flow too
+ * (docs/specs/kata-flowcharts.md, KF19), so no lesson here draws Mermaid unless its Kata fence is
+ * refused.
  */
 const diagramLessons = [
   { file: 'HTTP_Lesson_01_Student_Edition_v2.md', fence: 'kata-diagram', account: 'after' },
   { file: 'HTTP_Lesson_02_Student_Edition_v1.md', fence: 'kata-diagram', account: 'after' },
   { file: 'HTTP_Lesson_05_Student_Edition_v1.md', fence: 'kata-diagram', account: 'after' },
-  { file: 'HTTP_Lesson_06_Student_Edition_v1.md', fence: 'mermaid', account: 'after' },
+  { file: 'HTTP_Lesson_06_Student_Edition_v1.md', fence: 'kata-diagram', account: 'after' },
   { file: 'HTTP_Lesson_11_Student_Edition_v1.md', fence: 'kata-diagram', account: 'before' },
 ] as const;
 
@@ -210,10 +212,27 @@ describe('the five diagrams', () => {
    * Mermaid into jsdom, not cover for a race: there is one draw, nothing competes with it, and the
    * assertion is on the state it settles into rather than on how long it took to get there.
    */
+  /**
+   * Criterion KF20 in docs/specs/kata-flowcharts.md: no lesson in the release draws Mermaid any
+   * more, so the real library is driven through a fixture lesson holding one Mermaid flowchart,
+   * the fallback form every lesson diagram keeps.
+   */
   it('drives the real library to a stated outcome instead of sitting in limbo', async () => {
-    // Lesson 6's flowchart: the one diagram in this release that only Mermaid draws.
-    const file = 'HTTP_Lesson_06_Student_Edition_v1.md';
-    const container = renderLesson(file);
+    const flowchart = [
+      'flowchart TD',
+      '    A["Read pathname"] --> B{"Menu path?"}',
+      '    B -->|No| C["Send 404 JSON"]',
+      '    B -->|Yes| D["Send the menu"]',
+      '',
+    ].join('\n');
+    const markdown = [
+      '```mermaid',
+      flowchart.trimEnd(),
+      '```',
+      '',
+      'In words: choose the path first.',
+    ].join('\n');
+    const container = render(<LessonMarkdown markdown={markdown} />).container;
 
     const notice = await waitFor(
       () => {
@@ -226,7 +245,7 @@ describe('the five diagrams', () => {
 
     expect(notice).not.toBeNull();
     const blocks = [...container.querySelectorAll('pre')].map((block) => block.textContent ?? '');
-    expect(blocks).toContain(sourceOf(file, 'mermaid'));
+    expect(blocks).toContain(flowchart);
   }, 30_000);
 });
 

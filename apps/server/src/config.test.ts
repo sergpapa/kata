@@ -36,7 +36,7 @@ describe('the default configuration', () => {
     const fsse = loadConfig({}).courses.find((course) => course.courseId === 'FSSE');
 
     expect(fsse?.releaseDir.split(path.sep).join('/')).toContain(
-      'content/releases/http-first-fifteen-v1_0_2/content',
+      'content/releases/http-first-fifteen-v1_0_3/content',
     );
     expect(fs.existsSync(path.join(fsse?.releaseDir ?? '', 'learning-release.json'))).toBe(true);
   });
@@ -45,7 +45,7 @@ describe('the default configuration', () => {
     const qaae = loadConfig({}).courses.find((course) => course.courseId === 'QAAE');
 
     expect(qaae?.releaseDir.split(path.sep).join('/')).toContain(
-      'content/releases/qaae-q02-v1_0_2/content',
+      'content/releases/qaae-q02-v1_0_3/content',
     );
     expect(fs.existsSync(path.join(qaae?.releaseDir ?? '', 'learning-release.json'))).toBe(true);
   });

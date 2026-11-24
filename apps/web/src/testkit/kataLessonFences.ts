@@ -120,3 +120,55 @@ export function drawnSteps(
       : [],
   );
 }
+
+/** One node of a Mermaid flowchart, as KF17 compares it. */
+export interface FlowNodeText {
+  label: string;
+  question: boolean;
+}
+
+/**
+ * A Mermaid flowchart's direction, nodes and edges (docs/specs/kata-flowcharts.md, KF17). It reads
+ * only the forms the lessons use: `X["label"]` and `X{"label"}` node shapes, written alone or on
+ * either side of an edge, and edges `-->`, `-- label -->`, `-- "label" -->` and `-->|label|`. A line
+ * it cannot read is returned in `unread`, so a test can fail on it rather than compare less.
+ */
+export function readMermaidFlow(body: string): {
+  direction: string;
+  nodes: Map<string, FlowNodeText>;
+  edges: string[];
+  unread: string[];
+} {
+  const [header = '', ...lines] = body.split('\n');
+  const direction = /^flowchart\s+(\w+)\s*$/.exec(header)?.[1] ?? '';
+  const nodes = new Map<string, FlowNodeText>();
+  const edges: string[] = [];
+  const unread: string[] = [];
+  const node = String.raw`(\w+)(?:\["([^"]*)"\]|\{"([^"]*)"\})?`;
+  const arrow = String.raw`\s*(?:--\s*"?([^">|-][^">|]*?)"?\s*-->|-->\|([^|]*)\||-->)\s*`;
+  const statement = new RegExp(String.raw`^\s*${node}(?:${arrow}${node})?\s*$`);
+  const define = (id: string, square?: string, curly?: string) => {
+    const label = square ?? curly;
+    if (label === undefined) return;
+    nodes.set(id, { label: label.replace(/<br\s*\/?>/g, ' '), question: curly !== undefined });
+  };
+  for (const line of lines) {
+    if (line.trim() === '') continue;
+    const match = statement.exec(line);
+    if (!match) {
+      unread.push(line);
+      continue;
+    }
+    define(match[1]!, match[2], match[3]);
+    if (match[6] !== undefined) {
+      define(match[6], match[7], match[8]);
+      edges.push(edgeKey(match[1]!, match[6], match[4] ?? match[5]));
+    }
+  }
+  return { direction, nodes, edges, unread };
+}
+
+/** An edge as one comparable string: "from>to" or "from>to|label". */
+export function edgeKey(from: string, to: string, label?: string): string {
+  return label === undefined ? `${from}>${to}` : `${from}>${to}|${label.trim()}`;
+}
