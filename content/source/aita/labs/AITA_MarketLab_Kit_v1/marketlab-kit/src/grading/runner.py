@@ -21,8 +21,11 @@ from grading.results import GATE_VERSION, KIT_VERSION, MARKETLAB_VERSION, summar
 from marketlab.scenario import Scenario, ScenarioError, is_scenario_id, load_scenario
 
 
+UNGRADED_RELEASE = "lab"
+
+
 class TargetError(ValueError):
-    """A target names neither a release nor a scenario."""
+    """A target names neither a release nor a scenario, or names one that is never graded."""
 
 
 @dataclass(frozen=True)
@@ -46,6 +49,8 @@ def resolve_targets(targets: list[str], scenarios_dir: Path) -> list[Scenario]:
         matches = [load(target)] if target in available else [s for s in map(load, available) if s.release == target]
         if not matches:
             raise TargetError(f"{target} is neither a release nor a scenario in {scenarios_dir}")
+        if any(s.release == UNGRADED_RELEASE for s in matches):
+            raise TargetError(f"{target} is not a graded scenario: release {UNGRADED_RELEASE} is for practice only")
         chosen += [s for s in matches if s.id not in {c.id for c in chosen}]
     return chosen
 

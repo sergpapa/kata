@@ -7,23 +7,18 @@ bar, so nothing a bot can read was unknowable at that virtual time (MarketLab sp
 from __future__ import annotations
 
 import bisect
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
-from functools import lru_cache
 from zoneinfo import ZoneInfo
 
-from marketlab.generator import daily_history, live_segment
+from marketlab.adjust import adjusted_bars
+from marketlab.generator import cached_history, corporate_actions, live_segment
 from marketlab.instruments import load_instruments, load_venues
-from marketlab.models import Bar
+from marketlab.models import Bar, CorporateAction
 from marketlab.sessions import session_bounds, venue_state
 
 _EDGE_MINUTES = 15
 _EDGE_WIDENING = 3
-
-
-@lru_cache(maxsize=4)
-def _history(seed: int) -> dict[str, list[Bar]]:
-    return daily_history(seed)
 
 
 class MarketData:
@@ -31,11 +26,18 @@ class MarketData:
     scenario start already have bars a bot can read."""
 
     def __init__(self, seed: int, start: datetime, end: datetime) -> None:
-        day_start = start.replace(hour=0, minute=0, second=0, microsecond=0)
-        minutes = int((end - day_start).total_seconds() // 60) + 60
-        self.daily = _history(seed)
-        self.minute = live_segment(seed, day_start, minutes, history=self.daily)
+        self.seed = seed
+        self.live_start = start.replace(hour=0, minute=0, second=0, microsecond=0)
+        minutes = int((end - self.live_start).total_seconds() // 60) + 60
+        self.daily = cached_history(seed)
+        self.actions = corporate_actions(seed, self.daily)
+        self.minute = live_segment(seed, self.live_start, minutes, history=self.daily)
         self._minute_ends = {s: [b.end for b in bars] for s, bars in self.minute.items()}
+        self._adjusted: dict[tuple[str, str, date], list[Bar]] = {}
+
+    def actions_until(self, symbol: str, now: datetime) -> list[CorporateAction]:
+        """The symbol's corporate actions whose ex-date has arrived."""
+        return [a for a in self.actions.get(symbol, []) if a.ex_date <= now.date()]
 
     def last_bar(self, symbol: str, now: datetime) -> Bar:
         ends = self._minute_ends[symbol]
@@ -68,8 +70,16 @@ class MarketData:
         q = self.quote(symbol, now)
         return (q["bid"] + q["ask"]) / 2
 
-    def bars(self, symbol: str, tf: str, now: datetime, start: datetime | None, until: datetime | None) -> list[Bar]:
+    def bars(
+        self, symbol: str, tf: str, now: datetime, start: datetime | None, until: datetime | None, adjusted: bool = False
+    ) -> list[Bar]:
+        """Completed bars up to `now`. Adjusted bars apply only the corporate actions that have happened."""
         source = self.minute[symbol] if tf == "1m" else self.daily[symbol]
+        if adjusted:
+            key = (symbol, tf, now.date())
+            if key not in self._adjusted:
+                self._adjusted[key] = adjusted_bars(source, self.actions.get(symbol, []), now.date())
+            source = self._adjusted[key]
         limit = min(now, until) if until else now
         return [b for b in source if b.end <= limit and (start is None or b.ts >= start)]
 

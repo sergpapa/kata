@@ -32,7 +32,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Grading profile problem: {error}", file=sys.stderr)
         return 2
     except TargetError as error:
-        print(f"Unknown target: {error}", file=sys.stderr)
+        print(f"Cannot grade that: {error}", file=sys.stderr)
         return 2
 
     def show(entry: dict) -> None:

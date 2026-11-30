@@ -35,8 +35,10 @@ def load_venues() -> dict[str, Venue]:
     }
 
 
-def _stock(symbol: str, kind: str, venue: str, currency: str, price: str, vol: float, beta: float, spread: float) -> Instrument:
-    return Instrument(symbol, kind, venue, currency, Decimal("0.01"), Decimal("1"), Decimal(price), vol, beta, spread)
+def _stock(
+    symbol: str, kind: str, venue: str, currency: str, price: str, vol: float, beta: float, spread: float, delisted_on: date | None = None
+) -> Instrument:
+    return Instrument(symbol, kind, venue, currency, Decimal("0.01"), Decimal("1"), Decimal(price), vol, beta, spread, delisted_on=delisted_on)
 
 
 @cache
@@ -49,8 +51,8 @@ def load_instruments() -> dict[str, Instrument]:
         _stock("RHNM.ML", "stock", "EUXE", "EUR", "86.00", 0.27, 1.0, 5.0),
         _stock("EUX6.ML", "etf", "EUXE", "EUR", "45.00", 0.16, 1.0, 3.0),
         _stock("NWRB.ML", "stock", "USNY", "USD", "58.00", 0.48, 1.4, 6.0),
-        _stock("CSKT.ML", "stock", "USNY", "USD", "23.50", 0.30, 0.9, 7.0),
-        _stock("GLDN.ML", "stock", "USNY", "USD", "17.80", 0.40, 0.7, 9.0),
+        _stock("CSKT.ML", "stock", "USNY", "USD", "23.50", 0.30, 0.9, 7.0, delisted_on=date(2024, 3, 14)),
+        _stock("GLDN.ML", "stock", "USNY", "USD", "17.80", 0.40, 0.7, 9.0, delisted_on=date(2022, 9, 15)),
         _stock("USX5.ML", "etf", "USNY", "USD", "410.00", 0.17, 1.0, 1.5),
         Instrument("BTX-USD.ML", "crypto", "CRYP", "USD", start_price=Decimal("30000"), annual_vol=0.65, beta=0.3, base_spread_bps=4.0, **crypto),
         Instrument("ETX-USD.ML", "crypto", "CRYP", "USD", start_price=Decimal("2000"), annual_vol=0.75, beta=0.3, base_spread_bps=5.0, **crypto),
@@ -70,4 +72,12 @@ FEES: dict[str, dict[str, Decimal]] = {
     "CRYP": {"taker": Decimal("0.002"), "maker": Decimal("0.001"), "commission": Decimal("0")},
 }
 FX_CONVERSION_FEE = Decimal("0.0025")
+
+# Corporate actions (MarketLab spec §4.3), fixed so lessons can name the dates. A split is new shares
+# per old share; a dividend is a share of the previous raw close, paid in the instrument's currency.
+SPLITS: dict[str, tuple[date, Decimal]] = {"RHNM.ML": (date(2024, 6, 3), Decimal(2))}
+DIVIDENDS: dict[str, tuple[date, Decimal]] = {"AEGS.ML": (date(2023, 5, 15), Decimal("0.04"))}
+# A delisted name collapses before it goes (calendar days before its delisting, total fall), so the
+# survivorship bias a backtest can commit is large enough to see (T13).
+DISTRESS: dict[str, tuple[int, float]] = {"GLDN.ML": (150, 0.92), "CSKT.ML": (300, 0.85)}
 STARTING_CASH_EUR = Decimal("10000")

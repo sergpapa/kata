@@ -52,7 +52,7 @@ out-of-sample.
   inside the crisis is at least twice their volatility inside the ranging periods. Each falls at
   least 15% from its last close before the crisis to its lowest close inside it.
 - **GN3 Shines in-sample, fails out-of-sample.** For seeds 7, 8 and 9, a walk-forward run of
-  `sma_cross` on `USX5.ML` has one window: train is the first trending period and test is the
+  `sma_cross` on `EUX6.ML` has one window: train is the first trending period and test is the
   ranging period after it, with 20 parameter sets. The best in-sample Sharpe is at least 1.0, and
   the out-of-sample Sharpe is below 0.
 - **GN4 Split.** `RHNM.ML` splits 2:1 with ex-date 2024-06-03. In the raw bars, the ex-date close
@@ -71,7 +71,8 @@ out-of-sample.
   - actions with an ex-date after `as_of` are ignored (no future leak);
   - adjusted prices are rounded to 0.0001 (half-even);
   - bars after `as_of` are returned unchanged, not removed.
-- **GN8** Slice 1's ML1 and ML2 checks still hold, including for the delisted stocks.
+- **GN8** Slice 1's ML1 and ML2 checks still hold, including for the delisted stocks. ML2 now
+  measures returns on adjusted prices, because a raw split is not a return (owner-approved).
 
 ### Exchange
 

@@ -12,6 +12,7 @@ import threading
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from marketlab.backtest import Dataset, course_dataset
 from marketlab.book import Book, num
 from marketlab.clock import VirtualClock
 from marketlab.eventlog import EventLog, iso
@@ -35,6 +36,11 @@ class Run:
         self.book = Book(self.market, log)
         self.published: list[dict] = []
         self.finished_logged = False
+        self.backtests: dict[str, dict] = {}
+
+    def dataset(self) -> Dataset:
+        """What this run's backtests may read: history up to the day before the live segment."""
+        return course_dataset(self.scenario.seed, self.market.live_start)
 
     def now(self) -> datetime:
         return min(self.clock.now(), self.end)

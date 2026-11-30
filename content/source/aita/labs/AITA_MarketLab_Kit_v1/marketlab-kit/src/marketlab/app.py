@@ -13,11 +13,13 @@ from datetime import datetime
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
+from marketlab.backtest_routes import register_backtest_routes
 from marketlab.book import OrderError, num
 from marketlab.engine import Engine, NoRun, Run
 from marketlab.eventlog import EventLog, iso
+from marketlab.generator import HISTORY_START
 from marketlab.instruments import load_instruments, load_venues
 from marketlab.keys import ApiKey
 from marketlab.scenario import ScenarioError
@@ -57,6 +59,28 @@ def _parse_time(value: str | None) -> datetime | None:
     return parsed
 
 
+def _delisted(symbol: str, now: datetime) -> bool:
+    gone = load_instruments()[symbol].delisted_on
+    return gone is not None and gone <= now.date()
+
+
+def _instrument(instrument, run: Run, now: datetime) -> dict:
+    """One listing entry: trading rules, listing dates, and the corporate actions that have happened."""
+    actions = []
+    for action in run.market.actions_until(instrument.symbol, now):
+        entry = {"type": action.kind, "ex_date": action.ex_date.isoformat()}
+        if action.kind == "split":
+            entry["ratio"] = num(action.ratio)
+        else:
+            entry.update(amount=num(action.amount), currency=action.currency)
+        actions.append(entry)
+    delisted = _delisted(instrument.symbol, now)
+    return {"symbol": instrument.symbol, "kind": instrument.kind, "venue": instrument.venue, "currency": instrument.currency,
+            "tick": num(instrument.tick), "lot": num(instrument.lot), "tradable": instrument.tradable,
+            "status": "delisted" if delisted else "listed", "listed_on": HISTORY_START.isoformat(),
+            "delisted_on": instrument.delisted_on.isoformat() if delisted else None, "corporate_actions": actions}
+
+
 def _bar(bar) -> dict:
     return {"ts": iso(bar.ts), "end": iso(bar.end), "open": num(bar.open), "high": num(bar.high),
             "low": num(bar.low), "close": num(bar.close), "volume": bar.volume}
@@ -84,8 +108,8 @@ def create_apps(settings: Settings) -> tuple[FastAPI, FastAPI]:
                 response = _error(503, "unavailable", "no scenario is loaded")
             else:
                 try:
-                    status, payload = work(run, now, key)
-                    response = JSONResponse(payload, status_code=status)
+                    result = work(run, now, key)
+                    response = result if isinstance(result, Response) else JSONResponse(result[1], status_code=result[0])
                 except OrderError as error:
                     response = JSONResponse(error.body(), status_code=error.status)
             log_time = now or datetime.fromisoformat("1970-01-01T00:00:00+00:00")
@@ -111,8 +135,8 @@ def create_apps(settings: Settings) -> tuple[FastAPI, FastAPI]:
     @exchange.get("/v1/instruments")
     def instruments(request: Request):
         def work(run, now, key):
-            listed = [{"symbol": i.symbol, "kind": i.kind, "venue": i.venue, "currency": i.currency, "tick": num(i.tick),
-                       "lot": num(i.lot), "tradable": i.tradable, "status": "listed"} for i in load_instruments().values()]
+            everything = request.query_params.get("include") == "delisted"
+            listed = [_instrument(i, run, now) for i in load_instruments().values() if everything or not _delisted(i.symbol, now)]
             return 200, {"instruments": listed}
         return handle(request, "read", work)
 
@@ -121,6 +145,9 @@ def create_apps(settings: Settings) -> tuple[FastAPI, FastAPI]:
         def work(run: Run, now, key):
             if symbol not in load_instruments():
                 raise OrderError(404, "not_found", f"unknown symbol {symbol}")
+            if _delisted(symbol, now):
+                gone = load_instruments()[symbol].delisted_on
+                raise OrderError(404, "not_found", f"{symbol} was delisted on {gone}, so it has no quote")
             q = run.market.quote(symbol, now)
             return 200, {**{k: num(q[k]) for k in ("bid", "ask", "last")}, "symbol": symbol,
                          "bid_size": q["bid_size"], "ask_size": q["ask_size"], "ts": iso(q["ts"])}
@@ -133,8 +160,12 @@ def create_apps(settings: Settings) -> tuple[FastAPI, FastAPI]:
                 raise OrderError(404, "not_found", f"unknown symbol {symbol}")
             if tf not in ("1m", "1d"):
                 raise OrderError(400, "invalid_request", "tf must be 1m or 1d")
+            adjusted = request.query_params.get("adjusted", "false")
+            if adjusted not in ("true", "false"):
+                raise OrderError(400, "invalid_request", "adjusted must be true or false", field="adjusted")
             start, until = _parse_time(request.query_params.get("from")), _parse_time(request.query_params.get("to"))
-            return 200, {"bars": [_bar(b) for b in run.market.bars(symbol, tf, now, start, until)]}
+            found = run.market.bars(symbol, tf, now, start, until, adjusted=adjusted == "true")
+            return 200, {"bars": [_bar(b) for b in found]}
         return handle(request, "read", work)
 
     @exchange.get("/v1/account")
@@ -207,7 +238,10 @@ def create_apps(settings: Settings) -> tuple[FastAPI, FastAPI]:
             return 200, {"signals": signals}
         return handle(request, "read", work)
 
+    register_backtest_routes(exchange, handle)
     _register_admin(admin, engine, log, settings.admin_token)
+    if settings.startup_scenario is not None:
+        engine.load(settings.startup_scenario, manual=False, pacing=None).clock.start()
     return exchange, admin
 
 

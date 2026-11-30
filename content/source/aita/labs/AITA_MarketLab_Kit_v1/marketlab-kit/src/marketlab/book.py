@@ -22,13 +22,20 @@ SIDES, TYPES, TIFS = {"buy", "sell"}, {"market", "limit"}, {"day", "gtc", "ioc"}
 
 
 class OrderError(Exception):
-    def __init__(self, status: int, code: str, message: str, reason: str | None = None) -> None:
+    """An API refusal: the HTTP status, the error code, and optionally the order's rejection reason or
+    the request field to blame."""
+
+    def __init__(self, status: int, code: str, message: str, reason: str | None = None, field: str | None = None) -> None:
         super().__init__(message)
-        self.status, self.code, self.message, self.reason = status, code, message, reason
+        self.status, self.code, self.message, self.reason, self.field = status, code, message, reason, field
 
     def body(self) -> dict:
         body = {"code": self.code, "message": self.message}
-        return {**body, "reason": self.reason} if self.reason else body
+        if self.reason:
+            body["reason"] = self.reason
+        if self.field:
+            body["field"] = self.field
+        return body
 
 
 def _invalid(message: str) -> OrderError:
@@ -105,7 +112,10 @@ class Book:
 
     def place(self, order: dict, now: datetime, key_id: str) -> dict:
         symbol, side, qty = order["symbol"], order["side"], order["qty"]
-        venue = load_venues()[load_instruments()[symbol].venue]
+        instrument = load_instruments()[symbol]
+        if instrument.delisted_on is not None and instrument.delisted_on <= now.date():
+            self._reject(order, now, key_id, "delisted", f"{symbol} was delisted on {instrument.delisted_on}")
+        venue = load_venues()[instrument.venue]
         if not venue_state(venue, now).open:
             self._reject(order, now, key_id, "market_closed", f"{venue.code} is closed")
         quote = self.market.quote(symbol, now)

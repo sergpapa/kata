@@ -11,7 +11,8 @@ from decimal import Decimal
 
 import pytest
 
-from marketlab.generator import HISTORY_END, HISTORY_START, daily_history, live_segment, symbol_seed
+from marketlab.adjust import adjusted_bars
+from marketlab.generator import HISTORY_END, HISTORY_START, corporate_actions, daily_history, live_segment, symbol_seed
 from marketlab.instruments import load_instruments
 from marketlab.sessions import venue_state
 from marketlab.instruments import load_venues
@@ -76,16 +77,23 @@ def histories(history):
     return {7: history, 8: daily_history(8), 9: daily_history(9)}
 
 
+def _adjusted_returns(histories, seed: int, symbol: str) -> list[float]:
+    """Returns on adjusted prices: a raw split is a -69% day that no return process produced
+    (slice 2, owner-approved change to ML2)."""
+    actions = corporate_actions(seed, histories[seed])[symbol]
+    return _log_returns(adjusted_bars(histories[seed][symbol], actions, HISTORY_END))
+
+
 @pytest.mark.parametrize("seed", [7, 8, 9])
 @pytest.mark.parametrize("symbol", STOCKS)
 def test_stock_returns_have_fat_tails(histories, seed, symbol):
-    assert _excess_kurtosis(_log_returns(histories[seed][symbol])) > 1
+    assert _excess_kurtosis(_adjusted_returns(histories, seed, symbol)) > 1
 
 
 @pytest.mark.parametrize("seed", [7, 8, 9])
 @pytest.mark.parametrize("symbol", STOCKS)
 def test_stock_volatility_clusters(histories, seed, symbol):
-    abs_returns = [abs(r) for r in _log_returns(histories[seed][symbol])]
+    abs_returns = [abs(r) for r in _adjusted_returns(histories, seed, symbol)]
     assert _lag1_autocorrelation(abs_returns) > 0.05
 
 

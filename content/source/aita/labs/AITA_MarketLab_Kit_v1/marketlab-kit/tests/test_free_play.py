@@ -11,10 +11,13 @@ import marketlab.main as marketlab_main
 from conftest import ADMIN, KIT_SCENARIOS, READ, Market
 from grading.cli import main as grade_main
 from grading.runner import TargetError, resolve_targets
-from marketlab.eventlog import iso
 from marketlab.scenario import load_scenario
 
 FREE_PLAY_START = datetime(2026, 1, 5, tzinfo=UTC)
+
+
+def iso(value: str) -> datetime:
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
 def test_the_free_play_scenario_is_a_week_at_1x_on_the_course_seed():

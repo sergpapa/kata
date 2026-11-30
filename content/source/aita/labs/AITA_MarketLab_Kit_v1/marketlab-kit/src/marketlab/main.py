@@ -12,6 +12,7 @@ import uvicorn
 
 from marketlab.app import Settings, create_apps
 from marketlab.keys import load_or_create_keys
+from marketlab.scenario import ScenarioError
 
 DEFAULT_SCENARIOS = Path(__file__).resolve().parents[2] / "scenarios"
 
@@ -24,6 +25,10 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--db", type=Path, default=Path("data/marketlab.sqlite"))
     parser.add_argument("--scenarios", type=Path, default=DEFAULT_SCENARIOS)
     parser.add_argument("--secrets", type=Path, default=Path("secrets"))
+    parser.add_argument(
+        "--startup-scenario", default="FREE-PLAY",
+        help="scenario to load and start at once, so the API answers without an admin call; 'none' for nothing",
+    )
     return parser
 
 
@@ -42,8 +47,13 @@ def main(argv: list[str] | None = None) -> int:
         print("MarketLab refused to start: set ML_ADMIN_TOKEN to the admin token the grading kit will use.", file=sys.stderr)
         return 2
     keys = load_or_create_keys(args.secrets, os.environ)
-    settings = Settings(keys=keys, admin_token=admin_token, db_path=args.db, scenarios_dir=args.scenarios, startup_scenario=None)
-    exchange, admin = create_apps(settings)
+    startup = None if args.startup_scenario.lower() == "none" else args.startup_scenario
+    settings = Settings(keys=keys, admin_token=admin_token, db_path=args.db, scenarios_dir=args.scenarios, startup_scenario=startup)
+    try:
+        exchange, admin = create_apps(settings)
+    except ScenarioError as error:
+        print(f"MarketLab refused to start: the start-up scenario cannot be loaded ({error}).", file=sys.stderr)
+        return 2
     print(f"MarketLab exchange on http://{args.host}:{args.exchange_port}, admin on http://{args.host}:{args.admin_port}")
     asyncio.run(_serve(exchange, admin, args.host, args.exchange_port, args.admin_port))
     return 0

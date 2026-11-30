@@ -46,10 +46,11 @@ def test_no_backtest_output_is_later_than_the_last_day(course):
 
 @pytest.mark.parametrize("seed", [7, 8, 9])
 def test_trend_rule_shines_in_the_trend_and_fails_in_the_range_after_it(course, seed):
+    # EUX6.ML, not USX5.ML: in a EUR account a USD ETF's result is also a currency bet (owner-approved).
     trend, ranging = regimes(seed)[0], regimes(seed)[1]
     body = {
         "template": "sma_cross",
-        "params": {"symbol": "USX5.ML", "fast": 10, "slow": 50},
+        "params": {"symbol": "EUX6.ML", "fast": 10, "slow": 50},
         "from": trend.start.isoformat(),
         "to": (ranging.end - timedelta(days=1)).isoformat(),
         "walk_forward": {

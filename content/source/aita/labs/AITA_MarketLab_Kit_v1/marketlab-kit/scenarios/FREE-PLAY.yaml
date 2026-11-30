@@ -1,0 +1,13 @@
+# FREE-PLAY (slice 2): what MarketLab runs when nothing else is loaded, so a learner's bot, n8n
+# workflow or backtest gets answers without an admin call. A week of virtual time at the wall
+# clock's pace (60 s per virtual minute), on the course seed, with no drill signals. Release `lab`
+# is never graded. Any scenario the grading kit loads replaces it.
+id: FREE-PLAY
+release: lab
+category: free play
+start: "2026-01-05T00:00:00Z"
+duration_virtual_min: 10080
+pacing_s_per_virtual_min: 60
+seed: 7
+drill: []
+pass: []
