@@ -200,7 +200,9 @@ teaches why: the venue's clock is the one that matters.
   | 503  | `unavailable`          | Injected outage                                              |
 
 - **Rate limit.** 120 requests a minute per key by default. Scenarios change it.
-- **Client order IDs** are required on every order, 1–64 characters. By default MarketLab does
+- **Client order IDs** are required on every order: 1–64 characters from `A-Z a-z 0-9 . _ : -`.
+  That set was settled in slice 1's review, because an ID that can change a URL path breaks the
+  lookup that makes retries safe. By default MarketLab does
   **not** deduplicate them. This is deliberate and matches several real venues: the bot and the
   Gate must protect themselves.
 

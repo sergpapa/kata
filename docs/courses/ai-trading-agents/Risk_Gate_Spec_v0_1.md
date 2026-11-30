@@ -294,7 +294,10 @@ against recorded venue responses, never a live account.
 
 ## 9. Audit, alerts and metrics
 
-- **Audit log.** An append-only JSON Lines file plus SQLite. Each record is a request or event and
+- **Audit log.** An append-only JSON Lines file. The spec's SQLite copy is not built yet: slice 1
+  ships JSON Lines only. Order records carry `sent`, which says whether that request actually sent
+  the order to the venue, so a lookup is never counted as a new attempt. A damaged log refuses
+  start-up. Each record is a request or event and
   holds the time, the client, every rule step evaluated with its result, the outcome, the venue's
   response, and a running hash of the previous record. A hand-edited log is therefore visible.
 - **Alerts.** Severities `info`, `warning`, `critical`. Each alert carries a `runbook` key that

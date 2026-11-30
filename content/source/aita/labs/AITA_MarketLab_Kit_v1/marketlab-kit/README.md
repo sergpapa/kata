@@ -36,10 +36,16 @@ reason, for example a key that can withdraw funds.
 
 You need [uv](https://docs.astral.sh/uv/).
 
+1. Set the variables from `.env.example` in your shell.
+2. Make your own `gate.yaml` from `config/gate.yaml`, which is written for Docker:
+   - set `base_url` to `http://127.0.0.1:7400`;
+   - set `store_path` and `audit_path` to files in a local `data/` folder.
+3. Then run:
+
 ```sh
 uv sync
-uv run python -m marketlab.main            # needs ML_ADMIN_TOKEN and the ML_*_KEY variables
-uv run python -m risk_gate.main --config gate.yaml
+uv run python -m marketlab.main                                     # terminal 1
+GATE_VENUE_KEY=$ML_TRADE_KEY uv run python -m risk_gate.main --config gate.yaml   # terminal 2
 ```
 
 ## Grade your system

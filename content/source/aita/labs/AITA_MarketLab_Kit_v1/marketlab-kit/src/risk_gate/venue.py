@@ -54,9 +54,6 @@ class MarketLabVenue:
             raise VenueError(response.status_code, str(code), body)
         return body
 
-    async def clock(self) -> dict:
-        return await self._request("GET", "/v1/clock")
-
     async def key_scopes(self) -> set[str]:
         return set((await self._request("GET", "/v1/keys/self"))["scopes"])
 

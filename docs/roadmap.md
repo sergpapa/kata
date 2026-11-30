@@ -11,12 +11,34 @@ a disclaimer instead of legal review, and a **Live Watcher** reporting bot on re
 trading permission (§6.2). The course has **two build paths**: code (Python) and no-code (self-hosted
 n8n, ADR 0031). Both trade only through a course-supplied **Risk Gate**, which holds the only
 trading key (ADR 0030, §6.3). The no-code path totals 374–580 h; learners skip modules by passing
-skip checks. The first learner starts no-code. Specs drafted: `MarketLab_Spec_v0_1.md` and
-`Risk_Gate_Spec_v0_1.md`, with ADRs 0032 (synthetic fictional instruments) and 0033 (ship as
-source, build locally, no registry) still **Proposed**. Open items for the owner are in MarketLab
-spec §12 and Gate spec §12. **Next:** owner review, then build slice 1 (the R0 loop: MarketLab
-core, the Gate in pass-through mode, the grading kit, reference safe and unsafe bots) through
-`/devteam:feature`. S00, N1–N3 and S02 can be authored in parallel. Nothing committed.
+skip checks. The first learner starts no-code. Specs: `MarketLab_Spec_v0_1.md` and `Risk_Gate_Spec_v0_1.md`.
+ADRs 0032 (synthetic fictional instruments) and 0033 (ship as source, no registry) are accepted.
+Live venue adapters ship disabled.
+
+**MarketLab slice 1 (the R0 loop) is built.** The code is in
+`content/source/aita/labs/AITA_MarketLab_Kit_v1/marketlab-kit/`, a uv Python project with its own
+pytest suite: run `uv run pytest` inside it, because `npm test` does not run it. The record is
+`docs/specs/marketlab-slice-1.md`. The slice contains:
+- MarketLab;
+- the Risk Gate in pass-through mode;
+- the grading kit with the R0-BASELINE, R0-INSUFFICIENT and R0-CLOSED scenarios;
+- the reference safe and unsafe bots;
+- Docker Compose, verified for real.
+
+Results:
+- 258 tests: 254 non-end-to-end on Windows, plus 1 POSIX-only test that was run in a Linux container,
+  plus 3 end-to-end tests.
+- The safe bot holds all three R0 scenarios and the unsafe bot breaks all three.
+- The code review's 9 findings are fixed.
+
+The work is on branch `aita-course-marketlab` and is not pushed.
+
+**Next:**
+1. Slice 2: backtest mode, plus the generator's splits, dividends, delistings and regimes. S03
+   needs these for the no-code path.
+2. In parallel, author S00, N1–N3 and S02.
+
+Still to verify: n8n's REST API, for the kit's no-code start and stop helper.
 
 Last updated 2026-11-20. **Milestone 3's acceptance run is done** (`docs/specs/acceptance-run.md`):
 32 of the four handoffs' 35 checks pass, 3 pass in part, no app defect found. Still open from it: a
