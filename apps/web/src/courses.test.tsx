@@ -5,6 +5,7 @@ import { CourseScope } from './course.js';
 import { LessonMarkdown } from './markdown/LessonMarkdown.js';
 import { activity, lessonBody, lessonContext } from './testkit/activityFixture.js';
 import { lessonDetail, releaseSummary } from './testkit/apiFixture.js';
+import { courseList, qaLesson, qaRelease } from './testkit/courseFixture.js';
 import { boxOf, saveButton, saved, stateOf, stubFetch } from './testkit/responseFieldHarness.js';
 
 /**
@@ -18,49 +19,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
   window.history.replaceState({}, '', '/');
 });
-
-const courseList = {
-  courses: [
-    {
-      courseId: 'FSSE',
-      title: 'Full-Stack Software Engineering',
-      state: 'imported',
-      audience: 'Introductory HTTP learners',
-      lessonCount: 15,
-    },
-    {
-      courseId: 'QAAE',
-      title: 'QA Automation Engineering',
-      state: 'imported',
-      audience: 'Experienced manual testers',
-      lessonCount: 1,
-    },
-  ],
-};
-
-const qaLesson = {
-  order: 1,
-  candidateLessonId: 'LS-Q01-01',
-  contentVersion: '1.0.0-draft',
-  documentId: 'QAAE-STUDENT-01',
-  module: 'Q01',
-  displayTitle: 'Lesson 1: The test you run by hand',
-  manifestTitle: 'Lesson 1: The test you run by hand',
-  sourcePath: 'lessons/QAAE_Lesson_01_Student_Edition_v1.md',
-  sha256: 'c'.repeat(64),
-  labId: null,
-};
-
-const qaRelease = {
-  state: 'imported',
-  course: { courseId: 'QAAE', title: 'QA Automation Engineering' },
-  release: {
-    ...releaseSummary,
-    releaseId: 'QAAE-LESSON-01',
-    audience: 'Experienced manual testers',
-  },
-  lessons: [qaLesson],
-};
 
 /**
  * Answers by exact path, recording every URL asked for. Exact rather than by prefix, so that a
@@ -90,10 +48,17 @@ function at(path: string): void {
   window.history.replaceState({}, '', path);
 }
 
-function learnLink(): HTMLElement {
-  return within(screen.getByRole('navigation', { name: 'Sections' })).getByRole('link', {
-    name: /learn/i,
-  });
+/**
+ * C14, narrowed by SC5 in docs/specs/sidebar-courses.md: every request stays inside the course,
+ * except the one course-list request the sidebar shares with the home page.
+ */
+function onlyInside(asked: readonly string[], courseId: string): boolean {
+  const outside = asked.filter((url) => !url.startsWith(`/api/courses/${courseId}/`));
+  return outside.length <= 1 && outside.every((url) => url === '/api/courses');
+}
+
+function sidebarLink(name: RegExp): Promise<HTMLElement> {
+  return within(screen.getByRole('navigation', { name: 'Sections' })).findByRole('link', { name });
 }
 
 describe('the course list at / (C10, C13)', () => {
@@ -103,14 +68,18 @@ describe('the course list at / (C10, C13)', () => {
 
     render(<App />);
 
-    const qa = await screen.findByRole('link', { name: /QA Automation Engineering/ });
+    // Inside main: the sidebar lists the same courses (docs/specs/sidebar-courses.md SC1).
+    const main = screen.getByRole('main');
+    const qa = await within(main).findByRole('link', { name: /QA Automation Engineering/ });
     expect(qa.getAttribute('href')).toBe('/courses/QAAE');
     expect(
-      screen.getByRole('link', { name: /Full-Stack Software Engineering/ }).getAttribute('href'),
+      within(main)
+        .getByRole('link', { name: /Full-Stack Software Engineering/ })
+        .getAttribute('href'),
     ).toBe('/courses/FSSE');
-    expect(screen.getByText('Experienced manual testers')).toBeTruthy();
-    expect(screen.getByText(/15 lessons/)).toBeTruthy();
-    expect(screen.getByText(/1 lesson\b/)).toBeTruthy();
+    expect(within(main).getByText('Experienced manual testers')).toBeTruthy();
+    expect(within(main).getByText(/15 lessons/)).toBeTruthy();
+    expect(within(main).getByText(/1 lesson\b/)).toBeTruthy();
   });
 
   it('shows a refused course’s reason in place of its size', async () => {
@@ -140,22 +109,19 @@ describe('the course list at / (C10, C13)', () => {
     expect(
       await screen.findByText('There is no learning-release.json in the QA release directory.'),
     ).toBeTruthy();
-    expect(screen.queryByText(/1 lesson\b/)).toBeNull();
+    expect(within(screen.getByRole('main')).queryByText(/1 lesson\b/)).toBeNull();
   });
 
-  it('asks for the course list and for no course’s release, so no course note is shown', async () => {
+  it('asks for the course list once and for no course’s release (SC5)', async () => {
     const asked = answerExactly({ '/api/courses': { body: courseList } });
     at('/');
 
     render(<App />);
-    await screen.findByRole('link', { name: /QA Automation Engineering/ });
+    await screen.findAllByRole('link', { name: /QA Automation Engineering/ });
 
     expect(asked).toEqual(['/api/courses']);
     const sidebar = screen.getByRole('navigation', { name: 'Sections' });
     expect(sidebar.textContent).not.toContain('Experienced manual testers');
-    expect(sidebar.textContent).not.toContain('QA Automation Engineering');
-    expect(learnLink().getAttribute('href')).toBe('/');
-    expect(learnLink().getAttribute('aria-current')).toBe('page');
   });
 
   it('names the page Courses in the breadcrumb', async () => {
@@ -186,27 +152,7 @@ describe('a course’s own pages (C11, C13, C14)', () => {
 
     const link = await screen.findByRole('link', { name: /The test you run by hand/ });
     expect(link.getAttribute('href')).toBe('/courses/QAAE/lessons/LS-Q01-01');
-    expect(asked.every((url) => url.startsWith('/api/courses/QAAE/'))).toBe(true);
-  });
-
-  it('points Learn at the course’s dashboard and names the course in the sidebar note', async () => {
-    answerExactly({
-      '/api/courses/QAAE/release': { body: qaRelease },
-      '/api/courses/QAAE/resume-point': { body: { state: 'none' } },
-    });
-    at('/courses/QAAE');
-
-    render(<App />);
-
-    const sidebar = screen.getByRole('navigation', { name: 'Sections' });
-    await within(sidebar).findByText('QA Automation Engineering');
-    expect(learnLink().getAttribute('href')).toBe('/courses/QAAE');
-    // The course is named above its release's audience and size (C13).
-    const note = sidebar.textContent ?? '';
-    expect(note.indexOf('QA Automation Engineering')).toBeLessThan(
-      note.indexOf('Experienced manual testers'),
-    );
-    expect(note).toContain('1 lesson');
+    expect(onlyInside(asked, 'QAAE')).toBe(true);
   });
 
   it('reads a lesson through its own course, and links back to that course', async () => {
@@ -235,7 +181,7 @@ describe('a course’s own pages (C11, C13, C14)', () => {
       '/courses/QAAE',
     );
     await waitFor(() => expect(requests).toContain('PUT /api/courses/QAAE/resume-point'));
-    expect(asked.every((url) => url.startsWith('/api/courses/QAAE/'))).toBe(true);
+    expect(onlyInside(asked, 'QAAE')).toBe(true);
   });
 
   it('answers an unknown course with the no-page page and a way back to the list', async () => {
@@ -348,7 +294,7 @@ describe('a course’s own pages (C11, C13, C14)', () => {
     await waitFor(() => expect(stateOf(container, 'prediction')).toBe('saved'));
 
     expect(requests).toContain('PUT /api/courses/QAAE/activities/ACT-A/responses/prediction');
-    expect(asked.every((url) => url.startsWith('/api/courses/QAAE/'))).toBe(true);
+    expect(onlyInside(asked, 'QAAE')).toBe(true);
   });
 
   it('draws the other course’s lessons, not the first’s, after moving between courses', async () => {
@@ -366,6 +312,7 @@ describe('a course’s own pages (C11, C13, C14)', () => {
       '/api/courses/FSSE/resume-point': { body: { state: 'none' } },
       '/api/courses/QAAE/release': { body: qaRelease },
       '/api/courses/QAAE/resume-point': { body: { state: 'none' } },
+      '/api/courses': { body: courseList },
     });
     at('/courses/FSSE');
     render(<App />);
@@ -376,7 +323,10 @@ describe('a course’s own pages (C11, C13, C14)', () => {
 
     await screen.findByRole('link', { name: /The test you run by hand/ });
     expect(screen.queryByRole('link', { name: /Lesson 1: HTTP/ })).toBeNull();
-    expect(learnLink().getAttribute('href')).toBe('/courses/QAAE');
+    const qa = await sidebarLink(/QA Automation Engineering/);
+    const fsse = await sidebarLink(/Full-Stack Software Engineering/);
+    await waitFor(() => expect(qa.getAttribute('aria-current')).toBe('page'));
+    expect(fsse.getAttribute('aria-current')).toBeNull();
   });
 
   it('names the course in the breadcrumb, which leads back to the course list (design review)', async () => {
@@ -420,30 +370,6 @@ describe('a course’s own pages (C11, C13, C14)', () => {
     const trail = await screen.findByRole('navigation', { name: 'Breadcrumb' });
     const course = await within(trail).findByRole('link', { name: 'QA Automation Engineering' });
     expect(course.getAttribute('href')).toBe('/courses/QAAE');
-  });
-
-  it('calls the sidebar note the current course, not a release (design review)', async () => {
-    answerExactly({
-      '/api/courses/QAAE/release': { body: qaRelease },
-      '/api/courses/QAAE/resume-point': { body: { state: 'none' } },
-    });
-    at('/courses/QAAE');
-
-    render(<App />);
-
-    const sidebar = screen.getByRole('navigation', { name: 'Sections' });
-    await within(sidebar).findByText('CURRENT COURSE');
-    expect(sidebar.textContent).not.toContain('THIS RELEASE');
-  });
-
-  it('points Learn at the course list from a page outside any course', async () => {
-    answerExactly({});
-    at('/practice');
-
-    render(<App />);
-
-    await screen.findByRole('heading', { level: 1 });
-    expect(learnLink().getAttribute('href')).toBe('/');
   });
 
   it('saves an answer under the course whose lesson it is on', async () => {

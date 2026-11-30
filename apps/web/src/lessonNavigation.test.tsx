@@ -134,7 +134,7 @@ describe('the contents list in the sidebar', () => {
     expect(within(sidebar()).queryByText(/in this lesson/i)).toBeNull();
   });
 
-  it('leaks no outline from a lesson onto a standby page or the not-found page', async () => {
+  it('leaks no outline from a lesson onto the dashboard or the not-found page', async () => {
     // The leak scenario PRE named: outline state left behind by a lesson route surviving onto a
     // route that is not a lesson. So this test starts where the state exists.
     window.history.pushState({}, '', '/courses/FSSE/lessons/LS-M020-01');
@@ -146,8 +146,11 @@ describe('the contents list in the sidebar', () => {
     await screen.findByText('Opening paragraph.');
     await waitFor(() => expect(contentsAnchors()).toHaveLength(2));
 
-    fireEvent.click(within(sidebar()).getByRole('link', { name: 'Practice' }));
-    await screen.findByRole('heading', { level: 1, name: /practice/i });
+    // Left by the trail's course crumb: the sidebar's course links need the course list, which
+    // this harness does not serve (docs/specs/sidebar-courses.md SC9).
+    const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    fireEvent.click(within(trail).getByRole('link', { name: 'Full-Stack Software Engineering' }));
+    await screen.findByTestId('current-lesson');
     expect(contentsAnchors()).toHaveLength(0);
     expect(within(sidebar()).queryByText(/in this lesson/i)).toBeNull();
 

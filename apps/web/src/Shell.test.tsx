@@ -2,10 +2,13 @@ import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { App } from './App.js';
+import { parseRoute } from './route.js';
 import { answerRoutes, importedRelease, lesson, lessonDetail } from './testkit/apiFixture.js';
+import { courseList, qaRelease } from './testkit/courseFixture.js';
 
 /**
- * Criteria S1–S6 and P3 in docs/specs/visual-design-integration.md — the shell every address
+ * Criteria S1, S4–S6 and P3 in docs/specs/visual-design-integration.md (S2 and S3 became SC1 and
+ * SC2 in docs/specs/sidebar-courses.md) — the shell every address
  * shares. These are about landmarks, addresses and focus, not about colour: what the sidebar
  * looks like is checked by tools/screenshots.mjs, because jsdom applies no stylesheet at all.
  */
@@ -36,57 +39,6 @@ describe('the shell around every page', () => {
     expect(screen.getByRole('link', { name: /skip to content/i }).getAttribute('href')).toBe(
       '#main',
     );
-  });
-
-  it('lists the four destinations in order, each a real address', async () => {
-    answerRoutes({ '/api/courses/FSSE/release': importedRelease() });
-
-    render(<App />);
-
-    const sidebar = await screen.findByRole('navigation', { name: /sections/i });
-    const destinations = within(sidebar).getAllByRole('link');
-    expect(destinations.map((link) => link.textContent?.trim())).toEqual([
-      'Learn',
-      'Practice',
-      'Reviews',
-      'Progress',
-    ]);
-    expect(destinations.map((link) => link.getAttribute('href'))).toEqual([
-      '/courses/FSSE',
-      '/practice',
-      '/reviews',
-      '/progress',
-    ]);
-  });
-
-  it('marks exactly one destination as the current page', async () => {
-    answerRoutes({ '/api/courses/FSSE/release': importedRelease() });
-    at('/reviews');
-
-    render(<App />);
-
-    const sidebar = await screen.findByRole('navigation', { name: /sections/i });
-    const current = within(sidebar)
-      .getAllByRole('link')
-      .filter((link) => link.getAttribute('aria-current') === 'page');
-    expect(current).toHaveLength(1);
-    expect(current[0]?.textContent?.trim()).toBe('Reviews');
-  });
-
-  it('keeps Learn marked while a lesson is open, because a lesson is where Learn leads', async () => {
-    answerRoutes({
-      '/api/courses/FSSE/release': importedRelease(),
-      '/api/courses/FSSE/lessons/': lessonDetail(1),
-    });
-    at('/courses/FSSE/lessons/LS-M020-01');
-
-    render(<App />);
-
-    const sidebar = await screen.findByRole('navigation', { name: /sections/i });
-    const current = within(sidebar)
-      .getAllByRole('link')
-      .filter((link) => link.getAttribute('aria-current') === 'page');
-    expect(current.map((link) => link.textContent?.trim())).toEqual(['Learn']);
   });
 
   it('ends the top-bar trail in the name of the page being read', async () => {
@@ -157,19 +109,6 @@ describe('the shell around every page', () => {
     expect(images.indexOf(mark)).toBeLessThan(images.indexOf(wordmark as HTMLImageElement));
     expect(sidebar.textContent).toContain('Owner rehearsal');
   });
-
-  /** Criterion D2 reaches the shell too: the sidebar describes the release it actually loaded. */
-  it('describes the loaded release in the sidebar, counted from the release itself', async () => {
-    answerRoutes({
-      '/api/courses/FSSE/release': importedRelease([lesson(1, 'One'), lesson(2, 'Two')]),
-    });
-
-    render(<App />);
-
-    const sidebar = await screen.findByRole('navigation', { name: /sections/i });
-    await waitFor(() => expect(sidebar.textContent).toContain('2 lessons'));
-    expect(sidebar.textContent).toContain('Introductory HTTP learners');
-  });
 });
 
 describe('the sidebar as a drawer on a narrow screen', () => {
@@ -212,16 +151,65 @@ describe('the sidebar as a drawer on a narrow screen', () => {
   });
 
   it('closes when a destination inside it is followed, rather than covering the page it opened', async () => {
-    answerRoutes({ '/api/courses/FSSE/release': importedRelease() });
+    answerRoutes({
+      '/api/courses/FSSE/release': importedRelease(),
+      '/api/courses/QAAE/release': qaRelease,
+      '/api/courses/FSSE/resume-point': { state: 'none' },
+      '/api/courses/QAAE/resume-point': { state: 'none' },
+      '/api/courses': courseList,
+    });
 
     render(<App />);
 
     const trigger = await screen.findByRole('button', { name: /navigation/i });
     fireEvent.click(trigger);
     const sidebar = screen.getByRole('navigation', { name: /sections/i });
-    fireEvent.click(within(sidebar).getByRole('link', { name: 'Practice' }));
+    fireEvent.click(
+      await within(sidebar).findByRole('link', { name: /QA Automation Engineering/ }),
+    );
 
     await waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('false'));
+    await screen.findByRole('link', { name: /The test you run by hand/ });
+  });
+
+  // SC10 in docs/specs/sidebar-courses.md. Learn used to be a link that was always there; the
+  // course links are not there until the list answers, and not at all if it fails.
+  it.each([
+    ['did not load', undefined],
+    ['is still being read', 'never'],
+  ] as const)('takes focus and keeps Tab when it opens while the list %s', async (_, list) => {
+    if (list === 'never') {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (url: string) =>
+          url === '/api/courses'
+            ? new Promise<Response>(() => {})
+            : new Response(JSON.stringify(importedRelease()), { status: 200 }),
+        ),
+      );
+    } else {
+      answerRoutes({ '/api/courses/FSSE/release': importedRelease() });
+    }
+
+    render(<App />);
+
+    const trigger = await screen.findByRole('button', { name: /navigation/i });
+    const sidebar = screen.getByRole('navigation', { name: /sections/i });
+    if (list !== 'never') await within(sidebar).findByText('The course list did not load.');
+    fireEvent.click(trigger);
+
+    await waitFor(() => expect(document.activeElement).toBe(sidebar));
+    for (const shiftKey of [false, true]) {
+      const tab = new KeyboardEvent('keydown', {
+        key: 'Tab',
+        shiftKey,
+        bubbles: true,
+        cancelable: true,
+      });
+      document.dispatchEvent(tab);
+      expect(tab.defaultPrevented).toBe(true);
+    }
+    expect(within(sidebar).queryAllByRole('link')).toHaveLength(0);
   });
 });
 
@@ -245,40 +233,58 @@ describe('an address the app does not serve', () => {
  * silent in every other test — a keyboard reader is the only person who would have reported them.
  */
 describe('where focus lands when the page changes', () => {
-  it('leaves focus on the new page when a destination is followed from the open drawer', async () => {
-    answerRoutes({ '/api/courses/FSSE/release': importedRelease() });
+  it('leaves focus on the new page when a course is followed from the open drawer', async () => {
+    // The specific paths first: `answerRoutes` matches by prefix, and the course list's path is a
+    // prefix of every course's own.
+    answerRoutes({
+      '/api/courses/FSSE/release': importedRelease(),
+      '/api/courses/FSSE/resume-point': { state: 'none' },
+      '/api/courses': courseList,
+    });
+    at('/');
 
     render(<App />);
 
     const trigger = await screen.findByRole('button', { name: /navigation/i });
     fireEvent.click(trigger);
     const sidebar = screen.getByRole('navigation', { name: /sections/i });
-    fireEvent.click(within(sidebar).getByRole('link', { name: 'Practice' }));
+    fireEvent.click(
+      await within(sidebar).findByRole('link', { name: /Full-Stack Software Engineering/ }),
+    );
 
     // The drawer's own focus restore used to run after the route's, putting the reader back on
     // the navigation they had just left, one commit after arriving.
     await waitFor(() =>
-      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Practice'),
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+        'Start with the first lesson.',
+      ),
     );
     expect(document.activeElement).toBe(screen.getByRole('main'));
   });
 
-  it('moves focus between two sections that differ only by name', async () => {
-    answerRoutes({ '/api/courses/FSSE/release': importedRelease() });
-    at('/practice');
+  it('moves focus between two addresses of the same kind', async () => {
+    answerRoutes({
+      '/api/courses/FSSE/release': importedRelease(),
+      '/api/courses/QAAE/release': qaRelease,
+      '/api/courses/FSSE/resume-point': { state: 'none' },
+      '/api/courses/QAAE/resume-point': { state: 'none' },
+      '/api/courses': courseList,
+    });
+    at('/courses/FSSE');
 
     render(<App />);
 
     const sidebar = await screen.findByRole('navigation', { name: /sections/i });
-    const reviews = within(sidebar).getByRole('link', { name: 'Reviews' });
-    reviews.focus();
-    fireEvent.click(reviews);
+    const qa = await within(sidebar).findByRole('link', { name: /QA Automation Engineering/ });
+    // The point of the test: both ends are `kind: 'course'`, so only the course tells them apart.
+    expect(parseRoute(window.location.pathname).kind).toBe(parseRoute('/courses/QAAE').kind);
+    qa.focus();
+    fireEvent.click(qa);
 
-    // Both addresses are `kind: 'standby'`. Keyed on the kind alone, the whole page swapped and
-    // focus stayed on the link that swapped it.
-    await waitFor(() =>
-      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Reviews'),
-    );
+    // Both addresses are `kind: 'course'`. Keyed on the kind alone, the whole page swapped and
+    // focus stayed on the link that swapped it (first found between two standby pages).
+    await screen.findByRole('link', { name: /The test you run by hand/ });
+    expect(window.location.pathname).toBe('/courses/QAAE');
     expect(document.activeElement).toBe(screen.getByRole('main'));
   });
 
@@ -299,12 +305,18 @@ describe('where focus lands when the page changes', () => {
   });
 
   it('keeps Tab inside the open drawer, which covers the page behind it', async () => {
-    answerRoutes({ '/api/courses/FSSE/release': importedRelease() });
+    answerRoutes({
+      '/api/courses/FSSE/release': importedRelease(),
+      '/api/courses/FSSE/resume-point': { state: 'none' },
+      '/api/courses': courseList,
+    });
 
     render(<App />);
 
     fireEvent.click(await screen.findByRole('button', { name: /navigation/i }));
     const sidebar = screen.getByRole('navigation', { name: /sections/i });
+    // Two course links, so first and last are different stops.
+    await waitFor(() => expect(within(sidebar).getAllByRole('link')).toHaveLength(2));
     const destinations = within(sidebar).getAllByRole('link');
     const first = destinations[0] as HTMLElement;
     const last = destinations.at(-1) as HTMLElement;
