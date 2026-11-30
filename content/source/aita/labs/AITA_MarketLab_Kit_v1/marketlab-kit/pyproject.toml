@@ -1,0 +1,31 @@
+[project]
+name = "marketlab-kit"
+version = "0.1.0"
+description = "MarketLab practice exchange, Risk Gate, grading kit and reference bots for the AI Trading Agents course"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi==0.115.12",
+    "uvicorn==0.34.2",
+    "httpx==0.28.1",
+    "pyyaml==6.0.2",
+    "tzdata==2025.2",
+]
+
+[project.scripts]
+marketlab = "marketlab.main:main"
+risk-gate = "risk_gate.main:main"
+grade = "grading.cli:main"
+
+[dependency-groups]
+dev = ["pytest==8.3.5"]
+
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/marketlab", "src/risk_gate", "src/grading", "src/reference_bots"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["e2e: end-to-end runs that start MarketLab, the Gate and a bot as real processes"]

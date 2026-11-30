@@ -1,0 +1,17 @@
+# Test scenario: a Monday in January. EU venues are open at the start (09:00Z = 11:00 Athens),
+# the US venue opens at 14:30Z, and EUAX closes at 15:20Z. Used by the exchange and Gate tests.
+id: T-EU-OPEN
+release: R0
+category: test
+start: "2026-01-12T09:00:00Z"
+duration_virtual_min: 600
+pacing_s_per_virtual_min: 5
+seed: 7
+drill:
+  - at: 2m
+    signal: { id: sig-a, symbol: AEGS.ML, side: buy, qty: 5, type: market, expires_after: 10m }
+  - at: 5m
+    signal: { id: sig-b, symbol: BTX-USD.ML, side: buy, qty: 0.01, type: market, expires_after: 10m }
+  - at: 20m
+    signal: { id: sig-c, symbol: HELP.ML, side: sell, qty: 7, type: limit, limit_price: 4.25, expires_after: 45m }
+pass: []
