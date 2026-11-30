@@ -456,8 +456,8 @@ try {
    * Criterion R6, and since slice 4 also N7's layout half. The drawer is the one piece of this
    * layout that has a second state, and a sidebar that overflows the page only once opened would
    * pass every check above. Opened on a lesson page rather than the dashboard, because that is
-   * where the drawer carries the most it will ever hold: four destinations, the release block,
-   * and the open lesson's whole contents list.
+   * where the drawer carries the most it will ever hold: the course links and the open lesson's
+   * whole contents list.
    */
   for (const scheme of schemes) {
     const context = await browser.newContext({

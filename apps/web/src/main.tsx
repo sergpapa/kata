@@ -7,6 +7,7 @@ import '@fontsource-variable/space-grotesk/index.css';
 import '@fontsource-variable/jetbrains-mono/index.css';
 import './theme.css';
 import './shell.css';
+import './sidebar-nav.css';
 import './dashboard.css';
 import './export-card.css';
 import './course-list.css';

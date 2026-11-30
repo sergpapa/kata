@@ -214,7 +214,7 @@
   transform: translateX(3px);
 }
 
-/* --- The release disclosure and the standby pages ----------------------------------------- */
+/* --- The release disclosure -------------------------------------------------------------- */
 
 .release-details summary {
   color: var(--primary);
@@ -251,18 +251,6 @@
   max-width: 62%;
   text-align: right;
   overflow-wrap: anywhere;
-}
-
-.standby-card {
-  max-width: 46rem;
-}
-
-.standby-card p {
-  margin-bottom: 0.75rem;
-}
-
-.standby-card p:last-child {
-  margin-bottom: 0;
 }
 
 /* --- Narrower ---------------------------------------------------------------------------- */

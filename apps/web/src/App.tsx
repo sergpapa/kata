@@ -1,13 +1,13 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useApi, type ApiResult } from './api.js';
 import { courseApi } from './course.js';
-import { courseListViewOf } from './courseList.js';
+import { courseListViewOf, type CourseListView } from './courseList.js';
 import { CourseListPage } from './CourseListPage.js';
 import { DashboardPage } from './DashboardPage.js';
 import { LessonPage } from './LessonPage.js';
 import { releaseViewOf } from './releaseView.js';
 import { RouteLink } from './RouteLink.js';
-import { LEGACY_COURSE_ID, lessonHref, replaceAddress, useRoute } from './route.js';
+import { LEGACY_COURSE_ID, lessonHref, replaceAddress, useRoute, type Route } from './route.js';
 import { Shell } from './Shell.js';
 
 /**
@@ -27,7 +27,7 @@ export function App() {
   const courseId = route.kind === 'course' || route.kind === 'lesson' ? route.courseId : null;
   const answer = useApi(courseId ? `${courseApi(courseId)}/release` : null);
   const release = releaseViewOf(answer);
-  const courses = courseListViewOf(useApi('/api/courses'));
+  const courses = useCourseList(route);
 
   // The one-course app's lesson address, forwarded in place so a bookmark keeps working and the
   // back button does not land on an address that only forwards again (multi-course C12).
@@ -61,6 +61,35 @@ export function App() {
       )}
     </Shell>
   );
+}
+
+/**
+ * The course list, asked once per load (SC5) and asked again on the reader's next page only if the
+ * last answer failed: an API that was restarting when the app loaded would otherwise leave the
+ * sidebar and the course list page broken until a full reload (code review 2026-11-30).
+ */
+function useCourseList(route: Route): CourseListView {
+  const [attempt, setAttempt] = useState(0);
+  const courses = courseListViewOf(useApi('/api/courses', attempt));
+  const failed = courses.state === 'unavailable' || courses.state === 'unreadable';
+  const address = routeAddress(route);
+  const [failedAt, setFailedAt] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!failed) return;
+    if (failedAt === null) setFailedAt(address);
+    else if (failedAt !== address) {
+      setFailedAt(null);
+      setAttempt((count) => count + 1);
+    }
+  }, [failed, failedAt, address]);
+
+  return courses;
+}
+
+/** One string per address, so a move between two pages of the same kind still counts. */
+function routeAddress(route: Route): string {
+  return JSON.stringify(route);
 }
 
 /** The server's own word that the course in the address does not exist. */

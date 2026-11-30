@@ -31,7 +31,7 @@ Decided with the owner on 2026-11-30:
   already shows the importer's reason.
 - **SC4** The `CURRENT COURSE` block is gone. No release audience appears in the sidebar.
 - **SC5** The course list is asked for once per load and shared by the sidebar and the course list
-  page. On `/` the only request is `/api/courses`. On a course page, the requests are
+  page. Only after a failed answer is it asked again, on the reader's next page. On `/` the only request is `/api/courses`. On a course page, the requests are
   `/api/courses` plus that course's own (C14 of `multi-course.md` narrowed to allow exactly this
   one request outside the course).
 - **SC6** While the list is being read, the sidebar shows no course links and invents none. If the
@@ -71,3 +71,37 @@ is changed to make an implementation pass; each is replaced by the SC criterion 
   so the list cannot change while the app is open.
 - No ADR: decision 5 was a spec decision, and its reversal is recorded here and in
   `visual-design-integration.md`.
+
+## Slice record
+
+- 2026-11-30. Spec agreed with the owner: the courses replace Learn; the current-course block folds
+  into the list. Built on branch `sidebar-courses` from `main`.
+- **test-guardian PRE: FAIL, 10 findings.** Taken before the test commit (`d97b7b4`): the
+  same-kind focus test started on a different kind and could not catch its own bug; a fixed
+  two-course list could pass SC1 (a reversed three-course list added); SC5 checked only first
+  paint (a navigation test added); SC10 lacked the reading state and Shift+Tab; a race in the C14
+  course-switch test; thin malformed-body coverage; SC8 did not check the page opened; SC2 lacked a
+  refused course's dashboard. Not taken: the owner's uncommitted scrollbar work in the tree (kept
+  out of every commit), and "StandbyPage.tsx still exists" (removed by the implementation;
+  typecheck enforces the route kind).
+- **Implementation (`5a10179`).** Two tests missed by the retirement list were rewritten: the
+  dashboard totals test lost its "3 lessons" half, which only the retired sidebar block ever said,
+  and the unsaved-guard drawer test taps a course link instead of Practice.
+- **test-guardian POST: PASS.** The split is a pure move; the dashboard claim was verified. Its
+  low finding (the remaining dashboard negatives are nearly vacuous now that the page prints no
+  total) is accepted: the page has no total left to guard.
+- **`/code-review` at medium: 2 important, 5 nits.** Taken, test-first for both important ones:
+  Shift+Tab escaped the drawer when the list arrived while the drawer itself held focus; a failed
+  list was never asked again until a reload, so SC5 now reads "once per load, and again on the
+  next page only after a failure". Nits taken: audience validated; dead `.standby-card` CSS and a
+  stale comment removed; `visual-design-integration.md` decision 5, S2, S3 and P marked
+  superseded; the `nav` is focusable only while the drawer is open, with a deliberate focus ring.
+  Not taken: `toSorted` in `DashboardPage.tsx` and `placeActivities.ts`. Those edits appeared in
+  the working tree mid-slice from outside this session and are not part of it; reported to the
+  owner, left uncommitted.
+- **Design review: ship with nits.** Taken: the `COURSES` label and the failure note start on the
+  course icons' line (1.75rem), and long titles wrap anywhere. Accepted as is: the lime marker's
+  inset from the sidebar edge (the existing pattern) and uneven row heights for wrapped titles.
+- **Known and not fixed:** `lessonRegionNames.test.tsx` "Practice B" fails about 1 run in 10 under
+  load, as recorded in the roadmap on 2026-11-24. Reproduced only with other heavy files running
+  beside it (0 of 20 alone); its signature is a missing element, not a wrong value.

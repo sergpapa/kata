@@ -48,7 +48,7 @@ export function useReportPageName(name: string | null): void {
  * How the lesson page hands its section outline to the sidebar, the same way it hands its name to
  * the top bar: the outline is derived from body content only the lesson's own render has seen.
  * The setter is called with entries when a lesson body settles and with null on the way out, so a
- * page that reports nothing shows nothing — the dashboard and the standby pages never call it.
+ * page that reports nothing shows nothing — the dashboard and the course list never call it.
  */
 const LessonOutline = createContext<(entries: readonly OutlineEntry[] | null) => void>(() => {});
 
@@ -154,6 +154,13 @@ export function Shell({
         event.preventDefault();
         return;
       }
+      // Focus can be on the drawer itself (SC10) when the course list arrives; from there the
+      // browser's own Shift+Tab would leave for the page behind the scrim.
+      if (document.activeElement === sidebar.current) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return;
+      }
 
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
@@ -188,7 +195,9 @@ export function Shell({
         className="sidebar"
         aria-label="Sections"
         data-open={open ? 'true' : 'false'}
-        tabIndex={-1}
+        // Focusable only as the open drawer's fallback stop (SC10): on a wide screen a click on
+        // the sidebar's empty space must not take focus from the page.
+        tabIndex={open ? -1 : undefined}
       >
         {/* The logo files in docs/brand/kata/ are the source of both images. The mark is
             decoration beside the wordmark, so the name is announced once. */}

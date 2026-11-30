@@ -2,6 +2,16 @@
 
 ## Current state
 
+**The sidebar lists the courses** (2026-11-30, branch `sidebar-courses`, not pushed or merged;
+`docs/specs/sidebar-courses.md`). Learn, Practice, Reviews and Progress are gone: the owner decided
+the app needs one page, and every task happens in a lesson or on a course dashboard. The sidebar
+now lists one link per course with its lesson count, the current course marked. `/practice`,
+`/reviews` and `/progress` are no-page addresses. A Reviews page comes back only if the author
+review loop (W-04 to W-06) is scheduled. Next action: the owner looks at the sidebar in the app and
+merges the branch. Two `toSorted` edits (`DashboardPage.tsx`, `placeActivities.ts`) appeared in
+the working tree from outside this slice and are uncommitted; `/code-review` notes `toSorted` is
+ES2023, newer than Vite's default build target.
+
 Last updated 2026-11-20. **Milestone 3's acceptance run is done** (`docs/specs/acceptance-run.md`):
 32 of the four handoffs' 35 checks pass, 3 pass in part, no app defect found. Still open from it: a
 by-hand browser-cache rehearsal in installed Chrome, a screen-reader pass, and the fact that the app
@@ -290,6 +300,11 @@ two-line Q02 entry up to date. One finding for the next QA reissue: `M001_Lesson
       test-guardian PRE (FAIL twice, then PASS) and POST (pass), `/code-review` at medium (six
       findings: five taken, one declined with a reason), design review (ship-with-nits), `/hygiene`
       clean after one split. Record in `docs/specs/accessibility-pass.md`.
+- [x] **Sidebar lists the courses.** Done 2026-11-30 on branch `sidebar-courses`. The standby
+      pages and Learn give way to one link per course. test-guardian PRE (FAIL on 10 findings, 8
+      taken) and POST (pass), `/code-review` at medium (2 important and 5 nits; all taken but one,
+      declined with a reason), design review (ship-with-nits; 2 taken). Record in
+      `docs/specs/sidebar-courses.md`.
 - [x] **Acceptance run.** Done 2026-11-20. The 35 checks of the four handoffs (12 + 8 + 7, and 8
       in the current 1.0.1 package for 14–15), run on the built app over one throwaway store
       restarted on each release in turn. 32 pass; 3 pass in part (no help feature and no screen

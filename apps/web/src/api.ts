@@ -14,7 +14,7 @@ export type ApiResult =
  * `null` asks nothing and stays `reading`: a page outside any course has no release to ask about,
  * and hooks cannot be called conditionally, so "no question" has to be a value.
  */
-export function useApi(url: string | null): ApiResult {
+export function useApi(url: string | null, attempt = 0): ApiResult {
   // Each answer is kept with the URL it answers. The effect that asks the new URL runs after the
   // render in which the URL changed, so without this that render would hand out the previous URL's
   // answer — another course's release, drawn under this course's address (code review 2026-11-03).
@@ -47,7 +47,8 @@ export function useApi(url: string | null): ApiResult {
     })();
 
     return () => controller.abort();
-  }, [url]);
+    // `attempt` asks the same URL again: a caller that holds a failed answer bumps it to retry.
+  }, [url, attempt]);
 
   return held.url === url ? held.result : { state: 'reading' };
 }

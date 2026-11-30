@@ -53,7 +53,9 @@ attributes emitted by shadcn primitives.
    dark surfaces, so re-tinting them would be inventing colour rather than adapting it. Every
    derived pair is checked numerically; see criterion C1. _Owner decision, asked and answered._
    This is a documented deviation from DESIGN_SPECIFICATION §1 and §2, taken knowingly.
-5. **Practice, Reviews and Progress become real addresses with honest pages.** Each states what it
+5. **Superseded 2026-11-30 by `docs/specs/sidebar-courses.md`:** the three pages and their
+   addresses are removed, and the sidebar lists the courses instead. Originally:
+   **Practice, Reviews and Progress become real addresses with honest pages.** Each states what it
    will hold and which milestone builds it. INTEGRATION_GUIDE §5 requires a destination to have
    "a working route or a clear, useful empty/unavailable state" and calls a recreated label over a
    dead control insufficient. _Owner decision, asked and answered._
@@ -95,9 +97,9 @@ attributes emitted by shadcn primitives.
 
 - [x] S1. Every address renders inside one shell: a `nav` landmark for the sidebar, a top bar, and
       a `main` landmark. The skip link still moves focus to `main`.
-- [x] S2. The sidebar lists exactly four destinations in order — Learn, Practice, Reviews,
+- [x] S2. _(Superseded by SC1 in `sidebar-courses.md`.)_ The sidebar lists exactly four destinations in order — Learn, Practice, Reviews,
       Progress — each an anchor with a real `href`.
-- [x] S3. The destination matching the current address is marked `aria-current="page"`, and it is
+- [x] S3. _(Superseded by SC2 in `sidebar-courses.md`.)_ The destination matching the current address is marked `aria-current="page"`, and it is
       the only one. On a lesson address, Learn is the marked destination.
 - [x] S4. The top bar shows the trail for the current page, ending in the page's own name.
 - [x] S5. Below 768px the sidebar is a drawer: a trigger button in the top bar carries
@@ -121,6 +123,8 @@ attributes emitted by shadcn primitives.
 - [x] D6. The release's own `status` caveat stays visible on the dashboard, unhidden.
 
 ### P — The three honest pages
+
+_Superseded 2026-11-30: P1–P3 retired with the pages by `sidebar-courses.md` SC7._
 
 - [x] P1. `/practice`, `/reviews` and `/progress` each render a page with an `h1`, a description of
       what the destination will hold, and a named milestone.

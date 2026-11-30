@@ -29,7 +29,13 @@ function isCourseCard(value: unknown): value is CourseCard {
   if (typeof value !== 'object' || value === null) return false;
   const card = value as Record<string, unknown>;
   if (typeof card.courseId !== 'string' || typeof card.title !== 'string') return false;
-  if (card.state === 'imported') return typeof card.lessonCount === 'number';
+  if (card.state === 'imported') {
+    // The audience is drawn as text on the course list page; anything else there would throw.
+    const audience = card.audience;
+    return (
+      typeof card.lessonCount === 'number' && (audience === null || typeof audience === 'string')
+    );
+  }
   if (card.state === 'failed') {
     return typeof (card.failure as { message?: unknown } | null)?.message === 'string';
   }

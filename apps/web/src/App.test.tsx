@@ -114,7 +114,7 @@ describe('the page after a verified import', () => {
 
     render(<App />);
 
-    // Scoped to `main` since the visual-design slice: the sidebar's four destinations and the
+    // Scoped to `main` since the visual-design slice: the sidebar's course links and the
     // breadcrumb trail are list items too, and they come first in document order.
     const first = (await within(screen.getByRole('main')).findAllByRole('listitem'))[0];
     expect(first?.textContent).toContain('2.0.0-draft');

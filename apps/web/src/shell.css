@@ -35,6 +35,12 @@
   overflow-y: auto;
 }
 
+/* The open drawer's fallback focus stop, when it holds no link yet (sidebar-courses.md SC10). */
+.sidebar:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
 .brand {
   display: flex;
   flex-direction: row;
@@ -68,87 +74,6 @@
   font-size: 0.8125rem;
   font-weight: 400;
   letter-spacing: 0;
-}
-
-.sidebar-group-label {
-  margin: 0.25rem 1.4rem 0.6rem;
-  color: var(--sidebar-muted);
-}
-
-.nav-list {
-  display: grid;
-  gap: 0.3rem;
-  margin: 0;
-  padding: 0 0.9rem;
-  list-style: none;
-}
-
-.nav-button {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  min-height: 3rem;
-  padding: 0.7rem 0.85rem;
-  border-radius: var(--radius-control);
-  color: var(--nav-ink);
-  font-size: 0.9375rem;
-  text-decoration: none;
-  transition:
-    background var(--dur-quick) var(--ease-out),
-    color var(--dur-quick) var(--ease-out);
-}
-
-.nav-button:visited {
-  color: var(--nav-ink);
-}
-
-.nav-button:hover {
-  background: var(--sidebar-accent);
-  color: var(--sidebar-foreground);
-}
-
-/* The lime marker is inset rather than a border so the row does not shift by 3px when it becomes
-   current. `aria-current` is the selector on purpose: the styling cannot drift from what is
-   announced, because they are the same fact. `page` is the course's dashboard, `true` one of its
-   lessons; both mean the reader is in that course. */
-.nav-button[aria-current='page'],
-.nav-button[aria-current='true'] {
-  background: var(--sidebar-accent);
-  box-shadow: inset 3px 0 var(--sidebar-marker);
-  color: var(--sidebar-foreground);
-}
-
-.nav-button svg {
-  flex-shrink: 0;
-  width: 1.125rem;
-  height: 1.125rem;
-}
-
-/* A course entry: the title, and its size beneath it. The icon sits against the title's line. */
-.nav-course {
-  display: grid;
-  gap: 0.1rem;
-  min-width: 0;
-  line-height: 1.3;
-}
-
-.nav-course-size {
-  color: var(--sidebar-muted);
-  font-size: 0.8125rem;
-}
-
-.nav-button:has(.nav-course) {
-  align-items: flex-start;
-}
-
-.nav-button:has(.nav-course) svg {
-  margin-top: 0.1rem;
-}
-
-.sidebar-note {
-  margin: 0 1.6rem;
-  color: var(--sidebar-muted);
-  font-size: 0.875rem;
 }
 
 /* --- The workspace ----------------------------------------------------------------------- */

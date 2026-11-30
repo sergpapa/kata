@@ -230,8 +230,8 @@ describe('the contents list in the sidebar', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /navigation/i }));
 
-    // The contents sit below the destinations and the release block, so the trap's last stop must
-    // be the last contents anchor — a trap that only knows the destinations would skip it.
+    // The contents sit below the course links, so the trap's last stop must be the last contents
+    // anchor — a trap that only knows the destinations would skip it.
     const stops = [...sidebar().querySelectorAll('a')];
     const lastAnchor = contentsAnchors().at(-1) as HTMLElement;
     expect(stops.at(-1)).toBe(lastAnchor);
