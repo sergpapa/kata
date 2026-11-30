@@ -15,7 +15,9 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import ROUND_HALF_EVEN, Decimal
 
 from marketlab.instruments import load_instruments, load_venues
-from marketlab.models import Bar, Instrument
+from dataclasses import dataclass
+
+from marketlab.models import Bar, CorporateAction, Instrument
 from marketlab.sessions import is_trading_day, session_bounds, venue_state
 
 HISTORY_START = date(2021, 1, 4)
@@ -159,3 +161,22 @@ def live_segment(
             close = float(bars[-1].close)
         segment[symbol] = bars
     return segment
+
+
+@dataclass(frozen=True)
+class Regime:
+    """One market regime: `kind` is trending, ranging or crisis; `end` is exclusive."""
+
+    start: date
+    end: date
+    kind: str
+
+
+def regimes(seed: int) -> list[Regime]:
+    """The market factor's regimes over the history, in a fixed order with seeded boundaries."""
+    raise NotImplementedError
+
+
+def corporate_actions(seed: int, history: dict[str, list[Bar]] | None = None) -> dict[str, list[CorporateAction]]:
+    """Every split and dividend in the history, by symbol, oldest first."""
+    raise NotImplementedError

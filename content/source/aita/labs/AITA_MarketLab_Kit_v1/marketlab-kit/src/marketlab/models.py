@@ -34,6 +34,20 @@ class Instrument:
     beta: float
     base_spread_bps: float
     tradable: bool = True
+    delisted_on: date | None = None
+
+
+@dataclass(frozen=True)
+class CorporateAction:
+    """A split (`ratio` new shares per old share) or a cash dividend (`amount` per share), effective
+    from the start of `ex_date`. Raw bars change on that day; adjusted bars change every earlier day."""
+
+    symbol: str
+    kind: str
+    ex_date: date
+    ratio: Decimal | None = None
+    amount: Decimal | None = None
+    currency: str | None = None
 
 
 @dataclass(frozen=True)

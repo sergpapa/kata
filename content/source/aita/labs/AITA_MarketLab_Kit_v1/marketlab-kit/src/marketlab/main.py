@@ -42,7 +42,7 @@ def main(argv: list[str] | None = None) -> int:
         print("MarketLab refused to start: set ML_ADMIN_TOKEN to the admin token the grading kit will use.", file=sys.stderr)
         return 2
     keys = load_or_create_keys(args.secrets, os.environ)
-    settings = Settings(keys=keys, admin_token=admin_token, db_path=args.db, scenarios_dir=args.scenarios)
+    settings = Settings(keys=keys, admin_token=admin_token, db_path=args.db, scenarios_dir=args.scenarios, startup_scenario=None)
     exchange, admin = create_apps(settings)
     print(f"MarketLab exchange on http://{args.host}:{args.exchange_port}, admin on http://{args.host}:{args.admin_port}")
     asyncio.run(_serve(exchange, admin, args.host, args.exchange_port, args.admin_port))

@@ -30,6 +30,7 @@ class Settings:
     admin_token: str
     db_path: Path
     scenarios_dir: Path
+    startup_scenario: str | None
 
 
 def secret_matches(secret: str, presented: str) -> bool:

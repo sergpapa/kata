@@ -39,12 +39,13 @@ def fixed_keys() -> dict[str, ApiKey]:
 class Market:
     """MarketLab's two apps plus helpers for driving a scenario with a manual clock."""
 
-    def __init__(self, tmp_path: Path, scenarios_dir: Path = FIXTURE_SCENARIOS) -> None:
+    def __init__(self, tmp_path: Path, scenarios_dir: Path = FIXTURE_SCENARIOS, startup_scenario: str | None = None) -> None:
         settings = Settings(
             keys=fixed_keys(),
             admin_token=ADMIN_TOKEN,
             db_path=tmp_path / "marketlab.sqlite",
             scenarios_dir=scenarios_dir,
+            startup_scenario=startup_scenario,
         )
         self.exchange_app, self.admin_app = create_apps(settings)
         self.exchange = TestClient(self.exchange_app)

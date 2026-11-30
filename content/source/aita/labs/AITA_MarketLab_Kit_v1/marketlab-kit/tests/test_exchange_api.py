@@ -74,7 +74,7 @@ def test_clock_reports_venue_sessions(market):
 
 def test_instruments_are_listed_with_trading_rules(market):
     listed = {i["symbol"]: i for i in market.exchange.get("/v1/instruments", headers=READ).json()["instruments"]}
-    assert len([s for s, i in listed.items() if i["tradable"]]) == 10
+    assert len([s for s, i in listed.items() if i["tradable"]]) == 8, "slice 2: GLDN.ML and CSKT.ML are delisted by 2026"
     aegs = listed["AEGS.ML"]
     assert (aegs["venue"], aegs["currency"], aegs["status"]) == ("EUAX", "EUR", "listed")
     assert (Decimal(str(aegs["tick"])), Decimal(str(aegs["lot"]))) == (Decimal("0.01"), Decimal("1"))
