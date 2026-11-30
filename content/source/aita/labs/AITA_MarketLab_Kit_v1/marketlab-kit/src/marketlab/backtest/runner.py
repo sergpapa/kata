@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from marketlab.backtest.dataset import Dataset
+from marketlab.backtest.errors import BacktestError, NoBars
 from marketlab.backtest.grids import PARAM_GRIDS
 from marketlab.backtest.metrics import compute_metrics
 from marketlab.backtest.prices import PriceBook
@@ -51,8 +52,11 @@ def _walk_forward(plan: Plan, book: PriceBook) -> dict:
     sets = candidates(plan, plan.walk_forward["param_sets"])
     found, chain, trades, realised, fees = [], [], [], [], 0.0
     for train_from, train_to, test_from, test_to in windows(plan.start, plan.end, plan.walk_forward["train_days"], plan.walk_forward["test_days"]):
-        params, train = _best(plan, book, sets, train_from, train_to)
-        test = simulate(plan.template, params, plan.bias, book, test_from, test_to)
+        try:
+            params, train = _best(plan, book, sets, train_from, train_to)
+            test = simulate(plan.template, params, plan.bias, book, test_from, test_to)
+        except NoBars:
+            continue  # a window before the first bar or after a delisting has nothing to learn or test
         found.append({
             "train_from": train_from.isoformat(), "train_to": train_to.isoformat(),
             "test_from": test_from.isoformat(), "test_to": test_to.isoformat(),
@@ -63,6 +67,8 @@ def _walk_forward(plan: Plan, book: PriceBook) -> dict:
         trades += test.trades
         realised += test.realised
         fees += test.fees
+    if not found:
+        raise BacktestError(400, "walk_forward", "no window has bars to train and test on")
     return {
         "params": plan.params,
         "equity_curve": _curve(chain),

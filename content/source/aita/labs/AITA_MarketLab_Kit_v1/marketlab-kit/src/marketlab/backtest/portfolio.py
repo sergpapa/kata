@@ -41,6 +41,9 @@ def _lots(amount: float, lot: float) -> float:
 
 @dataclass
 class Portfolio:
+    """The account of one run. Cash is EUR only; `holdings` maps a symbol to [quantity, EUR cost
+    including buy fees], so a sale's realised profit is at average cost. Every fill is a trade row."""
+
     costs: Costs
     cash: float = float(STARTING_CASH_EUR)
     holdings: dict[str, list[float]] = field(default_factory=dict)  # symbol -> [qty, cost in EUR]

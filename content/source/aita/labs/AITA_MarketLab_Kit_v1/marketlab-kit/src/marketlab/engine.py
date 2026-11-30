@@ -37,6 +37,7 @@ class Run:
         self.published: list[dict] = []
         self.finished_logged = False
         self.backtests: dict[str, dict] = {}
+        self.backtests_made = 0
 
     def dataset(self) -> Dataset:
         """What this run's backtests may read: history up to the day before the live segment."""
@@ -98,11 +99,14 @@ class Engine:
         self.lock = threading.RLock()
         self.run: Run | None = None
 
-    def load(self, scenario_id: str, manual: bool, pacing: float | None) -> Run:
+    def load(self, scenario_id: str, manual: bool, pacing: float | None, reset_log: bool = True) -> Run:
+        """Replace the current run. The start-up load passes reset_log=False, so a restart never erases
+        the last graded run's event log; a grading load always starts from an empty log."""
         scenario = load_scenario(scenario_id, self.scenarios_dir)
         clock = VirtualClock(scenario.start, None if manual else (pacing or scenario.pacing_s_per_virtual_min))
         with self.lock:
-            self.log.reset()
+            if reset_log:
+                self.log.reset()
             self.run = Run(scenario, clock, self.log)
             self.log.append("scenario", scenario.start, {"action": "load", "scenario": scenario.id, "run_id": self.run.run_id})
             return self.run

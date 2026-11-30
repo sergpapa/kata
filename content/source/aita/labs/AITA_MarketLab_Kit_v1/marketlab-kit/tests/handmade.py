@@ -6,6 +6,7 @@ every expected fill can be worked out by hand. Days are consecutive calendar day
 
 from __future__ import annotations
 
+import random
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 
@@ -13,6 +14,11 @@ from marketlab.backtest import Dataset
 from marketlab.models import Bar
 
 START = date(2022, 1, 3)
+
+# A rise and a fall. Each bar opens 1 above the previous close, so a fill's day is visible in its price.
+# SMA(2) crosses above SMA(3) on day 5 and below on day 9.
+CLOSES = [100, 100, 100, 100, 100, 110, 120, 130, 120, 100, 90, 90]
+OPENS = [100] + [c + 1 for c in CLOSES[:-1]]
 
 
 def day(n: int) -> date:
@@ -72,3 +78,17 @@ def zero_costs(**switches) -> dict:
 
 def final_equity(result: dict) -> float:
     return result["equity_curve"][-1]["equity_eur"]
+
+
+def trades_of(result: dict) -> list[tuple]:
+    """Each trade as (date, symbol, side): enough to check when and what a rule traded."""
+    return [(t["date"], t["symbol"], t["side"]) for t in result["trades"]]
+
+
+def walk(n: int, seed: int) -> list[float]:
+    """A seeded random walk of `n` closes starting near 100, with 2% daily moves."""
+    rng, price, closes = random.Random(seed), 100.0, []
+    for _ in range(n):
+        price *= 1 + rng.gauss(0, 0.02)
+        closes.append(round(price, 2))
+    return closes

@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
-from marketlab.backtest.errors import BacktestError
+from marketlab.backtest.errors import BacktestError, NoBars
 from marketlab.backtest.portfolio import Costs, Portfolio
 from marketlab.backtest.prices import FX, PriceBook
 from marketlab.backtest.strategies import EqualWeight, Order, Rotation, SingleSymbol
@@ -16,6 +16,8 @@ from marketlab.instruments import load_instruments
 
 @dataclass(frozen=True)
 class RunResult:
+    """One parameter set's run: daily EUR equity, the trade rows, each sale's realised profit, fees paid."""
+
     curve: list[tuple[date, float]]
     trades: list[dict]
     realised: list[float]
@@ -43,12 +45,12 @@ class _Run:
         self.fx = book.series(FX, False).until(end)
         self.days = sorted({d for series in self.series.values() for d in series.dates if d >= start})
         if not self.days:
-            raise BacktestError(400, "from", f"no bars between {start} and {end}")
+            raise NoBars(f"no bars between {start} and {end}")
         delistings = {s: book.delisted_after(s) for s in symbols}
         self.delistings = {s: d for s, d in delistings.items() if d is not None}
         self.portfolio = Portfolio(Costs(bias["zero_costs"]))
         if template == "etf_rotation":
-            self.strategy = Rotation(params, self.series)
+            self.strategy = Rotation(params, self.series, set(book.data.listed_now))
         elif template == "equal_weight":
             self.strategy = EqualWeight(params, self.series, set(book.data.listed_now))
         else:

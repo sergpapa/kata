@@ -84,19 +84,27 @@ class SingleSymbol:
         return [(self.symbol, "all_in" if want else "exit", None)]
 
 
-class Rotation:
-    """etf_rotation: every `rebalance_days` curve days, all in the best positive lookback return."""
+def listed_on(series: Series, symbol: str, day: date, still_listed: set[str]) -> bool:
+    """Point-in-time membership: traded on or before `day`, and still listed or still trading then."""
+    return bool(series.dates) and series.dates[0] <= day and (symbol in still_listed or series.dates[-1] >= day)
 
-    def __init__(self, params: dict, series: dict[str, Series]) -> None:
-        self.params, self.series, self.held = params, series, None
+
+class Rotation:
+    """etf_rotation: every `rebalance_days` curve days, all in the best positive lookback return.
+    A symbol that has delisted is out of the running, and a holding it forced out is forgotten."""
+
+    def __init__(self, params: dict, series: dict[str, Series], still_listed: set[str]) -> None:
+        self.params, self.series, self.still_listed, self.held = params, series, still_listed, None
 
     def decide(self, day: date, k: int, equity: Callable[[], float], rate: float) -> list[Order]:
+        if self.held is not None and not listed_on(self.series[self.held], self.held, day, self.still_listed):
+            self.held = None
         if k % self.params["rebalance_days"]:
             return []
         lookback, best, best_return = self.params["lookback"], None, 0.0
         for symbol, s in self.series.items():
             i = s.last_index(day)
-            if i is None or i < lookback:
+            if i is None or i < lookback or not listed_on(s, symbol, day, self.still_listed):
                 continue
             change = s.close[i] / s.close[i - lookback] - 1
             if change > best_return:
@@ -117,14 +125,10 @@ class EqualWeight:
         self.params, self.series, self.still_listed = params, series, still_listed
         self.targets: dict[str, float] = {}
 
-    def _member(self, symbol: str, day: date) -> bool:
-        dates = self.series[symbol].dates
-        return bool(dates) and dates[0] <= day and (symbol in self.still_listed or dates[-1] >= day)
-
     def decide(self, day: date, k: int, equity: Callable[[], float], rate: float) -> list[Order]:
         if k % self.params["rebalance_days"]:
             return []
-        members = [s for s in self.series if self._member(s, day)]
+        members = [s for s in self.series if listed_on(self.series[s], s, day, self.still_listed)]
         if not members:
             return []
         share, targets = equity() / len(members), {}

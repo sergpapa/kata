@@ -96,7 +96,8 @@ out-of-sample.
 - **FP2** `create_apps` takes a required `startup_scenario` setting (an ID, or `None`). With an ID,
   the scenario is loaded and its clock started before the apps serve, so `GET /v1/clock` answers
   200. `python -m marketlab.main` passes `FREE-PLAY` unless `--startup-scenario none` is given.
-- **FP3** An admin scenario load replaces free play, as any load does.
+- **FP3** An admin scenario load replaces free play, as any load does. The start-up load does not
+  clear the event log, so a restart never erases the last graded run's log.
 - **FP4** `grade FREE-PLAY` and `grade lab` exit 2 with "not a graded scenario". Release `lab`
   scenarios are never graded.
 
@@ -144,8 +145,10 @@ out-of-sample.
   - an unknown bias key, a switch that is not `true` or `false`, or a `sweep` that is not a whole
     number from 1 to 100;
   - `sweep` above 1 together with `walk_forward` (field `bias.sweep`);
-  - a walk-forward length or `param_sets` that is not a whole number of 1 or more
-    (`walk_forward.<name>`), or lengths that fit no complete window (field `walk_forward`);
+  - a walk-forward length that is not a whole number of 1 or more, or a `param_sets` that is not
+    a whole number from 1 to 100 (`walk_forward.<name>`);
+  - lengths that fit no complete window, or more than 2,000 runs (windows × `param_sets`), so one
+    request stays at seconds (field `walk_forward`);
   - a single-template `symbol` that is delisted when `survivorship` is on (it is not in today's
     listing). In a symbol list or universe the switch drops such names instead, because dropping
     them is the bias.
@@ -212,6 +215,8 @@ out-of-sample.
   - In each window, `param_sets` sets are run on train, the best by Sharpe is chosen, and that set
     runs on test. Each run starts flat with EUR 10,000.
   - Each window reports its dates (inclusive), `best_params`, `train_metrics` and `test_metrics`.
+  - A window whose train or test period has no bar (before the first bar, or after a delisting) is
+    skipped. If every window is skipped, the request is refused (field `walk_forward`).
   - The top-level `equity_curve` and `metrics` are the out-of-sample ones. The curve has one point
     per test-window day, starting at EUR 10,000; each window's first point continues from the
     previous window's last value, and its later points follow that window's daily returns.
@@ -239,7 +244,11 @@ out-of-sample.
   - `GET /v1/backtests/{id}/trades.csv` returns `text/csv` with the header
     `date,symbol,side,qty,price,fees_eur,realised_pnl_eur,reason`.
   - An unknown ID returns 404.
-  - Results belong to the run, so loading a scenario discards them.
+  - Results belong to the run, so loading a scenario discards them. A run keeps its last 50
+    results; older IDs return 404.
+  - A backtest runs outside the engine lock, so other requests carry on meanwhile. If a scenario is
+    loaded while it runs, the result is discarded and the request gets 409 `run_changed`; it is not
+    logged, because it belongs to a run that no longer exists.
 
 ### Parameter grids (for `sweep` and walk-forward)
 
@@ -287,10 +296,15 @@ Symbols, symbol lists and universes are never swept.
 
 ## Assumptions (defaults, not asked)
 
-- The course seed is 7, the seed of every shipped scenario.
+- The course seed is 7, the seed of every shipped scenario. The statistical properties (GN2, GN3,
+  GN6, GN8) are guaranteed for seed 7 and checked on 8 and 9, nothing more. Test-guardian POST ran
+  them on seeds 1–62 and 30 seeds break at least one. **A release that changes its seed must rerun
+  `uv run pytest tests/test_generator.py tests/test_generator_slice2.py tests/test_backtest_course.py`
+  with that seed first.**
 - Delisting proceeds are the last close; a delisted holding is never worthless at a later date.
 - Free play runs 7 virtual days, then stays finished at its end. Restarting MarketLab restarts it.
-- Backtests run inside the exchange's lock; `sweep` is capped at 100 so one request stays short.
+- `sweep` and `walk_forward.param_sets` are capped at 100, and a walk-forward at 2,000 runs, so one
+  request stays at seconds.
 - Equity is reported to the cent, and metrics to 6 decimal places.
 
 ## Slice record

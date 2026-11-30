@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hmac
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -24,6 +25,26 @@ from marketlab.instruments import load_instruments, load_venues
 from marketlab.keys import ApiKey
 from marketlab.scenario import ScenarioError
 from marketlab.sessions import venue_state
+
+
+@dataclass(frozen=True)
+class Gate:
+    """Who is calling and where the run stands, as `authorise` found them; `refusal` is set when the
+    call must stop there."""
+
+    key: ApiKey | None
+    run: Run | None
+    now: datetime | None
+    refusal: Response | None
+
+
+@dataclass(frozen=True)
+class Exchange:
+    """The exchange's request plumbing, handed to routes defined in other modules."""
+
+    handle: Callable
+    authorise: Callable
+    record: Callable
 
 
 @dataclass(frozen=True)
@@ -94,26 +115,37 @@ def create_apps(settings: Settings) -> tuple[FastAPI, FastAPI]:
     exchange = FastAPI(title="MarketLab exchange", docs_url=None, redoc_url=None, openapi_url=None)
     admin = FastAPI(title="MarketLab admin", docs_url=None, redoc_url=None, openapi_url=None)
 
-    def handle(request: Request, scope: str, work, body: dict | None = None, needs_run: bool = True) -> JSONResponse:
+    def authorise(request: Request, scope: str, needs_run: bool = True) -> Gate:
+        """Call with engine.lock held: find the key, catch up the run, and refuse if the call may not proceed."""
+        key = next((k for s, k in by_secret.items() if secret_matches(s, request.headers.get("X-ML-Key", ""))), None)
+        run = engine.run
+        now = run.catch_up() if run else None
+        refusal = None
+        if key is None:
+            refusal = _error(401, "unauthorized", "missing or unknown API key")
+        elif scope not in key.scopes:
+            refusal = _error(403, "forbidden_scope", f"this key lacks the {scope} scope")
+        elif run is None and needs_run:
+            refusal = _error(503, "unavailable", "no scenario is loaded")
+        return Gate(key, run, now, refusal)
+
+    def record(request: Request, gate: Gate, body: dict | None, status: int) -> None:
+        """Call with engine.lock held: write the request and its outcome to the event log."""
+        log_time = gate.now or datetime.fromisoformat("1970-01-01T00:00:00+00:00")
+        log.append("request", log_time, body, gate.key.name if gate.key else None, request.method, request.url.path, status)
+
+    def handle(request: Request, scope: str, work, body: dict | None = None, needs_run: bool = True) -> Response:
         """Authenticate, catch up the run, do the work, and log the request with its outcome."""
         with engine.lock:
-            key = next((k for s, k in by_secret.items() if secret_matches(s, request.headers.get("X-ML-Key", ""))), None)
-            run = engine.run
-            now = run.catch_up() if run else None
-            if key is None:
-                response = _error(401, "unauthorized", "missing or unknown API key")
-            elif scope not in key.scopes:
-                response = _error(403, "forbidden_scope", f"this key lacks the {scope} scope")
-            elif run is None and needs_run:
-                response = _error(503, "unavailable", "no scenario is loaded")
-            else:
+            gate = authorise(request, scope, needs_run)
+            response = gate.refusal
+            if response is None:
                 try:
-                    result = work(run, now, key)
+                    result = work(gate.run, gate.now, gate.key)
                     response = result if isinstance(result, Response) else JSONResponse(result[1], status_code=result[0])
                 except OrderError as error:
                     response = JSONResponse(error.body(), status_code=error.status)
-            log_time = now or datetime.fromisoformat("1970-01-01T00:00:00+00:00")
-            log.append("request", log_time, body, key.name if key else None, request.method, request.url.path, response.status_code)
+            record(request, gate, body, response.status_code)
             return response
 
     @exchange.get("/v1/clock")
@@ -238,10 +270,11 @@ def create_apps(settings: Settings) -> tuple[FastAPI, FastAPI]:
             return 200, {"signals": signals}
         return handle(request, "read", work)
 
-    register_backtest_routes(exchange, handle)
+    register_backtest_routes(exchange, engine, Exchange(handle, authorise, record))
     _register_admin(admin, engine, log, settings.admin_token)
     if settings.startup_scenario is not None:
-        engine.load(settings.startup_scenario, manual=False, pacing=None).clock.start()
+        engine.load(settings.startup_scenario, manual=False, pacing=None, reset_log=False).clock.start()
+    exchange.state.engine = engine
     return exchange, admin
 
 

@@ -12,6 +12,7 @@ from marketlab.instruments import load_instruments, load_venues
 
 SWITCHES = ("lookahead", "survivorship", "zero_costs", "unadjusted_prices")
 MAX_SWEEP = 100
+MAX_WALK_FORWARD_RUNS = 2000  # windows x param_sets: keeps one request to seconds, not minutes
 _TOP_LEVEL = {"template", "params", "from", "to", "bias", "walk_forward"}
 # Each template's parameters and their kinds; `symbol`, `symbols` and `universe` are never swept.
 TEMPLATES: dict[str, dict[str, str]] = {
@@ -27,6 +28,8 @@ UNSWEPT = {"symbol", "symbols", "universe"}
 
 @dataclass(frozen=True)
 class Plan:
+    """A request that passed every check, with its defaults filled in: what the runner executes."""
+
     template: str
     params: dict
     start: date
@@ -165,8 +168,12 @@ def _check_walk_forward(raw: object, bias: dict, start: date, end: date) -> dict
         top = MAX_SWEEP if name == "param_sets" else 10**6
         if not (_is_int(value) and 1 <= value <= top):
             raise _refuse(f"walk_forward.{name}", f"{name} must be a whole number from 1 to {top}")
-    if not windows(start, end, plan["train_days"], plan["test_days"]):
+    found = windows(start, end, plan["train_days"], plan["test_days"])
+    if not found:
         raise _refuse("walk_forward", f"no complete train and test window fits between {start} and {end}")
+    if len(found) * plan["param_sets"] > MAX_WALK_FORWARD_RUNS:
+        raise _refuse("walk_forward", f"{len(found)} windows x {plan['param_sets']} parameter sets is more than "
+                      f"{MAX_WALK_FORWARD_RUNS} runs; use longer test windows or fewer sets")
     return plan
 
 
@@ -178,7 +185,7 @@ def parse(request: object, data: Dataset) -> Plan:
         if name not in _TOP_LEVEL:
             raise _refuse(name, f"a backtest request has no field {name}")
     template = request.get("template")
-    if template not in TEMPLATES:
+    if not isinstance(template, str) or template not in TEMPLATES:
         raise _refuse("template", f"template must be one of {', '.join(TEMPLATES)}")
     bias = _check_bias(request.get("bias"))
     params = _check_params(template, request.get("params"), data, bias["survivorship"])
