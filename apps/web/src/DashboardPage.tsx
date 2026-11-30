@@ -19,7 +19,7 @@ import type { LessonSummary, ReleaseView } from './releaseTypes.js';
 
 /** Manifest order, not array order: the release decides the sequence, not the JSON's shape. */
 function inOrder(lessons: readonly LessonSummary[]): readonly LessonSummary[] {
-  return [...lessons].sort((a, b) => a.order - b.order);
+  return lessons.toSorted((a, b) => a.order - b.order);
 }
 
 /**

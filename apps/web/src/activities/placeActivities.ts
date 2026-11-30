@@ -144,7 +144,7 @@ export function rehypePlaceActivities(
     // order, which is a stable sort's own guarantee.
     for (const at of [...insertions.keys()].sort((left, right) => right - left)) {
       const group = insertions.get(at) as { depth: number; marker: Element }[];
-      const ordered = [...group].sort((left, right) => right.depth - left.depth);
+      const ordered = group.toSorted((left, right) => right.depth - left.depth);
       tree.children.splice(at, 0, ...ordered.map((entry) => entry.marker));
     }
 
