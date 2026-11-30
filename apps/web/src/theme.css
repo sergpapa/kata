@@ -77,6 +77,12 @@
      in theme.test.ts. */
   --progress-track: #17233c;
 
+  /* Scrollbar thumbs, drawn on a transparent track so the surface shows through. The plain thumb
+     sits on the page and cards; the panel thumb on the sidebar and code panel, which are dark in
+     both schemes, so it is not re-mapped. Each clears 3:1 on its tracks in theme.test.ts. */
+  --scrollbar-thumb: #878fa3;
+  --scrollbar-thumb-on-panel: #61739f;
+
   --radius-card: 9px;
   --radius-control: 6px;
 
@@ -123,11 +129,18 @@
     --quote-rule: #5568a0;
     --panel-edge: #35446e;
     --progress-track: #35446e;
+    --scrollbar-thumb: #5c6b94;
   }
 }
 
 * {
   box-sizing: border-box;
+}
+
+/* `scrollbar-color` inherits, so this one declaration themes every scroller in the app; the dark
+   panels override it where they scroll. */
+html {
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 body {

@@ -33,6 +33,7 @@
   background: var(--sidebar);
   color: var(--sidebar-foreground);
   overflow-y: auto;
+  scrollbar-color: var(--scrollbar-thumb-on-panel) transparent;
 }
 
 /* The open drawer's fallback focus stop, when it holds no link yet (sidebar-courses.md SC10). */

@@ -46,6 +46,13 @@ const pairs: readonly (readonly [string, string, number])[] = [
   ['--state-failed', '--card', 4.5],
   ['--state-conflict', '--background', 4.5],
   ['--state-conflict', '--card', 4.5],
+  // Scrollbar thumbs are the visual boundary of a control, so 3:1 (WCAG 1.4.11) against every
+  // track they are drawn on: the page and cards for the plain thumb; the sidebar and the code
+  // panel, dark in both schemes, for the panel thumb.
+  ['--scrollbar-thumb', '--background', 3],
+  ['--scrollbar-thumb', '--card', 3],
+  ['--scrollbar-thumb-on-panel', '--sidebar', 3],
+  ['--scrollbar-thumb-on-panel', '--code-bg', 3],
 ];
 
 describe.each([

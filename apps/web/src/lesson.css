@@ -311,6 +311,7 @@ h1 + .lesson-provenance {
 .diagram-reason pre {
   --scroll-surface: var(--code-bg);
   --scroll-shadow: rgb(0 0 0 / 80%);
+  scrollbar-color: var(--scrollbar-thumb-on-panel) transparent;
 }
 
 .table-scroll {
