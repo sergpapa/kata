@@ -15,4 +15,12 @@ TOKEN_VARIABLES: dict[str, tuple[str, frozenset[str]]] = {
 
 def load_tokens(env: Mapping[str, str]) -> dict[str, Token]:
     """Map each token secret to its Token. A missing or empty variable is a ConfigError naming it."""
-    raise NotImplementedError
+    tokens: dict[str, Token] = {}
+    for variable, (name, scopes) in TOKEN_VARIABLES.items():
+        secret = env.get(variable, "")
+        if not secret:
+            raise ConfigError(f"set {variable}: the {name} token for the Gate")
+        if secret in tokens:
+            raise ConfigError(f"{variable} repeats another token; every client needs its own")
+        tokens[secret] = Token(name, scopes)
+    return tokens

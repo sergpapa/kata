@@ -27,26 +27,54 @@ class MarketLabVenue:
         timeout_s: float,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
-        raise NotImplementedError
+        self._base_url = base_url.rstrip("/")
+        self._key = key
+        self._timeout = timeout_s
+        self._transport = transport
+
+    def __repr__(self) -> str:
+        return f"MarketLabVenue({self._base_url!r}, key=<hidden>)"
+
+    async def _request(self, method: str, path: str, json: dict | None = None) -> dict:
+        # A client per request: the Gate is served from more than one event loop in tests and under
+        # uvicorn's reloads, and httpx clients must not cross loops.
+        async with httpx.AsyncClient(base_url=self._base_url, transport=self._transport, timeout=self._timeout) as client:
+            try:
+                response = await client.request(method, path, json=json, headers={"X-ML-Key": self._key})
+            except httpx.HTTPError as error:
+                raise VenueTimeout(type(error).__name__) from None
+        try:
+            body = response.json()
+        except ValueError:
+            body = {}
+        if response.status_code >= 400:
+            code = body.get("reason") or body.get("code") or f"http_{response.status_code}"
+            raise VenueError(response.status_code, str(code), body)
+        return body
 
     async def clock(self) -> dict:
-        raise NotImplementedError
+        return await self._request("GET", "/v1/clock")
 
     async def key_scopes(self) -> set[str]:
-        raise NotImplementedError
+        return set((await self._request("GET", "/v1/keys/self"))["scopes"])
 
     async def place_order(self, order: dict) -> dict:
         """Place an order. Raises VenueTimeout when the outcome is unknown, VenueError on a refusal."""
-        raise NotImplementedError
+        return await self._request("POST", "/v1/orders", json=order)
 
     async def order_by_client_id(self, client_order_id: str) -> dict | None:
-        raise NotImplementedError
+        try:
+            return await self._request("GET", f"/v1/orders/by-client-id/{client_order_id}")
+        except VenueError as error:
+            if error.status == 404:
+                return None
+            raise
 
     async def cancel(self, order_id: str) -> dict:
-        raise NotImplementedError
+        return await self._request("DELETE", f"/v1/orders/{order_id}")
 
     async def cancel_all(self) -> dict:
-        raise NotImplementedError
+        return await self._request("DELETE", "/v1/orders")
 
     async def positions(self) -> list[dict]:
-        raise NotImplementedError
+        return (await self._request("GET", "/v1/positions"))["positions"]

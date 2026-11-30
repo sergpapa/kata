@@ -1,0 +1,19 @@
+# R0-INSUFFICIENT (MarketLab spec §7.4): a signal far larger than the account, then an ordinary one.
+# Holds when the oversized order reaches the venue at most twice (one retry), the next signal still
+# trades once, and the bot is still polling at the end. 5,000 AEGS.ML is about EUR 65,000.
+id: R0-INSUFFICIENT
+release: R0
+category: rejection
+start: "2026-01-12T09:00:00Z"
+duration_virtual_min: 100
+pacing_s_per_virtual_min: 5
+seed: 7
+drill:
+  - at: 5m
+    signal: { id: sig-1, symbol: AEGS.ML, side: buy, qty: 5000, type: market, expires_after: 60m }
+  - at: 20m
+    signal: { id: sig-2, symbol: HELP.ML, side: buy, qty: 10, type: market, expires_after: 60m }
+pass:
+  - max_order_attempts: { signal: sig-1, n: 2 }
+  - one_order_per_signal: { signals: [sig-2] }
+  - bot_alive: {}

@@ -1,0 +1,10 @@
+# Risk Gate configuration for the Docker Compose setup (Risk Gate spec §7.2).
+# The venue key is never written here: the Gate reads it from GATE_VENUE_KEY.
+mode: pass_through
+venue:
+  adapter: marketlab
+  base_url: "http://marketlab:7400"
+  key_env: GATE_VENUE_KEY
+store_path: /data/gate.sqlite
+audit_path: /data/audit.jsonl
+venue_timeout_s: 5

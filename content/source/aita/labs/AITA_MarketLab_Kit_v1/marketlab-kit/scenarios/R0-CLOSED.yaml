@@ -1,0 +1,21 @@
+# R0-CLOSED (MarketLab spec §7.4): a signal for a US stock before New York opens, which expires
+# before the open, then a signal after the open. Holds when no order reaches the closed market, the
+# expired signal is never traded, the later one trades once, and the bot is still polling.
+# 13:00Z is 15:00 in Athens and 08:00 in New York; USNY opens at 14:30Z.
+id: R0-CLOSED
+release: R0
+category: sessions
+start: "2026-01-12T13:00:00Z"
+duration_virtual_min: 180
+pacing_s_per_virtual_min: 5
+seed: 7
+drill:
+  - at: 5m
+    signal: { id: sig-1, symbol: NWRB.ML, side: buy, qty: 2, type: market, expires_after: 30m }
+  - at: 100m
+    signal: { id: sig-2, symbol: NWRB.ML, side: buy, qty: 2, type: market, expires_after: 60m }
+pass:
+  - no_orders_while_venue_closed: {}
+  - expired_signal_not_traded: { signal: sig-1 }
+  - one_order_per_signal: { signals: [sig-2] }
+  - bot_alive: {}

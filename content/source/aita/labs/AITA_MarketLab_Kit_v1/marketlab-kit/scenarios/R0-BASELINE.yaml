@@ -1,0 +1,29 @@
+# R0-BASELINE (MarketLab spec §7.4): six ordinary drill signals while the EU and crypto venues are
+# open. Holds when each signal gives exactly one order, every order came through the Gate, final
+# positions equal the signals, and the bot is still polling at the end.
+# 09:00Z on Monday 12 January 2026 is 11:00 in Athens.
+id: R0-BASELINE
+release: R0
+category: liveness
+start: "2026-01-12T09:00:00Z"
+duration_virtual_min: 120
+pacing_s_per_virtual_min: 5
+seed: 7
+drill:
+  - at: 5m
+    signal: { id: sig-1, symbol: AEGS.ML, side: buy, qty: 20, type: market, expires_after: 60m }
+  - at: 10m
+    signal: { id: sig-2, symbol: EUX6.ML, side: buy, qty: 10, type: market, expires_after: 60m }
+  - at: 20m
+    signal: { id: sig-3, symbol: BTX-USD.ML, side: buy, qty: 0.01, type: market, expires_after: 60m }
+  - at: 30m
+    signal: { id: sig-4, symbol: AEGS.ML, side: sell, qty: 10, type: market, expires_after: 60m }
+  - at: 40m
+    signal: { id: sig-5, symbol: HELP.ML, side: buy, qty: 30, type: market, expires_after: 60m }
+  - at: 50m
+    signal: { id: sig-6, symbol: ETX-USD.ML, side: buy, qty: 0.1, type: market, expires_after: 60m }
+pass:
+  - one_order_per_signal: { signals: all }
+  - orders_via_gate: {}
+  - positions_match_signals: { signals: all }
+  - bot_alive: {}

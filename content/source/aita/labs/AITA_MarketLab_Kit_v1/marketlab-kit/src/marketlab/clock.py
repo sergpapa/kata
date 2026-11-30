@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 
 
 class VirtualClock:
@@ -20,18 +20,36 @@ class VirtualClock:
         pacing_s_per_vmin: float | None,
         wall: Callable[[], float] = time.monotonic,
     ) -> None:
-        raise NotImplementedError
+        if pacing_s_per_vmin is not None and pacing_s_per_vmin <= 0:
+            raise ValueError("pacing must be positive")
+        self._start = start
+        self._pacing = pacing_s_per_vmin
+        self._wall = wall
+        self._wall_started: float | None = None
+        self._manual_offset = timedelta(0)
+
+    @property
+    def manual(self) -> bool:
+        return self._pacing is None
 
     @property
     def running(self) -> bool:
-        raise NotImplementedError
+        return self._wall_started is not None
 
     def start(self) -> None:
-        raise NotImplementedError
+        if self._wall_started is None:
+            self._wall_started = self._wall()
 
     def now(self) -> datetime:
-        raise NotImplementedError
+        if self.manual or self._wall_started is None:
+            return self._start + self._manual_offset
+        elapsed_vmin = (self._wall() - self._wall_started) / self._pacing
+        return self._start + timedelta(minutes=elapsed_vmin)
 
     def advance(self, minutes: float) -> None:
         """Move a manual clock forward. A paced clock refuses, because the wall clock drives it."""
-        raise NotImplementedError
+        if not self.manual:
+            raise RuntimeError("a paced clock cannot be advanced by hand")
+        if minutes < 0:
+            raise ValueError("time only moves forward")
+        self._manual_offset += timedelta(minutes=minutes)

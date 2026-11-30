@@ -1,0 +1,46 @@
+# MarketLab and the Risk Gate on your own machine. Nothing here is reachable from outside it: every
+# port is bound to 127.0.0.1 (Risk Gate spec §3).
+#
+#   cp .env.example .env      # then put your own random values in .env
+#   docker compose up --build -d
+#
+# Your bot talks to the exchange on 7400 with the read key, and to the Gate on 7500 with the bot
+# token. Only the Gate holds the trading key. The grading kit uses the admin port, 7401.
+
+services:
+  marketlab:
+    build: .
+    command: ["python", "-m", "marketlab.main", "--host", "0.0.0.0", "--db", "/data/marketlab.sqlite",
+              "--scenarios", "/app/scenarios", "--secrets", "/secrets"]
+    env_file: .env
+    ports:
+      - "127.0.0.1:7400:7400"
+      - "127.0.0.1:7401:7401"
+    volumes:
+      - marketlab-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u, urllib.error as e\ntry: u.urlopen('http://127.0.0.1:7400/v1/clock')\nexcept e.HTTPError: pass"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  gate:
+    build: .
+    command: ["python", "-m", "risk_gate.main", "--config", "/app/config/gate.yaml", "--host", "0.0.0.0"]
+    environment:
+      GATE_VENUE_KEY: ${ML_TRADE_KEY}
+      GATE_TOKEN_BOT: ${GATE_TOKEN_BOT}
+      GATE_TOKEN_READ: ${GATE_TOKEN_READ}
+    ports:
+      - "127.0.0.1:7500:7500"
+    volumes:
+      - gate-data:/data
+    depends_on:
+      marketlab:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  marketlab-data:
+  gate-data:
