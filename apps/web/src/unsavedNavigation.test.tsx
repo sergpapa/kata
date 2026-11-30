@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { App } from './App.js';
 import { fiveLessons, importedRelease, releaseSummary } from './testkit/apiFixture.js';
+import { courseList } from './testkit/courseFixture.js';
 
 /**
  * Criteria N1–N8 in docs/specs/acknowledged-saves.md.
@@ -49,6 +50,7 @@ function answerEverything(saveAnswer?: () => Response, activities = [activity()]
           headers: { 'content-type': 'application/json' },
         });
 
+      if (url === '/api/courses') return json(courseList);
       if (url.startsWith('/api/courses/FSSE/release')) return json(importedRelease());
       if (url.startsWith('/api/courses/FSSE/resume-point')) return json({ state: 'none' });
       if (url.startsWith('/api/courses/FSSE/activities/')) {
@@ -411,7 +413,10 @@ describe('the review findings in the guard', () => {
     await waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('true'));
 
     const sidebar = document.querySelector('.sidebar') as HTMLElement;
-    fireEvent.click(within(sidebar).getByRole('link', { name: 'Practice' }));
+    // Any sidebar destination; Practice was the one here until docs/specs/sidebar-courses.md.
+    fireEvent.click(
+      await within(sidebar).findByRole('link', { name: /QA Automation Engineering/ }),
+    );
 
     expect(dialog()).toBeTruthy();
     expect(trigger.getAttribute('aria-expanded')).toBe('true');

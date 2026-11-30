@@ -28,6 +28,8 @@ const pairs: readonly (readonly [string, string, number])[] = [
   ['--sidebar-muted', '--sidebar', 4.5],
   ['--nav-ink', '--sidebar', 4.5],
   ['--sidebar-foreground', '--sidebar-accent', 4.5],
+  // A course's lesson count, on the current or hovered course's row (sidebar-courses.md SC3).
+  ['--sidebar-muted', '--sidebar-accent', 4.5],
   ['--continue-foreground', '--continue-card', 4.5],
   ['--continue-muted', '--continue-card', 4.5],
   ['--lime-ink', '--lime', 4.5],

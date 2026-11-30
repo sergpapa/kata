@@ -21,7 +21,7 @@ export function RouteLink({
   readonly children: ReactNode;
   /** Runs when this link handled the click itself — not when the browser took it for a new tab. */
   readonly onNavigate?: () => void;
-  readonly 'aria-current'?: 'page' | undefined;
+  readonly 'aria-current'?: 'page' | 'true' | undefined;
 }) {
   function handleClick(event: MouseEvent<HTMLAnchorElement>): void {
     if (

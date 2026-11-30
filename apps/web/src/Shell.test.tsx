@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { App } from './App.js';
 import { parseRoute } from './route.js';
-import { answerRoutes, importedRelease, lesson, lessonDetail } from './testkit/apiFixture.js';
+import { answerRoutes, importedRelease, lessonDetail } from './testkit/apiFixture.js';
 import { courseList, qaRelease } from './testkit/courseFixture.js';
 
 /**

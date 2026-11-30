@@ -76,8 +76,3 @@
 .course-card p {
   margin: 0 0 0.4rem;
 }
-
-/* The course a sidebar note names, set apart from the audience line beneath it. */
-.sidebar-course-title {
-  font-weight: 600;
-}

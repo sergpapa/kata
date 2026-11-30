@@ -1,81 +1,21 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { App } from './App.js';
-import { lessonDetail } from './testkit/apiFixture.js';
-import { courseList, qaLesson, qaRelease } from './testkit/courseFixture.js';
+import { courseList } from './testkit/courseFixture.js';
+import {
+  answerExactly,
+  at,
+  courseLinksAppear,
+  marked,
+  qaDashboard,
+  qaLessonPage,
+  sidebar,
+} from './testkit/sidebarHarness.js';
 
 /**
- * Criteria SC1–SC7 in docs/specs/sidebar-courses.md: the sidebar lists the courses, and nothing
+ * Criteria SC1–SC5 in docs/specs/sidebar-courses.md: the sidebar lists the courses, and nothing
  * else, in place of Learn, Practice, Reviews and Progress.
  */
-
-type Answer = { readonly status?: number; readonly body: unknown } | 'never' | 'refused';
-
-/** Answers by exact path and records every URL asked for. Unknown paths get a 404. */
-function answerExactly(answers: Readonly<Record<string, Answer>>): string[] {
-  const asked: string[] = [];
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (url: string) => {
-      asked.push(url);
-      const answer = answers[url];
-      if (answer === 'never') return new Promise<Response>(() => {});
-      if (answer === 'refused') throw new TypeError('Failed to fetch');
-      return new Response(JSON.stringify(answer?.body ?? { error: 'not_found' }), {
-        status: answer ? (answer.status ?? 200) : 404,
-        headers: { 'content-type': 'application/json' },
-      });
-    }),
-  );
-  return asked;
-}
-
-/** The QA course's dashboard, which needs its release and its resume point. */
-const qaDashboard = {
-  '/api/courses/QAAE/release': { body: qaRelease },
-  '/api/courses/QAAE/resume-point': { body: { state: 'none' } },
-} as const;
-
-const qaLessonPage = {
-  '/api/courses/QAAE/release': { body: qaRelease },
-  '/api/courses/QAAE/resume-point': { body: { state: 'set' } },
-  '/api/courses/QAAE/lessons/LS-Q01-01': {
-    body: {
-      ...lessonDetail(1),
-      release: { releaseId: 'QAAE-LESSON-01', version: '1.0.0-draft' },
-      lesson: { ...lessonDetail(1).lesson, ...qaLesson },
-      activities: [],
-      responses: [],
-      labKit: null,
-      previous: null,
-      next: null,
-    },
-  },
-} as const;
-
-function at(path: string): void {
-  window.history.replaceState({}, '', path);
-}
-
-function sidebar(): HTMLElement {
-  return screen.getByRole('navigation', { name: 'Sections' });
-}
-
-/** The sidebar's links that lead somewhere, leaving out a lesson's own contents anchors. */
-function destinationLinks(): HTMLElement[] {
-  return within(sidebar())
-    .queryAllByRole('link')
-    .filter((link) => !(link.getAttribute('href') ?? '').startsWith('#'));
-}
-
-async function courseLinksAppear(count = 2): Promise<HTMLElement[]> {
-  await waitFor(() => expect(destinationLinks()).toHaveLength(count));
-  return destinationLinks();
-}
-
-function marked(): HTMLElement[] {
-  return destinationLinks().filter((link) => link.hasAttribute('aria-current'));
-}
 
 afterEach(() => {
   cleanup();
@@ -338,66 +278,5 @@ describe('one course list for the whole app (SC5)', () => {
         .filter((url) => url !== '/api/courses')
         .every((url) => url.startsWith('/api/courses/QAAE/')),
     ).toBe(true);
-  });
-});
-
-describe('when the course list is not there (SC6)', () => {
-  it('says the list did not load when the answer is not JSON', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url: string) => {
-        const answer = qaDashboard[url as keyof typeof qaDashboard];
-        if (answer) return new Response(JSON.stringify(answer.body), { status: 200 });
-        return new Response('<html>proxy error</html>', { status: 200 });
-      }),
-    );
-    at('/courses/QAAE');
-
-    render(<App />);
-
-    await screen.findByRole('link', { name: /The test you run by hand/ });
-    await within(sidebar()).findByText('The course list did not load.');
-    expect(destinationLinks()).toHaveLength(0);
-  });
-
-  it('shows no course links while the list is being read, and the page still renders', async () => {
-    answerExactly({ '/api/courses': 'never', ...qaDashboard });
-    at('/courses/QAAE');
-
-    render(<App />);
-
-    await screen.findByRole('link', { name: /The test you run by hand/ });
-    expect(destinationLinks()).toHaveLength(0);
-    expect(sidebar().textContent).not.toContain('did not load');
-  });
-
-  it.each<[string, Answer]>([
-    ['no answer', 'refused'],
-    ['a server error', { status: 500, body: { error: 'boom' } }],
-    ['a body without a courses array', { body: { courses: 'none' } }],
-    ['an empty body', { body: {} }],
-    ['a course without an id or a title', { body: { courses: [{ state: 'imported' }] } }],
-  ])('says the list did not load on %s, and the page still renders', async (_, answer) => {
-    answerExactly({ '/api/courses': answer, ...qaDashboard });
-    at('/courses/QAAE');
-
-    render(<App />);
-
-    await screen.findByRole('link', { name: /The test you run by hand/ });
-    await within(sidebar()).findByText('The course list did not load.');
-    expect(destinationLinks()).toHaveLength(0);
-  });
-});
-
-describe('the standby pages are gone (SC7)', () => {
-  it.each(['/practice', '/reviews', '/progress'])('%s has no page', async (path) => {
-    answerExactly({ '/api/courses': { body: courseList } });
-    at(path);
-
-    render(<App />);
-
-    expect(
-      await screen.findByRole('heading', { level: 1, name: /no page at this address/i }),
-    ).toBeTruthy();
   });
 });

@@ -5,11 +5,12 @@
 
 /* --- The open lesson's contents -------------------------------------------------------------- */
 
-/* Reported by the lesson page, rendered under the release block; the sidebar already scrolls
-   within itself when the column outgrows the viewport (criterion G4). Bottom padding so the last
-   entry is not flush against the drawer's edge. */
+/* Reported by the lesson page, rendered under the course list; the sidebar already scrolls
+   within itself when the column outgrows the viewport (criterion G4). The top margin separates it
+   from the courses, a gap the retired current-course block used to provide; bottom padding keeps
+   the last entry off the drawer's edge. */
 .sidebar-contents {
-  margin: 0 0 1.5rem;
+  margin: 2rem 0 1.5rem;
   padding: 0 0.9rem;
 }
 

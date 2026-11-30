@@ -1,8 +1,7 @@
-import { useApi } from './api.js';
+import type { CourseListView } from './courseList.js';
 import { ArrowRightIcon } from './icons.js';
 import { RouteLink } from './RouteLink.js';
 import { courseHref } from './route.js';
-import type { CourseCard } from './releaseTypes.js';
 
 /**
  * The home page once the app serves more than one course (multi-course C10): one card per course,
@@ -10,20 +9,19 @@ import type { CourseCard } from './releaseTypes.js';
  *
  * A refused course keeps its card and shows the importer's own reason in place of its size, so the
  * owner sees which course is missing and why, rather than a list that silently got shorter.
+ *
+ * The list is read by `App`, which shares it with the sidebar, so this page never asks again.
  */
-export function CourseListPage() {
-  const answer = useApi('/api/courses');
-
-  if (answer.state === 'reading') return <p role="status">Reading the courses…</p>;
-  if (answer.state === 'unavailable') {
+export function CourseListPage({ list }: { readonly list: CourseListView }) {
+  if (list.state === 'reading') return <p role="status">Reading the courses…</p>;
+  if (list.state === 'unavailable') {
     return (
       <p role="alert" className="notice notice-bad">
-        The local app did not answer: {answer.reason}
+        The local app did not answer: {list.reason}
       </p>
     );
   }
-  const courses = (answer.body as { courses?: unknown } | null)?.courses;
-  if (answer.status !== 200 || !Array.isArray(courses)) {
+  if (list.state === 'unreadable') {
     return (
       <p role="alert" className="notice notice-bad">
         The app answered in a shape this page cannot read.
@@ -42,7 +40,7 @@ export function CourseListPage() {
       </header>
 
       <ul className="course-list">
-        {(courses as readonly CourseCard[]).map((course) => (
+        {list.courses.map((course) => (
           <li className="card course-card" key={course.courseId}>
             <h2>
               <RouteLink href={courseHref(course.courseId)}>

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useApi, type ApiResult } from './api.js';
 import { courseApi } from './course.js';
+import { courseListViewOf } from './courseList.js';
 import { CourseListPage } from './CourseListPage.js';
 import { DashboardPage } from './DashboardPage.js';
 import { LessonPage } from './LessonPage.js';
@@ -8,7 +9,6 @@ import { releaseViewOf } from './releaseView.js';
 import { RouteLink } from './RouteLink.js';
 import { LEGACY_COURSE_ID, lessonHref, replaceAddress, useRoute } from './route.js';
 import { Shell } from './Shell.js';
-import { StandbyPage } from './StandbyPage.js';
 
 /**
  * One decision about which page the address names, inside the shell they all share.
@@ -17,12 +17,17 @@ import { StandbyPage } from './StandbyPage.js';
  * page that lists the lessons, and the sidebar that states which course and release are loaded. A
  * second request for the same answer would be two chances to disagree. Outside a course nothing is
  * asked: there is no release to describe.
+ *
+ * The course list is fetched here for the same reason, once per load: the sidebar lists the courses
+ * on every page, and the course list page draws its cards from the same answer
+ * (docs/specs/sidebar-courses.md SC5).
  */
 export function App() {
   const route = useRoute();
   const courseId = route.kind === 'course' || route.kind === 'lesson' ? route.courseId : null;
   const answer = useApi(courseId ? `${courseApi(courseId)}/release` : null);
   const release = releaseViewOf(answer);
+  const courses = courseListViewOf(useApi('/api/courses'));
 
   // The one-course app's lesson address, forwarded in place so a bookmark keeps working and the
   // back button does not land on an address that only forwards again (multi-course C12).
@@ -34,8 +39,8 @@ export function App() {
   const missingCourse = courseId !== null && isCourseNotFound(answer);
 
   return (
-    <Shell route={route} release={courseId && !missingCourse ? release : null}>
-      {route.kind === 'home' && <CourseListPage />}
+    <Shell route={route} release={courseId && !missingCourse ? release : null} courses={courses}>
+      {route.kind === 'home' && <CourseListPage list={courses} />}
       {route.kind === 'course' && !missingCourse && (
         // Keyed by the course, so moving to another course builds a new dashboard rather than
         // drawing this one's resume answer under the other course's lessons for a commit.
@@ -51,7 +56,6 @@ export function App() {
           candidateLessonId={route.candidateLessonId}
         />
       )}
-      {route.kind === 'standby' && <StandbyPage section={route.section} />}
       {(route.kind === 'unknown' || missingCourse) && (
         <NoPageHere path={route.kind === 'unknown' ? route.path : window.location.pathname} />
       )}

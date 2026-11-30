@@ -8,17 +8,12 @@ import { useSyncExternalStore } from 'react';
  * Hand-rolled rather than a router dependency: this app has a handful of addresses.
  */
 
-/** The three destinations the sidebar names whose work is not built yet. */
-export const standbySections = ['practice', 'reviews', 'progress'] as const;
-export type StandbySection = (typeof standbySections)[number];
-
 export type Route =
   | { readonly kind: 'home' }
   | { readonly kind: 'course'; readonly courseId: string }
   | { readonly kind: 'lesson'; readonly courseId: string; readonly candidateLessonId: string }
   /** The one-course app's lesson address, kept so old bookmarks forward (multi-course C12). */
   | { readonly kind: 'legacyLesson'; readonly candidateLessonId: string }
-  | { readonly kind: 'standby'; readonly section: StandbySection }
   | { readonly kind: 'unknown'; readonly path: string };
 
 /** The course every pre-ADR-0018 address belonged to, because it was the only one. */
@@ -38,11 +33,6 @@ export function parseRoute(pathname: string): Route {
     return { kind: 'unknown', path: pathname };
   }
   const [first, second, third, fourth] = decoded;
-
-  if (decoded.length === 1) {
-    const section = standbySections.find((name) => name === first);
-    if (section) return { kind: 'standby', section };
-  }
 
   if (first === 'courses' && second) {
     if (decoded.length === 2) return { kind: 'course', courseId: second };

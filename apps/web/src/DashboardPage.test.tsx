@@ -86,7 +86,9 @@ describe('the counts on the dashboard', () => {
     render(<App />);
     await screen.findByTestId('current-lesson');
 
-    expect(document.body.textContent).toContain('3 lessons');
+    // The positive half, "3 lessons", was only ever said by the sidebar's current-course block,
+    // retired by docs/specs/sidebar-courses.md SC4; the sidebar's count now comes from the course
+    // list. What stays here: no total on the page outlives the release it was drawn from.
     expect(document.body.textContent).not.toContain('5 lessons');
     expect(document.body.textContent).not.toContain('/ 8');
   });

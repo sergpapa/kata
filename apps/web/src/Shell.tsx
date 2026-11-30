@@ -17,7 +17,9 @@ import { UnsavedDialog } from './UnsavedDialog.js';
 import type { OutlineEntry } from './markdown/LessonMarkdown.js';
 import type { ReleaseView } from './releaseTypes.js';
 import type { Route } from './route.js';
-import { currentHref, destinations, learnHrefFor, releaseNote, trailFor } from './shellNav.js';
+import { courseTitleOf, trailFor } from './shellNav.js';
+import { SidebarCourses } from './SidebarCourses.js';
+import type { CourseListView } from './courseList.js';
 
 /**
  * The frame every address is read inside: the course sidebar, the top bar, and the region a page
@@ -57,11 +59,14 @@ export function useReportLessonOutline(): (entries: readonly OutlineEntry[] | nu
 export function Shell({
   route,
   release,
+  courses,
   children,
 }: {
   readonly route: Route;
   /** The course's release, or null on a page outside any course. */
   readonly release: ReleaseView | null;
+  /** The course list the sidebar draws from, shared with the course list page. */
+  readonly courses: CourseListView;
   readonly children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -86,19 +91,14 @@ export function Shell({
     setOpen(false);
   }
 
-  const here = currentHref(route);
-  const note = releaseNote(release);
-
-  // Every address this app has, as one value. `route.kind` alone cannot tell /practice from
-  // /reviews, so moving between them swapped the whole page and left focus where it was.
+  // Every address this app has, as one value. `route.kind` alone cannot tell one course's dashboard
+  // from another's, so moving between them would swap the whole page and leave focus where it was.
   const routeKey =
     route.kind === 'lesson'
       ? `lesson:${route.courseId}:${route.candidateLessonId}`
       : route.kind === 'course'
         ? `course:${route.courseId}`
-        : route.kind === 'standby'
-          ? `standby:${route.section}`
-          : route.kind;
+        : route.kind;
 
   // Stable, so the effect in useReportPageName does not re-run on every render of the page.
   const report = useCallback((name: string | null) => setPageName(name), []);
@@ -117,7 +117,8 @@ export function Shell({
   }, [routeKey]);
 
   // The drawer owns the focus it took. Opening puts the reader on the first destination, because a
-  // drawer that opens behind the cursor is a drawer a keyboard cannot reach.
+  // drawer that opens behind the cursor is a drawer a keyboard cannot reach. With no link in it yet
+  // (the course list is still being read, or did not load) the drawer itself takes focus (SC10).
   //
   // Closing hands focus back to the trigger — but only when the drawer was dismissed. Following a
   // destination also closes it, and there the new page has already claimed focus in the effect
@@ -125,7 +126,7 @@ export function Shell({
   // just left, one commit after arriving.
   useEffect(() => {
     if (open) {
-      sidebar.current?.querySelector('a')?.focus();
+      (sidebar.current?.querySelector('a') ?? sidebar.current)?.focus();
     } else if (wasOpen.current && dismissed.current) {
       trigger.current?.focus();
     }
@@ -149,7 +150,10 @@ export function Shell({
       const stops = [...(sidebar.current?.querySelectorAll('a') ?? [])];
       const first = stops[0];
       const last = stops.at(-1);
-      if (!first || !last) return;
+      if (!first || !last) {
+        event.preventDefault();
+        return;
+      }
 
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
@@ -164,7 +168,7 @@ export function Shell({
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
-  const trail = trailFor(route, pageName, note?.course ?? null);
+  const trail = trailFor(route, pageName, courseTitleOf(release));
 
   return (
     // `data-view` lets the stylesheet know which kind of page is inside — the reading-progress
@@ -184,6 +188,7 @@ export function Shell({
         className="sidebar"
         aria-label="Sections"
         data-open={open ? 'true' : 'false'}
+        tabIndex={-1}
       >
         {/* The logo files in docs/brand/kata/ are the source of both images. The mark is
             decoration beside the wordmark, so the name is announced once. */}
@@ -195,38 +200,7 @@ export function Shell({
           </span>
         </p>
 
-        <p className="eyebrow sidebar-group-label">YOUR WORKSPACE</p>
-        <ul className="nav-list">
-          {destinations.map(({ href: fixedHref, label, Icon }) => {
-            const href = fixedHref ?? learnHrefFor(route);
-            return (
-              <li key={href}>
-                <RouteLink
-                  href={href}
-                  className="nav-button"
-                  aria-current={here === href ? 'page' : undefined}
-                  onNavigate={() => setOpen(false)}
-                >
-                  <Icon />
-                  <span>{label}</span>
-                </RouteLink>
-              </li>
-            );
-          })}
-        </ul>
-
-        {note && (
-          <div className="sidebar-course">
-            <p className="eyebrow">CURRENT COURSE</p>
-            <p className="sidebar-course-title">{note.course}</p>
-            {note.audience && <p>{note.audience}</p>}
-            {/* The count, and only the count. A bar here would read as progress, and nothing in
-                this application records what has been read. */}
-            <p className="fine">
-              {note.count} {note.count === 1 ? 'lesson' : 'lessons'}
-            </p>
-          </div>
-        )}
+        <SidebarCourses route={route} list={courses} onNavigate={() => setOpen(false)} />
 
         {/* Only while a lesson page has reported sections — an empty block on the dashboard would
             be the dead surface decision 5 refuses. Following an entry closes the drawer like any
