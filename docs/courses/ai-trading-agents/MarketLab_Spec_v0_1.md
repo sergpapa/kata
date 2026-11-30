@@ -172,6 +172,8 @@ teaches why: the venue's clock is the one that matters.
   (Section 9.2).
 - Every response carries `X-ML-Time` (virtual) and a real `Date` header. The clock-skew scenario
   makes them disagree.
+- **Free play.** At start-up MarketLab loads the `FREE-PLAY` scenario: a week at 1x on the course
+  seed, so lessons and the no-code path need no admin call. Graded runs replace it.
 
 ## 6. Exchange API (v1)
 
@@ -362,15 +364,23 @@ through the optional model meter (Risk Gate spec §11).
 | `breakout`        | lookback, exit lookback, symbol             |
 | `mean_reversion`  | RSI length, entry and exit levels, symbol   |
 | `etf_rotation`    | lookback, rebalance period, ETF list        |
+| `equal_weight`    | universe (a venue or a list), rebalance period |
+
+`equal_weight` was added in slice 2: the other four are blind to survivorship, because three trade
+one symbol and ETFs never delist.
 
 **Bias switches**, each off by default, each a T13 lab:
-- `lookahead`: fill at the same bar's close that produced the signal;
+- `lookahead`: fill at the open of the bar whose close produced the signal. (Slice 2 changed this
+  from "the same bar's close", which moved the curve by a random few basis points.)
 - `survivorship`: universe from `/v1/instruments` without delisted names;
 - `zero_costs`;
 - `unadjusted_prices`;
 - `sweep`: try N parameter sets and report only the best.
 
 **Walk-forward** (T14) splits the range into train and test windows and reports both.
+
+A backtest keeps its cash in EUR and converts each USD trade at that day's `EURUSD.ML` close plus
+the conversion fee. The full rules, limits and response shape are in `docs/specs/marketlab-slice-2.md`.
 
 The code path uses the same service as a reference. T12's exit ("reproduces a known result within
 a stated tolerance") compares the learner's TinyBacktester against MarketLab's result for the same

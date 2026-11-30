@@ -7,12 +7,11 @@ import json
 import threading
 from datetime import datetime, timedelta
 from decimal import Decimal
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from conftest import ADMIN, BOT, KIT_SCENARIOS, READ, TRADE, Market, build_gate, gate_config, gate_order
+from conftest import BOT, KIT_SCENARIOS, READ, TRADE, Market, build_gate, gate_config, gate_order
 from grading.cli import main as grade_main
 from grading.predicates import RunData, max_order_attempts
 from grading.profile import ProfileError, load_profile

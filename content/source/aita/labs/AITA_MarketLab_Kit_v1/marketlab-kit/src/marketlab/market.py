@@ -26,7 +26,6 @@ class MarketData:
     scenario start already have bars a bot can read."""
 
     def __init__(self, seed: int, start: datetime, end: datetime) -> None:
-        self.seed = seed
         self.live_start = start.replace(hour=0, minute=0, second=0, microsecond=0)
         minutes = int((end - self.live_start).total_seconds() // 60) + 60
         self.daily = cached_history(seed)

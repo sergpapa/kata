@@ -15,28 +15,37 @@ skip checks. The first learner starts no-code. Specs: `MarketLab_Spec_v0_1.md` a
 ADRs 0032 (synthetic fictional instruments) and 0033 (ship as source, no registry) are accepted.
 Live venue adapters ship disabled.
 
-**MarketLab slice 1 (the R0 loop) is built.** The code is in
+**MarketLab slices 1 (the R0 loop) and 2 (backtest mode) are built.** The code is in
 `content/source/aita/labs/AITA_MarketLab_Kit_v1/marketlab-kit/`, a uv Python project with its own
-pytest suite: run `uv run pytest` inside it, because `npm test` does not run it. The record is
-`docs/specs/marketlab-slice-1.md`. The slice contains:
-- MarketLab;
-- the Risk Gate in pass-through mode;
-- the grading kit with the R0-BASELINE, R0-INSUFFICIENT and R0-CLOSED scenarios;
-- the reference safe and unsafe bots;
-- Docker Compose, verified for real.
+pytest suite: run `uv run pytest` inside it, because `npm test` does not run it. Run it from
+PowerShell, not Git Bash. The records are `docs/specs/marketlab-slice-1.md` and
+`docs/specs/marketlab-slice-2.md`.
 
-Results:
-- 258 tests: 254 non-end-to-end on Windows, plus 1 POSIX-only test that was run in a Linux container,
-  plus 3 end-to-end tests.
-- The safe bot holds all three R0 scenarios and the unsafe bot breaks all three.
-- The code review's 9 findings are fixed.
+Slice 2 (2026-11-30) added:
+- `POST /v1/backtests`: five templates (the spec's four plus `equal_weight`), five bias switches,
+  `sweep`, walk-forward, metrics and a CSV trade list;
+- a generator with seeded regimes, the RHNM.ML split, the AEGS.ML dividend, and GLDN.ML and
+  CSKT.ML collapsing and delisting;
+- adjusted bars and listing dates;
+- **free play**: MarketLab starts in `FREE-PLAY`, so lessons and n8n need no admin call.
 
-The work is on branch `aita-course-marketlab` and is not pushed.
+The suite has 471 tests passing and 1 skipped (POSIX-only), including 3 end-to-end runs. Docker
+Compose was verified again. Both test-guardian passes and the code review are addressed.
+
+The statistical properties are guaranteed only for the course seed 7, and checked on 8 and 9. A
+release that changes its seed must rerun the generator checks first (slice 2 spec, Assumptions).
+
+**Where the code is.** The branch `aita-course-marketlab` is checked out in the worktree
+`.claude/worktrees/marketlab`, because the main tree was switched to `sidebar-courses` during the
+slice 2 session. Work on MarketLab there, or check the branch out again once `sidebar-courses` is
+done with the main tree. It is not pushed.
 
 **Next:**
-1. Slice 2: backtest mode, plus the generator's splits, dividends, delistings and regimes. S03
-   needs these for the no-code path.
+1. Author S03 (T12–T15) for the no-code path. Its labs now have backtest mode to call. Quote
+   numbers from seed 7, as the slice 2 verification did. For example, equal-weight over USNY loses
+   money even with survivorship on, and a lesson should say why.
 2. In parallel, author S00, N1–N3 and S02.
+3. MarketLab slice 3 (R1–R2) carries the deferred 90 days of minute history.
 
 Still to verify: n8n's REST API, for the kit's no-code start and stop helper.
 
@@ -704,6 +713,31 @@ need an approved data policy and a named reviewer before they mean anything.
 - 2026-11-19, before the release-additions slice: `npm test` (1492 tests at the last full run, before the split that kept the count), `npm run typecheck`, `npm run build` and `npm run screenshots` (22 routes × 3 widths × 2 schemes, now also opening an earlier conversation) pass under nvm's Node 24.12. `npm run lint` and `npm run format:check` failed only on the untracked `content/drafts/qaae-q01/`; the drafting session has since added `content/drafts/` to `eslint.config.js`, `.prettierignore` and `.gitattributes`, and checked that both tools now skip it. Neither full command was re-run after that. `apps`, `tools` and `docs` are clean. Run filtered vitest from `C:/…`, not `c:\…` (see memory). **The rest of QA module Q01 is drafted, reviewed and not released** (ADR 0023, 2026-11-19). Four lessons and three kits are in `content/drafts/qaae-q01/`, uncommitted: two M001 lessons shared with the full-stack course ("Set up a safe workspace", "When something goes wrong") and QA Lessons 4 and 5 ("Run a test someone else wrote", "How good are your tests?", with a Docker-free sample grading kit). Two fresh reviewers found 12 high, 35 medium and 25 low; all were taken except the proposal to split the two longest lessons, which is the owner's call. Every command was run on Windows 11 only. The app cannot show them yet: `release:build` refuses a build that adds a lesson or a kit. The packaging brief, the Lesson 1 wording correction it needs, and the full list of what was and was not checked are in `content/drafts/qaae-q01/README.md`.
 
 Kept so a reader can see what the state said before it was replaced, never to be resumed from.
+
+- **2026-11-30, before MarketLab slice 2.** The MarketLab paragraph it replaced:
+
+  **MarketLab slice 1 (the R0 loop) is built.** The code is in
+  `content/source/aita/labs/AITA_MarketLab_Kit_v1/marketlab-kit/`, a uv Python project with its own
+  pytest suite: run `uv run pytest` inside it, because `npm test` does not run it. The record is
+  `docs/specs/marketlab-slice-1.md`. The slice contains:
+  - MarketLab;
+  - the Risk Gate in pass-through mode;
+  - the grading kit with the R0-BASELINE, R0-INSUFFICIENT and R0-CLOSED scenarios;
+  - the reference safe and unsafe bots;
+  - Docker Compose, verified for real.
+
+  Results:
+  - 258 tests: 254 non-end-to-end on Windows, plus 1 POSIX-only test that was run in a Linux container,
+    plus 3 end-to-end tests.
+  - The safe bot holds all three R0 scenarios and the unsafe bot breaks all three.
+  - The code review's 9 findings are fixed.
+
+  The work is on branch `aita-course-marketlab` and is not pushed.
+
+  **Next:**
+  1. Slice 2: backtest mode, plus the generator's splits, dividends, delistings and regimes. S03
+     needs these for the no-code path.
+  2. In parallel, author S00, N1–N3 and S02.
 
 - **2026-11-20, before the Kata diagram slice.** The QA paragraph and the check results it replaced:
 
