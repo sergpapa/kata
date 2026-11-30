@@ -2,6 +2,22 @@
 
 ## Current state
 
+**New bespoke course proposed: AI Trading Agents** (2026-11-30, `docs/courses/ai-trading-agents/`).
+Research findings (`Research_Findings_v0_1.md`, fact-checked against primary sources on
+2026-11-30; remaining gaps in its §8), curriculum architecture and module syllabus v0.1: 12 stages,
+50 modules, 436–680 draft hours. Owner decisions recorded in the architecture's §12: zero-coding
+learner, EU+US stocks/ETFs plus some crypto, full course, Python (ADR 0028), Claude (ADR 0029),
+a disclaimer instead of legal review, and a **Live Watcher** reporting bot on real data with no
+trading permission (§6.2). The course has **two build paths**: code (Python) and no-code (self-hosted
+n8n, ADR 0031). Both trade only through a course-supplied **Risk Gate**, which holds the only
+trading key (ADR 0030, §6.3). The no-code path totals 374–580 h; learners skip modules by passing
+skip checks. The first learner starts no-code. Specs drafted: `MarketLab_Spec_v0_1.md` and
+`Risk_Gate_Spec_v0_1.md`, with ADRs 0032 (synthetic fictional instruments) and 0033 (ship as
+source, build locally, no registry) still **Proposed**. Open items for the owner are in MarketLab
+spec §12 and Gate spec §12. **Next:** owner review, then build slice 1 (the R0 loop: MarketLab
+core, the Gate in pass-through mode, the grading kit, reference safe and unsafe bots) through
+`/devteam:feature`. S00, N1–N3 and S02 can be authored in parallel. Nothing committed.
+
 Last updated 2026-11-20. **Milestone 3's acceptance run is done** (`docs/specs/acceptance-run.md`):
 32 of the four handoffs' 35 checks pass, 3 pass in part, no app defect found. Still open from it: a
 by-hand browser-cache rehearsal in installed Chrome, a screen-reader pass, and the fact that the app
