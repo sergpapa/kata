@@ -308,4 +308,79 @@ These are decisions the tests rely on.
 
 ## Slice record
 
-(Appended as stages complete.)
+### 2026-11-30: built, reviewed, fixed
+
+**Stage 0.** Criteria written. No forks were put to the owner: every choice was either fixed by the
+specs or recorded above as an assumption. Two stages were skipped:
+- the architect, because ADRs 0028, 0032 and 0033 and the two specs already fix the stack and
+  structure;
+- the design review, because the slice has no UI.
+
+**Stage 2 (red).** The suite started at 158 tests.
+
+Test-guardian PRE returned FAIL, with 5 blockers and 14 smaller findings. All blockers were fixed
+before the tests were committed:
+
+| Blocker | Finding                                                     | Fix                                                        |
+| ------- | ----------------------------------------------------------- | ---------------------------------------------------------- |
+| B1      | No test of a marketable limit order                         | Test added                                                 |
+| B2      | G7 was not proven: POSTs were not counted, the lost-reply-then-404 path was missing | Both added                         |
+| B3      | Nothing stopped the bot                                     | `grading.botproc` added, and the kit ends the process tree |
+| B4      | Interfaces lived only in the tests                          | "Interfaces pinned by this slice" section added            |
+| B5      | The kit's own reads could fake `bot_alive`                  | The kit holds no read key                                  |
+
+Of the 14 smaller findings, 13 were fixed. One was kept as it stood: the concurrency test pins
+"4 duplicates and 1 forwarded". That follows from G5's "a repeated ID returns duplicate", so it is
+specified behaviour, not coupling to the implementation.
+
+The red commit `7267dc7` holds 233 tests. All failed for missing behaviour, except the
+predicate-name contract, which passes against the stub declaration.
+
+**Stage 3 (green).** Green commit `56dff50`. Fixes made on the way to green:
+
+- **Gate start-up and status.** The Gate's start-up check needed a loaded scenario, so the Gate
+  could not start first. It now uses only `/v1/keys/self`, which works without a run. `/v1/status`
+  reports `ready` with `positions_error` while the venue has no positions to give.
+- **Times in query strings.** An unencoded `+` in an ISO time arrives as a space. MarketLab now
+  accepts that, and returns 400 for an unparseable time.
+- **The safe bot's state file.** The first full-suite run failed 1 test of 233 with
+  `JSONDecodeError: Expecting value: line 1 column 1 (char 0)`. The kit stopped the safe bot
+  mid-write, and the next scenario's bot could not read the half-written file. This was a real race
+  in the bot's non-atomic write, not a flaky test. The bot now writes a temporary file and renames
+  it. After the fix, the end-to-end tests passed 5 runs out of 5.
+
+**Stage 4 (verify).** All 233 tests pass. P1 was verified for real:
+- `docker compose build` built both images from `uv.lock`;
+- `up` showed both services healthy, with ports bound to `127.0.0.1` only;
+- the containers run as user `lab`, not root;
+- `grade R0` against the containers, using the safe bot, held 3 of 3 (exit 0);
+- the containerised Gate, given the `trade_withdraw` key, refused with "the venue key can withdraw
+  funds…" (exit 2).
+
+**Stage 5 (review).** Test-guardian POST was skipped: `git diff 7267dc7 56dff50 -- tests` is empty.
+`/code-review medium` reported 9 important findings and 1 nit. All were confirmed, and none was
+refused. Each has a regression test in `tests/test_review_fixes.py` or `tests/test_botproc.py`,
+seen failing first:
+
+1. **Client order IDs could alter the lookup URL** (`/`, `?`, `#`, `%`), letting a retry place a
+   second order. Fix: both MarketLab and the Gate accept only `[A-Za-z0-9._:-]{1,64}`, and the
+   lookup percent-encodes the ID. *Spec change: client order IDs use that character set.*
+2. **NaN or Infinity quantities caused a 500.** Both validators now require finite numbers.
+3. **On POSIX, a bot that ignores SIGTERM behind a shell outlived its scenario.** Fix: wait on the
+   process group, then SIGKILL. This was verified in a Linux container: the test passes on the fix
+   and fails on the pre-fix `botproc.py`, taken from `56dff50` with `git show`.
+4. **`max_order_attempts` counted lookups as attempts.** Fix: Gate audit records carry `sent`, and
+   records with `sent: false` are not counted. *Spec change: order audit records carry `sent`.*
+5. **A resting limit could fill on the minute that was already in progress at placement**, a
+   look-ahead fill. Fix: it is matched only against bars that start after it existed.
+6. **A broken scenario file, `warmup_s: 3s` or `venue_timeout_s: 5s` crashed with a traceback.**
+   These are now clear errors with exit 2. Files whose names cannot be scenario IDs are ignored.
+7. **A malformed response aborted grading with no results file.** It now becomes an `error`
+   result, and the remaining scenarios still run.
+8. **A torn audit line crashed the Gate.** `verify_audit` now returns False, and the Gate refuses to
+   start on a damaged log.
+9. **A non-ASCII key or token caused a 500.** Keys are now compared as bytes.
+10. **(nit) Missing docstrings** were added: `Book`, `Run`, `OrderStore`, `connect`, `step`.
+
+After the fixes: 255 non-end-to-end tests pass on Windows and 255 on Linux, the latter including
+the POSIX-only test. The end-to-end tests passed 2 runs out of 2.

@@ -10,6 +10,7 @@ import os
 import signal
 import subprocess
 import sys
+import time
 
 
 def start_bot(command: str) -> subprocess.Popen:
@@ -19,16 +20,34 @@ def start_bot(command: str) -> subprocess.Popen:
     return subprocess.Popen(command, shell=True, start_new_session=True)
 
 
+def _group_alive(pgid: int) -> bool:
+    try:
+        os.killpg(pgid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
 def _end_tree(process: subprocess.Popen, timeout_s: float) -> None:
     if sys.platform == "win32":
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True, check=False)
     else:
+        # The shell is only the group leader: wait for the whole group, not just the shell, before
+        # deciding the bot has stopped, and force it if it ignores SIGTERM.
+        pgid = process.pid
         try:
-            os.killpg(process.pid, signal.SIGTERM)
-            process.wait(timeout=timeout_s)
-        except (ProcessLookupError, subprocess.TimeoutExpired):
+            os.killpg(pgid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        deadline = time.monotonic() + timeout_s
+        while _group_alive(pgid) and time.monotonic() < deadline:
+            process.poll()
+            time.sleep(0.1)
+        if _group_alive(pgid):
             try:
-                os.killpg(process.pid, signal.SIGKILL)
+                os.killpg(pgid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
     try:

@@ -7,6 +7,8 @@ import sys
 import time
 from pathlib import Path
 
+import pytest
+
 from grading.botproc import start_bot, stop_bot
 
 BOT_SCRIPT = """
@@ -67,3 +69,27 @@ def test_a_bot_that_already_exited_is_fine(tmp_path):
     process = start_bot(f'"{sys.executable}" -c "pass"')
     process.wait(timeout=10)
     stop_bot(process, f'"{sys.executable}" -c "pass"', timeout_s=10)
+
+
+STUBBORN_BOT = """
+import signal, sys, time
+signal.signal(signal.SIGTERM, lambda *a: None)
+with open(sys.argv[1], "w") as f:
+    f.write(str(__import__("os").getpid()))
+time.sleep(120)
+"""
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="process groups and SIGTERM are POSIX behaviour")
+def test_a_bot_that_ignores_sigterm_behind_a_shell_is_still_ended(tmp_path):
+    """Code review finding 3: the shell exits on SIGTERM at once, the bot behind it does not."""
+    script = tmp_path / "bot.py"
+    script.write_text(STUBBORN_BOT)
+    pid_file = tmp_path / "pid"
+    process = start_bot(f'sh -c \'"{sys.executable}" "{script}" "{pid_file}" & wait\'')
+    bot_pid = int(wait_for_file(pid_file))
+    stop_bot(process, "true", timeout_s=3)
+    deadline = time.monotonic() + 5
+    while alive(bot_pid) and time.monotonic() < deadline:
+        time.sleep(0.1)
+    assert not alive(bot_pid)

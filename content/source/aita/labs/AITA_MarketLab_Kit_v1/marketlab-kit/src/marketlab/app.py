@@ -32,6 +32,12 @@ class Settings:
     scenarios_dir: Path
 
 
+def secret_matches(secret: str, presented: str) -> bool:
+    """Constant-time comparison that also copes with non-ASCII headers (Starlette decodes headers as
+    latin-1; comparing such strings directly raises instead of failing)."""
+    return hmac.compare_digest(secret.encode("utf-8"), presented.encode("latin-1", errors="replace"))
+
+
 def _error(status: int, code: str, message: str, **extra) -> JSONResponse:
     return JSONResponse({"code": code, "message": message, **extra}, status_code=status)
 
@@ -66,7 +72,7 @@ def create_apps(settings: Settings) -> tuple[FastAPI, FastAPI]:
     def handle(request: Request, scope: str, work, body: dict | None = None, needs_run: bool = True) -> JSONResponse:
         """Authenticate, catch up the run, do the work, and log the request with its outcome."""
         with engine.lock:
-            key = next((k for s, k in by_secret.items() if hmac.compare_digest(s, request.headers.get("X-ML-Key", ""))), None)
+            key = next((k for s, k in by_secret.items() if secret_matches(s, request.headers.get("X-ML-Key", ""))), None)
             run = engine.run
             now = run.catch_up() if run else None
             if key is None:
@@ -206,7 +212,7 @@ def create_apps(settings: Settings) -> tuple[FastAPI, FastAPI]:
 
 def _register_admin(admin: FastAPI, engine: Engine, log: EventLog, token: str) -> None:
     def authorised(request: Request) -> bool:
-        return hmac.compare_digest(request.headers.get("X-ML-Admin", ""), token)
+        return secret_matches(token, request.headers.get("X-ML-Admin", ""))
 
     def guarded(work):
         def endpoint(request: Request, payload: dict):

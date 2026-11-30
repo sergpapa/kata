@@ -7,6 +7,7 @@ that crosses it; buying USD converts euros at the EURUSD bid plus 0.25%; holding
 
 from __future__ import annotations
 
+import re
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 
@@ -34,13 +35,19 @@ def _invalid(message: str) -> OrderError:
     return OrderError(400, "invalid_request", message)
 
 
+CLIENT_ID = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
+
+
 def _decimal(value: object, name: str) -> Decimal:
     if isinstance(value, bool) or not isinstance(value, (int, float, str)):
         raise _invalid(f"{name} must be a number")
     try:
-        return Decimal(str(value))
+        number = Decimal(str(value))
     except InvalidOperation:
         raise _invalid(f"{name} must be a number") from None
+    if not number.is_finite():
+        raise _invalid(f"{name} must be a finite number")
+    return number
 
 
 def num(value: Decimal) -> float:
@@ -48,6 +55,9 @@ def num(value: Decimal) -> float:
 
 
 class Book:
+    """The account for one run. Cash is not reserved for resting orders: it is checked when an order
+    is placed and again when it fills, and a resting buy that can no longer be paid for is cancelled."""
+
     def __init__(self, market: MarketData, log: EventLog) -> None:
         self.market, self.log = market, log
         self.cash = {"EUR": STARTING_CASH_EUR, "USD": Decimal(0)}
@@ -62,8 +72,8 @@ class Book:
         if not isinstance(body, dict):
             raise _invalid("the body must be a JSON object")
         cid = body.get("client_order_id")
-        if not isinstance(cid, str) or not 1 <= len(cid) <= 64:
-            raise _invalid("client_order_id is required (1-64 characters)")
+        if not isinstance(cid, str) or not CLIENT_ID.match(cid):
+            raise _invalid("client_order_id is required: 1-64 characters from A-Z a-z 0-9 . _ : -")
         symbol = body.get("symbol")
         if not isinstance(symbol, str):
             raise _invalid("symbol is required")
@@ -123,8 +133,12 @@ class Book:
 
     def _create(self, order: dict, now: datetime, key_id: str) -> dict:
         order_id = f"ord-{len(self.orders) + 1:06d}"
+        # A resting order may only fill on bars that started after it existed: the bar in progress
+        # at placement holds earlier prices, and filling on them would be a look-ahead fill.
+        minute = now.replace(second=0, microsecond=0)
+        first_unseen_bar_end = minute if now == minute else minute + timedelta(minutes=1)
         record = {**order, "id": order_id, "status": "open", "filled_qty": Decimal(0), "avg_price": None,
-                  "created_vts": now, "checked_until": now, "fills": []}
+                  "created_vts": now, "checked_until": first_unseen_bar_end, "fills": []}
         self.orders[order_id] = record
         self.by_client_id.setdefault(order["client_order_id"], []).append(order_id)
         self.log.append("order", now, self.view(record), key_id)

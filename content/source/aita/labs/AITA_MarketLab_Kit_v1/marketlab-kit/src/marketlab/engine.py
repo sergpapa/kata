@@ -24,6 +24,9 @@ class NoRun(Exception):
 
 
 class Run:
+    """One loaded scenario. The run ID has no hyphen, so `<run_id>-<signal id>` splits cleanly
+    (slice spec, "Event kinds")."""
+
     def __init__(self, scenario: Scenario, clock: VirtualClock, log: EventLog) -> None:
         self.scenario, self.clock, self.log = scenario, clock, log
         self.run_id = "r" + secrets.token_hex(4)

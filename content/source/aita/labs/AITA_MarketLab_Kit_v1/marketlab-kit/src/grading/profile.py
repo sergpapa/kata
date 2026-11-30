@@ -61,10 +61,14 @@ def load_profile(path: Path, env: Mapping[str, str] = os.environ) -> Profile:
     if not isinstance(data, dict):
         raise ProfileError("the profile must be a YAML mapping")
     bot, marketlab, gate = _section(data, "bot"), _section(data, "marketlab"), _section(data, "gate")
+    try:
+        warmup = float(bot.get("warmup_s", 3))
+    except (TypeError, ValueError):
+        raise ProfileError(f"bot.warmup_s must be a number of seconds, got {bot.get('warmup_s')!r}") from None
     return Profile(
         bot_start=_command(bot, "start"),
         bot_stop=_command(bot, "stop"),
-        bot_warmup_s=float(bot.get("warmup_s", 3)),
+        bot_warmup_s=warmup,
         exchange_url=str(marketlab.get("exchange_url", "http://127.0.0.1:7400")),
         admin_url=str(marketlab.get("admin_url", "http://127.0.0.1:7401")),
         admin_token=_secret(marketlab, "marketlab.admin_token_env", env),

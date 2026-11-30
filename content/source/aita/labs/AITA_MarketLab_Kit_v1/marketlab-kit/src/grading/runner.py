@@ -18,7 +18,7 @@ from grading.botproc import start_bot, stop_bot
 from grading.predicates import RunData, evaluate
 from grading.profile import Profile
 from grading.results import GATE_VERSION, KIT_VERSION, MARKETLAB_VERSION, summarise_baseline
-from marketlab.scenario import Scenario, ScenarioError, load_scenario
+from marketlab.scenario import Scenario, ScenarioError, is_scenario_id, load_scenario
 
 
 class TargetError(ValueError):
@@ -33,16 +33,20 @@ class Attempt:
 
 def resolve_targets(targets: list[str], scenarios_dir: Path) -> list[Scenario]:
     """Each target is a release (`R0`) or one scenario ID (`R0-CLOSED`); unknown targets are errors."""
-    available = sorted(p.stem for p in scenarios_dir.glob("*.yaml"))
+    available = sorted(p.stem for p in scenarios_dir.glob("*.yaml") if is_scenario_id(p.stem))
+
+    def load(scenario_id: str) -> Scenario:
+        try:
+            return load_scenario(scenario_id, scenarios_dir)
+        except ScenarioError as error:
+            raise TargetError(f"the scenario file {scenario_id}.yaml cannot be used: {error}") from None
+
     chosen: list[Scenario] = []
     for target in targets:
-        if target in available:
-            matches = [target]
-        else:
-            matches = [s for s in available if load_scenario(s, scenarios_dir).release == target]
+        matches = [load(target)] if target in available else [s for s in map(load, available) if s.release == target]
         if not matches:
             raise TargetError(f"{target} is neither a release nor a scenario in {scenarios_dir}")
-        chosen += [load_scenario(s, scenarios_dir) for s in matches if s not in {c.id for c in chosen}]
+        chosen += [s for s in matches if s.id not in {c.id for c in chosen}]
     return chosen
 
 
@@ -100,7 +104,7 @@ def run_grading(
         for n in range(repeats):
             try:
                 attempt = _run_once(scenario, profile, pacing_override)
-            except (httpx.HTTPError, ScenarioError, KeyError) as error:
+            except Exception as error:  # noqa: BLE001 - one broken run must not stop the others or lose the results file
                 attempt = Attempt("error", f"{type(error).__name__}: {error}")
             attempts.append(attempt)
             if scenario.id.endswith("BASELINE"):

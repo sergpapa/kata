@@ -69,7 +69,10 @@ def load_config(path: Path, env: Mapping[str, str] = os.environ) -> GateConfig:
         raise ConfigError(
             f"venue adapter {adapter!r} is not available in this release; only marketlab is. Live venue adapters ship disabled."
         )
-    timeout = float(_required(data, "venue_timeout_s"))
+    try:
+        timeout = float(_required(data, "venue_timeout_s"))
+    except (TypeError, ValueError):
+        raise ConfigError(f"venue_timeout_s must be a number of seconds, got {data.get('venue_timeout_s')!r}") from None
     if timeout <= 0:
         raise ConfigError("venue_timeout_s must be positive")
     return GateConfig(

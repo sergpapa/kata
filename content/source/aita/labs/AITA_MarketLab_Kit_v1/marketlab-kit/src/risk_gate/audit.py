@@ -21,10 +21,25 @@ def _digest(record: dict) -> str:
     return hashlib.sha256(json.dumps(content, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
+class AuditDamaged(ValueError):
+    """A line in the audit log is not a valid record: it was torn mid-write or edited by hand."""
+
+
 def _read(path: Path) -> list[dict]:
     if not path.exists():
         return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    records = []
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
+            record = json.loads(line)
+        except ValueError:
+            raise AuditDamaged(f"line {number} of {path} is not valid JSON") from None
+        if not isinstance(record, dict):
+            raise AuditDamaged(f"line {number} of {path} is not a record")
+        records.append(record)
+    return records
 
 
 class AuditLog:
@@ -54,7 +69,11 @@ class AuditLog:
 def verify_audit(path: Path) -> bool:
     """True when every record's hash matches its content and the previous record's hash."""
     previous, expected_seq = GENESIS, 1
-    for record in _read(path):
+    try:
+        records = _read(path)
+    except AuditDamaged:
+        return False
+    for record in records:
         if record.get("prev_hash") != previous or record.get("seq") != expected_seq or record.get("hash") != _digest(record):
             return False
         previous, expected_seq = record["hash"], expected_seq + 1

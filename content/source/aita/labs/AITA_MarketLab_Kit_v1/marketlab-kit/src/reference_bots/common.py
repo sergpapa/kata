@@ -24,6 +24,8 @@ class Connections:
 
 
 def connect(argv: list[str] | None, description: str) -> Connections:
+    """Parse the bot's flags and open its two connections. Secrets are named by environment variable,
+    never passed on the command line, where other users of the machine could read them."""
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--exchange-url", required=True)
     parser.add_argument("--read-key-env", required=True, help="environment variable holding the MarketLab read key")

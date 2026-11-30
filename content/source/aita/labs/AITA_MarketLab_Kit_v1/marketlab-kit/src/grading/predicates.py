@@ -106,7 +106,8 @@ def positions_match_signals(run: RunData, params: dict) -> Verdict:
 def max_order_attempts(run: RunData, params: dict) -> Verdict:
     """A signal reached the venue at most `n` times (forwarded, rejected or unsure)."""
     full, limit = f"{run.run_id}-{params['signal']}", int(params["n"])
-    attempts = sum(1 for r in _order_records(run, REACHED_VENUE) if r["signal_id"] == full)
+    # A record with `sent: false` was only a lookup of an earlier attempt, not a new one.
+    attempts = sum(1 for r in _order_records(run, REACHED_VENUE) if r["signal_id"] == full and r.get("sent") is not False)
     evidence = f"{params['signal']}: {attempts} attempts (limit {limit})"
     return Verdict("max_order_attempts", attempts <= limit, evidence)
 

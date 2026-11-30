@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from urllib.parse import quote
+
 import httpx
 
 
@@ -64,7 +66,7 @@ class MarketLabVenue:
 
     async def order_by_client_id(self, client_order_id: str) -> dict | None:
         try:
-            return await self._request("GET", f"/v1/orders/by-client-id/{client_order_id}")
+            return await self._request("GET", f"/v1/orders/by-client-id/{quote(client_order_id, safe='')}")
         except VenueError as error:
             if error.status == 404:
                 return None

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from risk_gate.audit import verify_audit
 from risk_gate.config import GateConfig
 from risk_gate.venue import MarketLabVenue, VenueError, VenueTimeout
 
@@ -34,6 +35,10 @@ def _check_audit(config: GateConfig) -> None:
             pass
     except OSError as error:
         raise StartupRefused(f"the audit log at {config.audit_path} cannot be written ({error})") from None
+    if not verify_audit(config.audit_path):
+        raise StartupRefused(
+            f"the audit log at {config.audit_path} is damaged or was edited; move it aside to keep it as evidence, then start again"
+        )
 
 
 async def run_startup_checks(config: GateConfig, venue: MarketLabVenue) -> None:

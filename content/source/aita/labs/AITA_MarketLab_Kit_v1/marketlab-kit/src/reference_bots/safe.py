@@ -43,6 +43,7 @@ def _save(conn: Connections, handled: set[str]) -> None:
 
 
 def step(conn: Connections, handled: set[str], venues_of: dict[str, str]) -> None:
+    """One poll: act on every new signal whose market is open, drop the expired ones."""
     clock = conn.exchange.get("/v1/clock").raise_for_status().json()
     now = _time(clock["now"])
     signals = conn.exchange.get("/v1/drill/signals").raise_for_status().json()["signals"]

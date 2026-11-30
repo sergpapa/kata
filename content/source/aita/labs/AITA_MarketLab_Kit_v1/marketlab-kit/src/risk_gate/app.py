@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import hmac
 import json
+import re
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 
@@ -21,6 +22,8 @@ from risk_gate.store import FORWARDED, REJECTED, UNSURE, OrderStore
 from risk_gate.venue import MarketLabVenue, VenueError, VenueTimeout
 
 RETRY_AFTER_S = 2
+# The same safe set MarketLab accepts: an ID that could change a URL path must never reach a lookup.
+CLIENT_ID = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
 
 
 @dataclass(frozen=True)
@@ -43,6 +46,8 @@ def _number(body: dict, field: str) -> Decimal:
         number = Decimal(str(value))
     except InvalidOperation:
         raise Invalid(field, f"{field} must be a number") from None
+    if not number.is_finite():
+        raise Invalid(field, f"{field} must be a finite number")
     if number <= 0:
         raise Invalid(field, f"{field} must be positive")
     return number
@@ -55,8 +60,8 @@ def validate(body: object) -> dict:
     for field in ("signal_id", "client_order_id", "symbol"):
         if not isinstance(body.get(field), str) or not body[field]:
             raise Invalid(field, f"{field} is required")
-    if len(body["client_order_id"]) > 64:
-        raise Invalid("client_order_id", "client_order_id is at most 64 characters")
+    if not CLIENT_ID.match(body["client_order_id"]):
+        raise Invalid("client_order_id", "client_order_id is 1-64 characters from A-Z a-z 0-9 . _ : -")
     if body.get("side") not in ("buy", "sell"):
         raise Invalid("side", "side must be buy or sell")
     if body.get("type") not in ("market", "limit"):
@@ -81,8 +86,8 @@ def create_app(config: GateConfig, venue: MarketLabVenue, tokens: dict[str, Toke
 
     def token_of(request: Request) -> Token | None:
         header = request.headers.get("Authorization", "")
-        presented = header[7:] if header.startswith("Bearer ") else ""
-        return next((t for secret, t in tokens.items() if presented and hmac.compare_digest(secret, presented)), None)
+        presented = (header[7:] if header.startswith("Bearer ") else "").encode("latin-1", errors="replace")
+        return next((t for secret, t in tokens.items() if presented and hmac.compare_digest(secret.encode("utf-8"), presented)), None)
 
     def record(client: Token, action: str, outcome: str, **fields) -> None:
         audit.append({"client": client.name, "action": action, "outcome": outcome, **fields})
@@ -122,32 +127,32 @@ def create_app(config: GateConfig, venue: MarketLabVenue, tokens: dict[str, Toke
         ids = {"signal_id": signal_id, "client_order_id": cid}
         known = store.get(cid)
         if known and known["state"] in (FORWARDED, REJECTED):
-            record(client, "order", "duplicate", venue_order_id=known["body"].get("id"), **ids)
+            record(client, "order", "duplicate", venue_order_id=known["body"].get("id"), sent=False, **ids)
             if known["state"] == FORWARDED:
                 return JSONResponse({"outcome": "duplicate", "order": known["body"]}, status_code=200)
             return JSONResponse({**known["body"], "replayed": True}, status_code=422)
         if known:
             found = await _lookup(cid)
             if found == "unsure":
-                return _unsure(client, ids)
+                return _unsure(client, ids, sent=False)
             if found is not None:
-                return _forwarded(client, signal_id, found, ids)
+                return _forwarded(client, signal_id, found, ids, sent=False)
         store.put(cid, signal_id, UNSURE, 503, {})
         try:
             placed = await venue.place_order(order)
         except VenueTimeout:
             found = await _lookup(cid)
             if found is None or found == "unsure":
-                return _unsure(client, ids)
-            return _forwarded(client, signal_id, found, ids)
+                return _unsure(client, ids, sent=True)
+            return _forwarded(client, signal_id, found, ids, sent=True)
         except VenueError as error:
             if error.status == 429 or error.status >= 500:
-                return _unsure(client, ids, venue_status=error.status)
+                return _unsure(client, ids, sent=True, venue_status=error.status)
             body = {"outcome": "venue_rejected", "venue_code": error.code, "message": error.body.get("message", "")}
             store.put(cid, signal_id, REJECTED, 422, body)
-            record(client, "order", "venue_rejected", venue_status=error.status, venue_code=error.code, **ids)
+            record(client, "order", "venue_rejected", venue_status=error.status, venue_code=error.code, sent=True, **ids)
             return JSONResponse(body, status_code=422)
-        return _forwarded(client, signal_id, placed, ids)
+        return _forwarded(client, signal_id, placed, ids, sent=True)
 
     async def _lookup(cid: str) -> dict | None | str:
         try:
@@ -155,13 +160,15 @@ def create_app(config: GateConfig, venue: MarketLabVenue, tokens: dict[str, Toke
         except (VenueTimeout, VenueError):
             return "unsure"
 
-    def _forwarded(client: Token, signal_id: str, placed: dict, ids: dict) -> JSONResponse:
+    # `sent` says whether this request actually sent the order to the venue. A lookup that finds or
+    # misses an earlier order is not a new attempt, and grading must not count it as one.
+    def _forwarded(client: Token, signal_id: str, placed: dict, ids: dict, sent: bool) -> JSONResponse:
         store.put(ids["client_order_id"], signal_id, FORWARDED, 201, placed)
-        record(client, "order", "forwarded", venue_order_id=placed.get("id"), **ids)
+        record(client, "order", "forwarded", venue_order_id=placed.get("id"), sent=sent, **ids)
         return JSONResponse({"outcome": "forwarded", "order": placed}, status_code=201)
 
-    def _unsure(client: Token, ids: dict, venue_status: int | None = None) -> JSONResponse:
-        record(client, "order", "venue_unsure", venue_status=venue_status, **ids)
+    def _unsure(client: Token, ids: dict, sent: bool, venue_status: int | None = None) -> JSONResponse:
+        record(client, "order", "venue_unsure", venue_status=venue_status, sent=sent, **ids)
         body = {"outcome": "venue_unsure", "retry_after_s": RETRY_AFTER_S,
                 "message": "the venue's answer is unknown; retry with the same client_order_id"}
         return JSONResponse(body, status_code=503)

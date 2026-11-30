@@ -10,6 +10,9 @@ FORWARDED, REJECTED, UNSURE = "forwarded", "venue_rejected", "unsure"
 
 
 class OrderStore:
+    """Survives restarts, so a retry after a Gate restart is still recognised. An order is stored as
+    `unsure` before it is sent, so a crash mid-send leads to a lookup, never a blind resend."""
+
     def __init__(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         self._db = sqlite3.connect(path, check_same_thread=False)

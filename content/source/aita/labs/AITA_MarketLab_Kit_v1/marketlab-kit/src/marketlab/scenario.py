@@ -71,6 +71,11 @@ def _signal(entry: dict, where: str) -> DrillSignal:
         raise ScenarioError(f"{where}: missing {missing}") from None
 
 
+def is_scenario_id(name: str) -> bool:
+    """Whether `name` could be a scenario ID; other files in the folder are not scenarios."""
+    return bool(_SAFE_ID.match(name))
+
+
 def load_scenario(scenario_id: str, scenarios_dir: Path) -> Scenario:
     """Read `<scenarios_dir>/<scenario_id>.yaml`. Durations are written like `3m` or `90m`."""
     if not _SAFE_ID.match(scenario_id):
@@ -78,7 +83,12 @@ def load_scenario(scenario_id: str, scenarios_dir: Path) -> Scenario:
     path = scenarios_dir / f"{scenario_id}.yaml"
     if not path.is_file():
         raise ScenarioError(f"no scenario {scenario_id} in {scenarios_dir}")
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except yaml.YAMLError as error:
+        raise ScenarioError(f"{scenario_id}: not valid YAML ({error.__class__.__name__})") from None
+    if not isinstance(data, dict):
+        raise ScenarioError(f"{scenario_id}: a scenario file must be a mapping")
     try:
         start = datetime.fromisoformat(str(data["start"]).replace("Z", "+00:00"))
         if start.tzinfo is None:
@@ -94,5 +104,5 @@ def load_scenario(scenario_id: str, scenarios_dir: Path) -> Scenario:
             drill=tuple(_signal(e, f"{scenario_id}.drill[{n}]") for n, e in enumerate(data.get("drill") or [])),
             passes=tuple(dict(p) for p in data.get("pass") or []),
         )
-    except KeyError as missing:
-        raise ScenarioError(f"{scenario_id}: missing {missing}") from None
+    except (KeyError, TypeError, ValueError) as problem:
+        raise ScenarioError(f"{scenario_id}: missing or malformed field ({problem})") from None
