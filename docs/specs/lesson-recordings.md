@@ -1,6 +1,6 @@
 # Spec — Lesson recordings, slice 1: Lesson 5's Network panel
 
-Status: in progress (2026-11-24).
+Status: built (2026-12-01). Waiting for the owner to watch the MP4; not embedded anywhere.
 
 ## Why
 
@@ -44,28 +44,28 @@ focus outline on each saved box, and captions.
 - [ ] **R1. Real, not recreated.** Every frame of the browser and DevTools areas comes from
       Chrome rendering the real kit page and its real DevTools. Nothing in those areas is drawn
       by the video code except the focus outlines.
-- [ ] **R2. Every line does something.** Each narrated line names one action from a fixed set
+- [x] **R2. Every line does something.** Each narrated line names one action from a fixed set
       (`goto`, `openNetwork`, `reload`, `selectRow`, `openTab`, `closeDetails`, `press`,
       `focus`), so the picture changes or is pointed at on every sentence. The script test
       fails on a line with no action, or on an unknown action.
-- [ ] **R3. The voice sets the schedule.** An action runs at its line's start time: (beat start +
+- [x] **R3. The voice sets the schedule.** An action runs at its line's start time: (beat start +
       line start) ÷ fps, in milliseconds, using the slice 1 timeline rules. Actions run in line
       order, and none is scheduled before the previous one.
-- [ ] **R4. Recordings keep real time.** Each recording is built from Chrome's screencast
+- [x] **R4. Recordings keep real time.** Each recording is built from Chrome's screencast
       frames. Each frame is shown from the wall-clock moment Chrome drew it until the next frame
       replaced it, clipped to the plan's span. So each video starts at the plan's start and lasts
       exactly as long, and the frame showing an action appears as its line is spoken. Playwright's
       own video recorder was tried first and dropped: its videos ran 14–34% longer than real time.
-- [ ] **R5. Outlines sit on what they point at.** A box saved in recording pixels is mapped into
+- [x] **R5. Outlines sit on what they point at.** A box saved in recording pixels is mapped into
       composite pixels by the area its recording occupies. Each axis is scaled by its own factor,
       then offset, then grown by a margin in composite pixels. It is clamped to that area, and a
       box wholly outside it has no size.
-- [ ] **R6. Faithful to the lesson.** Every request path the script names (`/cafe`,
+- [x] **R6. Faithful to the lesson.** Every request path the script names (`/cafe`,
       `/assets/cup.svg`, `/assets/menu-page.js`, `/api/menu`) appears in Lesson 5's own text. The
       port used is the port the lesson tells the learner to open (4315).
-- [ ] **R7. A file to judge.** `apps/video/out/fsse-lesson-05-network.mp4` (1920×1080, 30 fps,
+- [x] **R7. A file to judge.** `apps/video/out/fsse-lesson-05-network.mp4` (1920×1080, 30 fps,
       H.264 and AAC) and its `.vtt` are produced, between 60 and 150 seconds long.
-- [ ] **R8. Fails loudly.** If the kit server does not start, a DevTools control cannot be found,
+- [x] **R8. Fails loudly.** If the kit server does not start, a DevTools control cannot be found,
       or an action is still running after the next line's start (finishing exactly at it is fine), the record command stops with a message
       naming the line. It never writes a recording with a missing step.
 
@@ -141,7 +141,7 @@ with no overruns. Getting there took several fixes:
 The result is `apps/video/out/fsse-lesson-05-network.mp4`: 1920×1080, 30 fps, H.264 and AAC,
 77.97 s, with its `.vtt` beside it. The video suite passes, 156 of 156.
 
-### Stage 5 fixes (2026-11-24) — paused before the findings were logged
+### Stage 5 fixes (2026-11-24)
 
 The fixes from `/code-review` and test-guardian POST are applied:
 
@@ -158,9 +158,45 @@ The fixes from `/code-review` and test-guardian POST are applied:
   - never lets a failed screenshot hide the step's own error.
 
 The re-record and re-render ran clean after these fixes, and the video suite passes, 169 of 169.
-**Still to do:**
-- log each finding with its outcome here;
-- hygiene;
-- a README section for `video:record`;
-- the retro check;
-- hand the MP4 to the owner.
+
+### Stage 5 findings and outcomes (logged 2026-12-01)
+
+The findings were recovered from the 2026-11-24 session's transcript and checked against the
+code at `95492b4`.
+
+`/code-review`, 10 findings (4 important, 6 nits):
+
+| #   | Sev.      | Finding                                                                                                                                                                            | Outcome                                                                                                                 |
+| --- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 1   | important | `render` rebuilt the timeline from the current voice and laid it over a recording made against an older one, so an edited line put every later action out of sync with no warning. | Fixed: `plan.json` carries `planSignature`; `render.ts` and `Root.tsx` call `checkPlanMatches` and refuse a stale plan. |
+| 2   | important | `startKit` and `chromium.launch` ran before the `try`, so a failed launch or start timeout left `node server.mjs` holding port 4315.                                               | Fixed: `startKit` kills its server on any failed start; Chrome launches inside the `try` whose `finally` kills the kit. |
+| 3   | important | Any stderr before "listening" (a Node warning) counted as a failed start.                                                                                                          | Fixed: stderr is shown as `kit: …`; only exit, error or the 10 s timeout fail.                                          |
+| 4   | important | `devtoolsFor` read `/json/list` once, before Chrome had listed the page's new address, so runs could fail at random.                                                               | Fixed: it asks for up to 3 s.                                                                                           |
+| 5   | nit       | A failing failure-screenshot replaced the step's own error.                                                                                                                        | Fixed: both screenshots swallow their own errors.                                                                       |
+| 6   | nit       | Rendering a never-recorded id died with a bare `ENOENT`; Studio showed a JSON parse error.                                                                                         | Fixed: both say "Record it first: npm run video:record -- <id>".                                                        |
+| 7   | nit       | The unknown-id error lost its "Known: …" list, and `lessons[id]` resolved `constructor`.                                                                                           | Fixed: the list is back, lookups use `Object.hasOwn`.                                                                   |
+| 8   | nit       | The `Screencast` comment claimed device pixels, the opposite of what `record.ts` found.                                                                                            | Fixed: it says sharpness comes from CSS zoom.                                                                           |
+| 9   | nit       | Recordings always voiced through Edge, ignoring a Kokoro voice.                                                                                                                    | Fixed: `tools/synthesize.ts` picks the engine; `record`, `render` and `voice` use it.                                   |
+| 10  | nit       | `perform` and `ACTION_KINDS` had no doc comments.                                                                                                                                  | Fixed: both are documented.                                                                                             |
+
+test-guardian POST: **PASS**. The R4 rewrite is a respecification, not a weakening, and no gaming
+was found. 4 findings:
+
+| #   | Sev.   | Finding                                                                | Outcome                                                                                                                 |
+| --- | ------ | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 1   | medium | `encode()` picked frames in an untested loop.                          | Fixed: `outputFrameSources` in `schedule.ts`, 5 tests, used by `Screencast.encode`.                                     |
+| 2   | medium | An empty span crashed `encode` with a TypeError.                       | Fixed: "There is nothing to build a video from."                                                                        |
+| 3   | low    | `frameDurations` boundaries were unpinned.                             | Fixed: frames exactly at start and at end, a single frame, and an empty span are tested.                                |
+| 4   | low    | If Chrome omits a frame's timestamp, `Date.now()` mixes clock domains. | Not changed. It is a fallback the 2026-11-24 recordings never needed (both came out at 77.97 s for a 77.97 s timeline). |
+
+### Close-out (2026-12-01)
+
+The video suite passes 169 of 169 (run from PowerShell). `ffprobe` on the delivered file:
+1920×1080, 30 fps, H.264 and AAC, 77.97 s, `.vtt` beside it. R2 to R8 are met by their tests and
+that probe. R1 holds by construction, since the composite draws only the outlines over the two
+recordings. It stays unticked until the owner watches the file, which is also the only check
+that the picture changes on every sentence.
+
+Hygiene (2026-12-01): clean. No pipeline config, no file over 350 lines, outputs gitignored and
+untracked, no unused exports or dependencies, every export documented. Retro: one note, Python's
+stdout encoding on this machine, went to session memory; nothing for the pipeline.

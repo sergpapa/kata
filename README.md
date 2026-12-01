@@ -213,6 +213,25 @@ The first voicing downloads Kokoro's model (about 90 MB) and the first render do
 Remotion's headless Chrome. After that, nothing needs the network or costs anything. A full
 voicing of Lesson 1 takes about 8 minutes. Both output folders are gitignored.
 
+### Lesson recordings
+
+A recording is a narrated capture of a real lesson moment: the lesson's own kit server, the page
+in installed Chrome, and Chrome's own DevTools beside it (`docs/specs/lesson-recordings.md`). The
+only one is `fsse-05-network`, FSSE Lesson 5 §3–5 in the Network panel. Its script is
+`apps/video/src/lessons/fsse-05-network/script.ts`, where each line names the action that runs as
+it is spoken; recordings are listed in `apps/video/src/lessons/recordings.ts`.
+
+| Command                                   | What it does                                                                                                                                                                                                                       |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run video:record -- fsse-05-network` | Voices any missing lines (Edge, free), starts the kit server on port 4315, drives headless Chrome and its DevTools line by line, and writes the two recordings and `plan.json` to `apps/video/public/recordings/fsse-05-network/`. |
+| `npm run video:render -- fsse-05-network` | Composites page and DevTools side by side with the voice, focus outlines and captions into `apps/video/out/fsse-lesson-05-network.mp4` and its `.vtt`.                                                                             |
+
+Record before you render, and record again after editing any line or the voice. The render
+refuses a missing or stale `plan.json` and names the record command. Recording needs installed
+Chrome, `ffmpeg` on the `PATH`, and ports 4315 and 9333 free. If a line's action fails or runs
+past the next line's start, the command stops, names the line and writes nothing. A failed action
+also leaves `failed-page.png` and `failed-devtools.png` in `apps/video/out/recordings/<id>/`.
+
 ## Checking it
 
 | Command               | What it proves                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |

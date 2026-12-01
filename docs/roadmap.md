@@ -2,15 +2,20 @@
 
 ## Current state
 
-**The sidebar lists the courses** (2026-11-30, branch `sidebar-courses`, not pushed or merged;
+Last updated 2026-12-01. **Lesson recordings slice 1 is finished**; the owner watches
+`apps/video/out/fsse-lesson-05-network.mp4` (77.97 s, with `.vtt`) and decides whether recordings
+are worth more lessons. Nothing embeds it. Record: `docs/specs/lesson-recordings.md` (all 14 Stage 5
+findings logged, 13 fixed); how to run it: README, "Lesson recordings". The AI Trading Agents course
+continues on branch `aita-course-marketlab` (worktree `.claude/worktrees/marketlab`, not pushed),
+with its own Current state; its next step is authoring S03 for the no-code path.
+
+**The sidebar lists the courses** (2026-11-30, merged into `main` and pushed;
 `docs/specs/sidebar-courses.md`). Learn, Practice, Reviews and Progress are gone: the owner decided
 the app needs one page, and every task happens in a lesson or on a course dashboard. The sidebar
 now lists one link per course with its lesson count, the current course marked. `/practice`,
 `/reviews` and `/progress` are no-page addresses. A Reviews page comes back only if the author
-review loop (W-04 to W-06) is scheduled. Next action: the owner looks at the sidebar in the app and
-merges the branch. Two `toSorted` edits (`DashboardPage.tsx`, `placeActivities.ts`) appeared in
-the working tree from outside this slice and are uncommitted; `/code-review` notes `toSorted` is
-ES2023, newer than Vite's default build target.
+review loop (W-04 to W-06) is scheduled. The owner has not yet said they looked at it in the app.
+The two `toSorted` edits are committed (`95492b4`); `toSorted` needs Chrome 110 or later.
 
 Last updated 2026-11-20. **Milestone 3's acceptance run is done** (`docs/specs/acceptance-run.md`):
 32 of the four handoffs' 35 checks pass, 3 pass in part, no app defect found. Still open from it: a
@@ -27,13 +32,12 @@ simpler or easier to remember than the lesson text. Do not resume it without a n
 Still usable: `apps/video`'s free Edge voice (`tools/edge.ts`), the per-line voice cache, the
 captions and the engagement-rule tests. The owner chose both follow-ups:
 
-- **(a) Lesson recordings: paused mid-slice** (`docs/specs/lesson-recordings.md`). FSSE Lesson 5
-  §3–5, a narrated real recording of the café page and Chrome's own Network panel, is built and
-  rendered: `apps/video/out/fsse-lesson-05-network.mp4` (77.97 s, plus `.vtt`), made with
+- **(a) Lesson recordings: slice 1 finished** (2026-12-01, `docs/specs/lesson-recordings.md`).
+  FSSE Lesson 5 §3–5, a narrated real recording of the café page and Chrome's own Network panel:
+  `apps/video/out/fsse-lesson-05-network.mp4` (77.97 s, plus `.vtt`), made with
   `npm run video:record -- fsse-05-network` then `npm run video:render -- fsse-05-network`. The
-  Stage 5 review fixes are applied and committed, and the suite passes (169 tests). **Next:** log
-  the Stage 5 findings in the spec, run hygiene, add a README section for `video:record`, run the
-  retro check, then hand the MP4 to the owner to judge. Do not embed it in the app.
+  video suite passes 169 of 169; hygiene is clean. **Next:** the owner watches it and decides. Do
+  not embed it in the app without that decision.
 - **(b) Step-through Kata diagrams: not started.** Whole diagram stays visible, plus a "Step
   through" control (Back/Next, keyboard and screen-reader friendly). Start only after the
   flowchart slice lands, as its own feature run.
